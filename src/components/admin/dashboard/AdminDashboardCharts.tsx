@@ -289,6 +289,43 @@ export const DashboardBarChart = ({ data, color = "#a855f7", name = "Valor", gra
   );
 };
 
+type GroupedBarPoint = {
+  name: string;
+  tournaments: number;
+  players: number;
+};
+
+export const DashboardGroupedBarChart = ({
+  data,
+  firstName = "Torneos",
+  secondName = "Jugadores",
+  firstColor = "#22c55e",
+  secondColor = "#14b8a6",
+}: {
+  data: GroupedBarPoint[];
+  firstName?: string;
+  secondName?: string;
+  firstColor?: string;
+  secondColor?: string;
+}) => {
+  const reducedMotion = useReducedMotion();
+  if (data.length === 0) return <EmptyChart />;
+
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      <BarChart layout="vertical" data={data} margin={{ top: 8, right: 16, left: 8, bottom: 0 }} barGap={4}>
+        <CartesianGrid stroke={gridColor} horizontal={false} />
+        <XAxis type="number" stroke={axisColor} tick={{ fontSize: 11, fill: axisColor }} tickLine={false} axisLine={false} allowDecimals={false} />
+        <YAxis type="category" dataKey="name" width={150} stroke={axisColor} tick={{ fontSize: 11, fill: axisColor }} tickLine={false} axisLine={false} />
+        <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} formatter={(value, name) => [value, name]} labelStyle={{ color: "var(--admin-chart-tooltip-label)", fontWeight: 600 }} cursor={{ fill: "var(--admin-chart-cursor)" }} />
+        <Legend wrapperStyle={{ color: axisColor, fontSize: 12 }} />
+        <Bar dataKey="tournaments" name={firstName} fill={firstColor} radius={[0, 7, 7, 0]} isAnimationActive={!reducedMotion} />
+        <Bar dataKey="players" name={secondName} fill={secondColor} radius={[0, 7, 7, 0]} isAnimationActive={!reducedMotion} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+};
+
 export const DashboardDonutChart = ({ data }: { data: Breakdown[] }) => {
   const reducedMotion = useReducedMotion();
   if (data.length === 0) return <EmptyChart />;
