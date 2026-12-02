@@ -79,9 +79,11 @@ export default function AdminTournamentsPage() {
           Gestiona y administra los torneos creados desde tu tienda.
         </p>
         </div>
-        <Link href="/admin/torneos/dashboard" className="inline-flex rounded-lg border border-purple-400/50 px-3 py-2 text-sm font-semibold text-purple-200 transition hover:bg-purple-600/20">
-          Ver dashboard →
-        </Link>
+        {isAdmin && (
+          <Link href="/admin/torneos/dashboard" className="inline-flex rounded-lg border border-purple-400/50 px-3 py-2 text-sm font-semibold text-purple-200 transition hover:bg-purple-600/20">
+            Ver dashboard →
+          </Link>
+        )}
       </header>
       {!loading && error && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-600 dark:border-red-500/30 dark:bg-red-900/20 dark:text-red-200">

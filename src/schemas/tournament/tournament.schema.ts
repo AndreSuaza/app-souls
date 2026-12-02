@@ -95,6 +95,14 @@ export const FinalizeTournamentSchema = z.object({
 
 export type FinalizeTournamentInput = z.infer<typeof FinalizeTournamentSchema>;
 
+export const UploadTournamentProofSchema = z.object({
+  tournamentId: z.string().min(1),
+});
+
+export type UploadTournamentProofInput = z.infer<
+  typeof UploadTournamentProofSchema
+>;
+
 
 
 

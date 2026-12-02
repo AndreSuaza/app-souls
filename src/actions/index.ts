@@ -52,6 +52,7 @@ export * from "./tournaments/search-users.action";
 export * from "./tournaments/start-round.action";
 export * from "./tournaments/tournaments-pagination";
 export * from "./tournaments/update-tournament-info.action";
+export * from "./tournaments/upload-tournament-proof.action";
 
 export * from "./stores/stores-pagination";
 export * from "./stores/get-stores-by-distance.action";

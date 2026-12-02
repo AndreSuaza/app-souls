@@ -11,6 +11,7 @@ import {
   finalizeTopCutRoundAction,
   finalizeEliminationRoundAction,
   finalizeTournamentAction,
+  uploadTournamentProofAction,
   deletePlayerAction,
   editRoundResultsAction,
   startRoundAction,
@@ -49,6 +50,7 @@ export type BasicTournament = {
   eliminationGeneratedAt?: string | null;
   format?: string;
   typeTournamentName?: string;
+  proofImage?: string | null;
 };
 
 export type EliminationBracketSlot = {
@@ -94,7 +96,8 @@ type TournamentStoreState = {
     player2Nickname: string | null,
   ) => Promise<void>;
   finalizeRound: () => Promise<void>;
-  finalizeTournament: () => Promise<void>;
+  finalizeTournament: () => Promise<boolean>;
+  uploadTournamentProof: (file: File) => Promise<boolean>;
   deletePlayer: (playerId: string) => Promise<boolean>;
   editRoundResults: (
     roundNumber: number,
@@ -165,6 +168,7 @@ export const useTournamentStore = create<TournamentStoreState>((set, get) => ({
             : null,
           format: data.format ?? undefined,
           typeTournamentName: data.typeTournament?.name ?? undefined,
+          proofImage: data.proofImage ?? null,
         },
         players: data.tournamentPlayers.map((p) => ({
           id: p.id,
@@ -613,7 +617,7 @@ export const useTournamentStore = create<TournamentStoreState>((set, get) => ({
 
   finalizeTournament: async () => {
     const state = get();
-    if (!state.tournamentId) return;
+    if (!state.tournamentId) return false;
 
     try {
       if (
@@ -622,7 +626,7 @@ export const useTournamentStore = create<TournamentStoreState>((set, get) => ({
         !getTopCutChampionId(state.rounds)
       ) {
         set({ error: "Primero debes finalizar el bracket Top 8" });
-        return;
+        return false;
       }
 
       if (
@@ -630,7 +634,7 @@ export const useTournamentStore = create<TournamentStoreState>((set, get) => ({
         !getEliminationChampionId(state.rounds)
       ) {
         set({ error: "Primero debes finalizar el bracket de eliminación" });
-        return;
+        return false;
       }
 
       // El servidor calcula victorias y partidas desde todas las rondas persistidas.
@@ -643,9 +647,34 @@ export const useTournamentStore = create<TournamentStoreState>((set, get) => ({
           ? { ...state.tournament, status: "finished" }
           : null,
       }));
+      return true;
     } catch (error) {
       console.error(error);
       set({ error: "Error finalizando el torneo" });
+      return false;
+    }
+  },
+
+  uploadTournamentProof: async (file: File) => {
+    const { tournamentId } = get();
+    if (!tournamentId) return false;
+
+    try {
+      const formData = new FormData();
+      formData.append("tournamentId", tournamentId);
+      formData.append("file", file);
+
+      const result = await uploadTournamentProofAction(formData);
+      set((state) => ({
+        tournament: state.tournament
+          ? { ...state.tournament, proofImage: result.pathname }
+          : null,
+      }));
+      return true;
+    } catch (error) {
+      console.error(error);
+      set({ error: error instanceof Error ? error.message : "Error subiendo el comprobante" });
+      return false;
     }
   },
 

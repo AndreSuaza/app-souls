@@ -2,15 +2,22 @@
 
 import { useState } from "react";
 import { FaStopCircle, FaCheckCircle, FaPlay } from "react-icons/fa";
-import { useTournamentStore, useUIStore, useToastStore } from "@/store";
+import {
+  useAlertConfirmationStore,
+  useTournamentStore,
+  useUIStore,
+  useToastStore,
+} from "@/store";
 import {
   isBracketStage,
   isTopCutTournamentType,
 } from "@/logic";
 import { TopCutGenerateModal } from "./TopCutGenerateModal";
+import { FinalizeTournamentModal } from "./FinalizeTournamentModal";
 
 export const RoundActionButton = () => {
   const [isTopCutModalOpen, setIsTopCutModalOpen] = useState(false);
+  const [isFinalizeModalOpen, setIsFinalizeModalOpen] = useState(false);
   const {
     tournament,
     rounds,
@@ -21,6 +28,7 @@ export const RoundActionButton = () => {
     startCurrentRound,
     finalizeRound,
     finalizeTournament,
+    uploadTournamentProof,
     setShowMissingDeckIndicator,
     isBracketSaving,
   } = useTournamentStore();
@@ -28,6 +36,9 @@ export const RoundActionButton = () => {
   const showLoading = useUIStore((s) => s.showLoading);
   const hideLoading = useUIStore((s) => s.hideLoading);
   const showToast = useToastStore((s) => s.showToast);
+  const openAlertConfirmation = useAlertConfirmationStore(
+    (s) => s.openAlertConfirmation,
+  );
 
   if (!tournament) return null;
 
@@ -149,16 +160,25 @@ export const RoundActionButton = () => {
     }
   };
 
-  const handleFinalizeTournament = async () => {
-    showLoading("Finalizando torneo");
-    try {
-      await finalizeTournament();
-      showToast("Torneo finalizado", "info");
-    } catch {
-      showToast("Error al finalizar el torneo", "error");
-    } finally {
-      hideLoading();
-    }
+  const handlePrepareFinalizeTournament = async (proofFile: File | null = null) => {
+    openAlertConfirmation({
+      text: "¿Finalizar este torneo?",
+      description:
+        "Se registrarán los resultados, se asignarán los PV y el ELO, y el torneo quedará cerrado. Esta acción no se puede deshacer.",
+      action: async () => {
+        if (proofFile) {
+          const uploaded = await uploadTournamentProof(proofFile);
+          if (!uploaded) return false;
+        }
+
+        return finalizeTournament();
+      },
+      onSuccess: () => {
+        setIsFinalizeModalOpen(false);
+        showToast("Torneo finalizado", "info");
+      },
+      onError: () => showToast("No se pudo finalizar el torneo", "error"),
+    });
   };
 
   // Generar primera ronda
@@ -299,19 +319,27 @@ export const RoundActionButton = () => {
         currentRoundIsFinished))
   ) {
     return (
-      <button
-        onClick={handleFinalizeTournament}
-        disabled={!allMatchesResolved}
-        className={`flex items-center gap-2 px-2 sm:px-4 py-2 rounded-lg font-semibold text-white
-          ${
-            allMatchesResolved
-              ? "bg-red-600 hover:bg-red-700"
-              : "bg-red-300 cursor-not-allowed"
-          }`}
-      >
-        <FaCheckCircle className="flex shrink-0" size={18} />
-        Finalizar torneo
-      </button>
+      <>
+        <button
+          onClick={() => setIsFinalizeModalOpen(true)}
+          disabled={!allMatchesResolved}
+          className={`flex items-center gap-2 px-2 sm:px-4 py-2 rounded-lg font-semibold text-white
+            ${
+              allMatchesResolved
+                ? "bg-red-600 hover:bg-red-700"
+                : "bg-red-300 cursor-not-allowed"
+            }`}
+        >
+          <FaCheckCircle className="flex shrink-0" size={18} />
+          Finalizar torneo
+        </button>
+        <FinalizeTournamentModal
+          open={isFinalizeModalOpen}
+          existingProofImage={tournament.proofImage}
+          onClose={() => setIsFinalizeModalOpen(false)}
+          onConfirm={handlePrepareFinalizeTournament}
+        />
+      </>
     );
   }
 

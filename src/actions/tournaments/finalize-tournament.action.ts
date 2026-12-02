@@ -22,6 +22,7 @@ export async function finalizeTournamentAction(input: {
       select: {
         id: true,
         status: true,
+        proofImage: true,
         format: true,
         typeTournament: {
           select: {
@@ -55,6 +56,10 @@ export async function finalizeTournamentAction(input: {
 
     if (tournament.status === "finished") {
       throw new Error("El torneo ya fue finalizado");
+    }
+
+    if (!tournament.proofImage) {
+      throw new Error("Debes subir una foto de comprobante antes de finalizar el torneo");
     }
 
     const playerIdToUserId = new Map(

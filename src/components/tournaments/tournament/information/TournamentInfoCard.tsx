@@ -1,9 +1,10 @@
 "use client";
 
-import { IoTrashOutline } from "react-icons/io5";
+import { IoImageOutline, IoTrashOutline } from "react-icons/io5";
 import { DateTimeFields } from "../../crear-torneo/DateTimeFields";
 import { MarkdownEditor } from "@/components/ui/markdown/MarkdownEditor";
 import { FormField, FormInput } from "@/components/ui/form";
+import { toAssetStorageUrl } from "@/utils/asset-path";
 
 interface TournamentForm {
   title: string;
@@ -18,6 +19,7 @@ interface TournamentInfoCardProps {
   onChange: (form: TournamentForm) => void;
   onDelete: () => void;
   isFinished: boolean;
+  proofImage?: string | null;
 }
 
 export const TournamentInfoCard = ({
@@ -27,6 +29,7 @@ export const TournamentInfoCard = ({
   onChange,
   onDelete,
   isFinished,
+  proofImage,
 }: TournamentInfoCardProps) => {
   const formatLabel = format === "Elimination" ? "Eliminación directa" : format;
   const date = form.date.toISOString().split("T")[0];
@@ -121,6 +124,32 @@ export const TournamentInfoCard = ({
             enableUrlImageInsert
             enableCustomBlocks={false}
           />
+        </div>
+
+        <div className="space-y-3 rounded-xl border border-tournament-dark-accent bg-slate-50 p-4 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/40">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+                <IoImageOutline />
+                Comprobante del torneo
+              </h3>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                Carga una foto que demuestre que el torneo se realizó. Es obligatorio antes de finalizarlo.
+              </p>
+            </div>
+          </div>
+
+          {proofImage ? (
+            <img
+              src={toAssetStorageUrl(proofImage)}
+              alt="Comprobante del torneo"
+              className="max-h-80 w-full rounded-lg border border-slate-200 object-contain dark:border-tournament-dark-border"
+            />
+          ) : (
+            <div className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500 dark:border-tournament-dark-border dark:text-slate-300">
+              El comprobante se solicitará al intentar finalizar el torneo.
+            </div>
+          )}
         </div>
       </div>
     </div>

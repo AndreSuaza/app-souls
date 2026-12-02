@@ -191,6 +191,7 @@ model Tournament {
   format                 TournamentFormat @default(Masters)
   date                   DateTime         @default(now())
   image                  String?
+  proofImage             String?
   status                 TournamentStatus @default(pending)
   finishedAt             DateTime?
   currentRoundNumber     Int              @default(0)

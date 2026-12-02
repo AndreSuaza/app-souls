@@ -14,7 +14,11 @@ import { TournamentInfoActions } from "./TournamentInfoActions";
 export const TournamentInformation = () => {
   const router = useRouter();
 
-  const { tournament, updateTournamentInfo, deleteTournament } =
+  const {
+    tournament,
+    updateTournamentInfo,
+    deleteTournament,
+  } =
     useTournamentStore();
   const showToast = useToastStore((s) => s.showToast);
   const confirm = useAlertConfirmationStore((s) => s.openAlertConfirmation);
@@ -120,6 +124,7 @@ export const TournamentInformation = () => {
         onChange={setForm}
         onDelete={handleDelete}
         isFinished={isFinished}
+        proofImage={tournament.proofImage}
       />
 
       {!isFinished && (
