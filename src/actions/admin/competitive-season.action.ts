@@ -179,20 +179,42 @@ const rankUsers = (users: SeasonUser[]) => {
   }));
 };
 
-const buildSeasonMetrics = async (
-  tx: Prisma.TransactionClient,
+type SeasonMetricRows = {
+  dailyData: Array<{
+    seasonId: string;
+    date: Date;
+    tournaments: number;
+    matches: number;
+    activePlayers: number;
+    pvAwarded: number;
+    pvAdjusted: number;
+    pvSpent: number;
+  }>;
+  storeData: Array<{
+    seasonId: string;
+    storeId: string;
+    storeName: string;
+    city: string;
+    tournaments: number;
+    matches: number;
+    uniquePlayers: number;
+    pvAwarded: number;
+  }>;
+  generatedAt: string;
+};
+
+const collectSeasonMetricRows = async (
+  db: Prisma.TransactionClient | typeof prisma,
   seasonId: string,
   now: Date,
 ) => {
   const [tournaments, claims, adjustments, purchases] = await Promise.all([
-    tx.tournament.findMany({
-      where: { competitiveSeasonId: seasonId },
+    db.tournament.findMany({
+      where: { competitiveSeasonId: seasonId, status: "finished" },
       select: {
-        id: true,
         date: true,
-        status: true,
         storeId: true,
-        store: { select: { id: true, name: true, city: true } },
+        store: { select: { name: true, city: true } },
         tournamentPlayers: { select: { userId: true } },
         typeTournament: { select: { name: true } },
         tournamentRounds: {
@@ -203,15 +225,15 @@ const buildSeasonMetrics = async (
         },
       },
     }),
-    tx.battlePassClaim.findMany({
+    db.battlePassClaim.findMany({
       where: { competitiveSeasonId: seasonId },
       select: { claimedAt: true, victoryPointsAwarded: true },
     }),
-    tx.victoryPointAdjustment.findMany({
+    db.victoryPointAdjustment.findMany({
       where: { competitiveSeasonId: seasonId },
       select: { createdAt: true, amount: true },
     }),
-    tx.avatarPurchase.findMany({
+    db.avatarPurchase.findMany({
       where: { competitiveSeasonId: seasonId },
       select: { createdAt: true, pricePaid: true },
     }),
@@ -227,7 +249,6 @@ const buildSeasonMetrics = async (
     return current;
   };
   for (const tournament of tournaments) {
-    if (tournament.status !== "finished") continue;
     const metric = getDaily(tournament.date);
     metric.tournaments += 1;
     const store = stores.get(tournament.storeId) ?? { storeId: tournament.storeId, storeName: tournament.store.name, city: tournament.store.city, tournaments: 0, matches: 0, players: new Set<string>(), pvAwarded: 0 };
@@ -265,36 +286,40 @@ const buildSeasonMetrics = async (
   for (const purchase of purchases) {
     getDaily(purchase.createdAt).pvSpent += purchase.pricePaid;
   }
-  await tx.competitiveSeasonDailyMetric.createMany({
-    data: Array.from(daily.values()).map((metric) => ({
-      seasonId,
-      date: metric.date,
-      tournaments: metric.tournaments,
-      matches: metric.matches,
-      activePlayers: metric.activePlayers.size,
-      pvAwarded: metric.pvAwarded,
-      pvAdjusted: metric.pvAdjusted,
-      pvSpent: metric.pvSpent,
-    })),
-  });
-  await tx.competitiveSeasonStoreMetric.createMany({
-    data: Array.from(stores.values()).map((store) => ({
-      seasonId,
-      storeId: store.storeId,
-      storeName: store.storeName,
-      city: store.city,
-      tournaments: store.tournaments,
-      matches: store.matches,
-      uniquePlayers: store.players.size,
-      pvAwarded: store.pvAwarded,
-    })),
-  });
-  return { generatedAt: now.toISOString() };
+  const dailyData: SeasonMetricRows["dailyData"] = Array.from(daily.values()).map((metric) => ({
+    seasonId,
+    date: metric.date,
+    tournaments: metric.tournaments,
+    matches: metric.matches,
+    activePlayers: metric.activePlayers.size,
+    pvAwarded: metric.pvAwarded,
+    pvAdjusted: metric.pvAdjusted,
+    pvSpent: metric.pvSpent,
+  }));
+  const storeData: SeasonMetricRows["storeData"] = Array.from(stores.values()).map((store) => ({
+    seasonId,
+    storeId: store.storeId,
+    storeName: store.storeName,
+    city: store.city,
+    tournaments: store.tournaments,
+    matches: store.matches,
+    uniquePlayers: store.players.size,
+    pvAwarded: store.pvAwarded,
+  }));
+  return { dailyData, storeData, generatedAt: now.toISOString() } satisfies SeasonMetricRows;
 };
 
 export const closeCompetitiveSeasonAction = async (input: unknown) => {
   const { adminId } = await requireAdmin();
   const { seasonId } = CompetitiveSeasonIdSchema.parse(input);
+  const current = await prisma.competitiveSeason.findUnique({
+    where: { id: seasonId },
+    select: { status: true, isTransition: true },
+  });
+  if (!current) throw new Error("Temporada no encontrada.");
+  if (current.isTransition || current.status !== "ACTIVE") throw new Error("Solo puedes cerrar la temporada activa.");
+  const now = new Date();
+  const metricRows = await collectSeasonMetricRows(prisma, seasonId, now);
   const season = await prisma.$transaction(async (tx) => {
     const target = await tx.competitiveSeason.findUnique({
       where: { id: seasonId },
@@ -302,45 +327,56 @@ export const closeCompetitiveSeasonAction = async (input: unknown) => {
     });
     if (!target) throw new Error("Temporada no encontrada.");
     if (target.isTransition || target.status !== "ACTIVE") throw new Error("Solo puedes cerrar la temporada activa.");
-    const now = new Date();
     const users = await tx.user.findMany({
       where: { role: "player" },
       select: { id: true, nickname: true, name: true, lastname: true, eloPoints: true, victoryPoints: true, matchesPlayed: true, tournamentsPlayed: true },
     });
     const ranked = rankUsers(users);
-    await tx.competitiveSeasonPlayerSnapshot.createMany({
-      data: ranked.map((user) => ({
-        seasonId,
-        userId: user.id,
-        nickname: user.nickname,
-        name: user.name,
-        lastname: user.lastname,
-        eloPoints: user.eloPoints,
-        victoryPoints: user.victoryPoints,
-        matchesPlayed: user.matchesPlayed,
-        tournamentsPlayed: user.tournamentsPlayed,
-        winrate: user.winrate,
-        eloRank: user.eloRank,
-        victoryPointsRank: user.victoryPointsRank,
-      })),
-    });
-    // Conserva también el histórico legado que todavía consume la tienda de cosméticos.
-    await tx.eloSeasonHistory.createMany({
-      data: ranked.map((user) => ({
-        userId: user.id,
-        eloPoints: user.eloPoints,
-        matchesPlayed: user.matchesPlayed,
-        winrate: user.winrate,
-        seasonNumber: target.seasonNumber,
-      })),
-    });
-    await buildSeasonMetrics(tx, seasonId, now);
+    if (ranked.length > 0) {
+      await tx.competitiveSeasonPlayerSnapshot.createMany({
+        data: ranked.map((user) => ({
+          seasonId,
+          userId: user.id,
+          nickname: user.nickname,
+          name: user.name,
+          lastname: user.lastname,
+          eloPoints: user.eloPoints,
+          victoryPoints: user.victoryPoints,
+          matchesPlayed: user.matchesPlayed,
+          tournamentsPlayed: user.tournamentsPlayed,
+          winrate: user.winrate,
+          eloRank: user.eloRank,
+          victoryPointsRank: user.victoryPointsRank,
+        })),
+      });
+      // Conserva también el histórico legado que todavía consume la tienda de cosméticos.
+      await tx.eloSeasonHistory.createMany({
+        data: ranked.map((user) => ({
+          userId: user.id,
+          eloPoints: user.eloPoints,
+          matchesPlayed: user.matchesPlayed,
+          winrate: user.winrate,
+          seasonNumber: target.seasonNumber,
+        })),
+      });
+    }
+    await tx.competitiveSeasonDailyMetric.deleteMany({ where: { seasonId } });
+    if (metricRows.dailyData.length > 0) {
+      await tx.competitiveSeasonDailyMetric.createMany({ data: metricRows.dailyData });
+    }
+    await tx.competitiveSeasonStoreMetric.deleteMany({ where: { seasonId } });
+    if (metricRows.storeData.length > 0) {
+      await tx.competitiveSeasonStoreMetric.createMany({ data: metricRows.storeData });
+    }
     await tx.user.updateMany({ where: { role: "player" }, data: { eloPoints: 0, victoryPoints: 0, matchesPlayed: 0, tournamentsPlayed: 0 } });
     return tx.competitiveSeason.update({
       where: { id: seasonId },
       data: { status: "CLOSED", closedAt: now, endsAt: now, closedById: adminId },
       select: seasonSelect,
     });
+  }, {
+    maxWait: 10_000,
+    timeout: 30_000,
   });
   return { ok: true, season: mapSeason(season) };
 };
@@ -351,28 +387,147 @@ export const restartCompetitiveSeasonAction = async (input: unknown) => {
   return createCompetitiveSeasonAction({ name: "Nueva temporada", description: "Temporada creada después del cierre anterior." });
 };
 
-export const createTransitionSeasonAction = async () => {
-  const { adminId } = await requireAdmin();
-  const existing = await prisma.competitiveSeason.findFirst({ where: { isTransition: true }, select: { id: true } });
-  if (existing) throw new Error("La temporada de transición ya existe.");
-  const season = await prisma.$transaction(async (tx) => {
-    const created = await tx.competitiveSeason.create({
-      data: { seasonNumber: 0, name: "Histórico previo", description: "Snapshot de los datos anteriores al módulo de temporadas.", status: "CLOSED", isTransition: true, closedAt: new Date(), closedById: adminId },
-      select: { id: true },
-    });
-    // Los registros existentes se conservan y quedan atribuidos al histórico
-    // previo para que el dashboard no pierda la actividad ya realizada.
-    await tx.tournament.updateMany({ where: { competitiveSeasonId: { isSet: false } }, data: { competitiveSeasonId: created.id } });
-    await tx.battlePassClaim.updateMany({ where: { competitiveSeasonId: { isSet: false } }, data: { competitiveSeasonId: created.id } });
-    await tx.victoryPointAdjustment.updateMany({ where: { competitiveSeasonId: { isSet: false } }, data: { competitiveSeasonId: created.id } });
-    await tx.avatarPurchase.updateMany({ where: { competitiveSeasonId: { isSet: false } }, data: { competitiveSeasonId: created.id } });
-    const users = await tx.user.findMany({ where: { role: "player" }, select: { id: true, nickname: true, name: true, lastname: true, eloPoints: true, victoryPoints: true, matchesPlayed: true, tournamentsPlayed: true } });
-    const ranked = rankUsers(users);
-    await tx.competitiveSeasonPlayerSnapshot.createMany({ data: ranked.map((user) => ({ seasonId: created.id, userId: user.id, nickname: user.nickname, name: user.name, lastname: user.lastname, eloPoints: user.eloPoints, victoryPoints: user.victoryPoints, matchesPlayed: user.matchesPlayed, tournamentsPlayed: user.tournamentsPlayed, winrate: user.winrate, eloRank: user.eloRank, victoryPointsRank: user.victoryPointsRank })) });
-    await buildSeasonMetrics(tx, created.id, new Date());
-    return tx.competitiveSeason.findUniqueOrThrow({ where: { id: created.id }, select: seasonSelect });
+const rankingUserSelect = {
+  id: true,
+  nickname: true,
+  name: true,
+  lastname: true,
+  eloPoints: true,
+  victoryPoints: true,
+  matchesPlayed: true,
+  tournamentsPlayed: true,
+} satisfies Prisma.UserSelect;
+
+const rankingSnapshotSelect = {
+  userId: true,
+  nickname: true,
+  name: true,
+  lastname: true,
+  eloPoints: true,
+  victoryPoints: true,
+  matchesPlayed: true,
+  tournamentsPlayed: true,
+  winrate: true,
+  eloRank: true,
+  victoryPointsRank: true,
+} satisfies Prisma.CompetitiveSeasonPlayerSnapshotSelect;
+
+const activeRankingOrderBy = (
+  sort: "eloRank" | "nickname" | "eloPoints" | "victoryPoints" | "matchesPlayed" | "winrate",
+  direction: "asc" | "desc",
+): Prisma.UserOrderByWithRelationInput[] => {
+  if (sort === "nickname") return [{ nickname: direction }, { id: "asc" }];
+  if (sort === "victoryPoints") return [{ victoryPoints: direction }, { eloPoints: direction }, { nickname: "asc" }];
+  if (sort === "matchesPlayed") return [{ matchesPlayed: direction }, { eloPoints: "desc" }, { nickname: "asc" }];
+  if (sort === "winrate") return [{ eloPoints: direction }, { matchesPlayed: direction }, { nickname: "asc" }];
+  const pointsDirection = sort === "eloRank" ? (direction === "asc" ? "desc" : "asc") : direction;
+  return [{ eloPoints: pointsDirection }, { victoryPoints: pointsDirection }, { nickname: "asc" }];
+};
+
+const historicalRankingOrderBy = (
+  sort: "eloRank" | "nickname" | "eloPoints" | "victoryPoints" | "matchesPlayed" | "winrate",
+  direction: "asc" | "desc",
+): Prisma.CompetitiveSeasonPlayerSnapshotOrderByWithRelationInput[] => {
+  if (sort === "nickname") return [{ nickname: direction }, { userId: "asc" }];
+  if (sort === "victoryPoints") return [{ victoryPoints: direction }, { eloPoints: direction }, { nickname: "asc" }];
+  if (sort === "matchesPlayed") return [{ matchesPlayed: direction }, { eloPoints: "desc" }, { nickname: "asc" }];
+  if (sort === "winrate") return [{ winrate: direction }, { eloPoints: "desc" }, { nickname: "asc" }];
+  const pointsDirection = sort === "eloRank" ? (direction === "asc" ? "asc" : "desc") : direction;
+  return [{ eloPoints: pointsDirection }, { victoryPoints: pointsDirection }, { nickname: "asc" }];
+};
+
+const mapActiveRankingUser = (user: {
+  id: string;
+  nickname: string;
+  name: string | null;
+  lastname: string | null;
+  eloPoints: number;
+  victoryPoints: number;
+  matchesPlayed: number;
+  tournamentsPlayed: number;
+}) => ({
+  id: user.id,
+  nickname: user.nickname,
+  name: user.name,
+  lastname: user.lastname,
+  eloPoints: user.eloPoints,
+  victoryPoints: user.victoryPoints,
+  matchesPlayed: user.matchesPlayed,
+  tournamentsPlayed: user.tournamentsPlayed,
+  winrate: winrateFromStats(user.eloPoints, user.matchesPlayed),
+  eloRank: null,
+  victoryPointsRank: null,
+});
+
+const mapHistoricalRankingUser = (snapshot: {
+  userId: string;
+  nickname: string;
+  name: string | null;
+  lastname: string | null;
+  eloPoints: number;
+  victoryPoints: number;
+  matchesPlayed: number;
+  tournamentsPlayed: number;
+  winrate: number;
+  eloRank: number | null;
+  victoryPointsRank: number | null;
+}) => ({
+  id: snapshot.userId,
+  nickname: snapshot.nickname,
+  name: snapshot.name,
+  lastname: snapshot.lastname,
+  eloPoints: snapshot.eloPoints,
+  victoryPoints: snapshot.victoryPoints,
+  matchesPlayed: snapshot.matchesPlayed,
+  tournamentsPlayed: snapshot.tournamentsPlayed,
+  winrate: snapshot.winrate,
+  eloRank: snapshot.eloRank,
+  victoryPointsRank: snapshot.victoryPointsRank,
+});
+
+const findActiveUsersByWinrate = async (direction: "asc" | "desc", skip: number, take: number) => {
+  const sortDirection = direction === "asc" ? 1 : -1;
+  const rows = await prisma.user.aggregateRaw({
+    pipeline: [
+      { $match: { role: "player" } },
+      {
+        $addFields: {
+          _rankingWinrate: {
+            $cond: [
+              { $gt: ["$matchesPlayed", 0] },
+              { $divide: ["$eloPoints", "$matchesPlayed"] },
+              0,
+            ],
+          },
+        },
+      },
+      { $sort: { _rankingWinrate: sortDirection, nickname: 1 } },
+      { $skip: skip },
+      { $limit: take },
+      {
+        $project: {
+          id: { $toString: "$_id" },
+          nickname: 1,
+          name: 1,
+          lastname: 1,
+          eloPoints: 1,
+          victoryPoints: 1,
+          matchesPlayed: 1,
+          tournamentsPlayed: 1,
+        },
+      },
+    ] as Prisma.InputJsonValue[],
   });
-  return { ok: true, season: mapSeason(season) };
+  return (Array.isArray(rows) ? rows : []).map((row) => mapActiveRankingUser({
+    id: String(row.id),
+    nickname: String(row.nickname ?? ""),
+    name: typeof row.name === "string" ? row.name : null,
+    lastname: typeof row.lastname === "string" ? row.lastname : null,
+    eloPoints: Number(row.eloPoints ?? 0),
+    victoryPoints: Number(row.victoryPoints ?? 0),
+    matchesPlayed: Number(row.matchesPlayed ?? 0),
+    tournamentsPlayed: Number(row.tournamentsPlayed ?? 0),
+  }));
 };
 
 export type CompetitiveSeasonDashboard = Awaited<ReturnType<typeof getCompetitiveSeasonDashboardAction>>;
@@ -381,26 +536,40 @@ export const getCompetitiveSeasonDashboardAction = async (input: unknown) => {
   await requireAdmin();
   const parsed = CompetitiveSeasonDashboardSchema.parse(input);
   const seasonId = parsed.seasonId;
-  const page = parsed.page ?? 1;
-  const pageSize = parsed.pageSize ?? 10;
-  const skip = (page - 1) * pageSize;
+  const rankingPage = parsed.rankingPage ?? 1;
+  const rankingPageSize = 10;
+  const rankingSort = parsed.rankingSort ?? "eloPoints";
+  const rankingDirection = parsed.rankingDirection ?? "desc";
   const season = await prisma.competitiveSeason.findUnique({ where: { id: seasonId }, select: seasonSelect });
   if (!season) throw new Error("Temporada no encontrada.");
   const isHistorical = season.status === "CLOSED";
   const tournamentWhere = { competitiveSeasonId: seasonId };
-  const [snapshots, users, tournaments, tournamentCount, tournamentMetrics, daily, stores, claims, adjustments, purchases] = await Promise.all([
-    prisma.competitiveSeasonPlayerSnapshot.findMany({ where: { seasonId }, orderBy: { eloRank: "asc" } }),
-    isHistorical ? Promise.resolve([]) : prisma.user.findMany({ where: { role: "player" }, select: { id: true, nickname: true, name: true, lastname: true, eloPoints: true, victoryPoints: true, matchesPlayed: true, tournamentsPlayed: true } }),
-    prisma.tournament.findMany({ where: tournamentWhere, select: { id: true, title: true, date: true, status: true, store: { select: { name: true, city: true } }, tournamentPlayers: { select: { userId: true } }, tournamentRounds: { select: { matches: { select: { id: true } } } } }, orderBy: { date: "desc" }, skip, take: pageSize }),
-    prisma.tournament.count({ where: tournamentWhere }),
+  const rankingOffset = (rankingPage - 1) * rankingPageSize;
+  const activeRankingQuery = rankingSort === "winrate"
+    ? findActiveUsersByWinrate(rankingDirection, rankingOffset, rankingPageSize)
+    : prisma.user.findMany({ where: { role: "player" }, select: rankingUserSelect, orderBy: activeRankingOrderBy(rankingSort, rankingDirection), skip: rankingOffset, take: rankingPageSize }).then((users) => users.map(mapActiveRankingUser));
+  const historicalRankingQuery = prisma.competitiveSeasonPlayerSnapshot.findMany({ where: { seasonId }, select: rankingSnapshotSelect, orderBy: historicalRankingOrderBy(rankingSort, rankingDirection), skip: rankingOffset, take: rankingPageSize }).then((snapshots) => snapshots.map(mapHistoricalRankingUser));
+  const topPlayersQuery = isHistorical
+    ? prisma.competitiveSeasonPlayerSnapshot.findMany({ where: { seasonId }, select: rankingSnapshotSelect, orderBy: [{ eloPoints: "desc" }, { victoryPoints: "desc" }, { nickname: "asc" }], take: 10 }).then((snapshots) => snapshots.map(mapHistoricalRankingUser))
+    : prisma.user.findMany({ where: { role: "player" }, select: rankingUserSelect, orderBy: [{ eloPoints: "desc" }, { victoryPoints: "desc" }, { nickname: "asc" }], take: 10 }).then((users) => users.map(mapActiveRankingUser));
+  const topPvPlayersQuery = isHistorical
+    ? prisma.competitiveSeasonPlayerSnapshot.findMany({ where: { seasonId }, select: rankingSnapshotSelect, orderBy: [{ victoryPoints: "desc" }, { eloPoints: "desc" }, { nickname: "asc" }], take: 10 }).then((snapshots) => snapshots.map(mapHistoricalRankingUser))
+    : prisma.user.findMany({ where: { role: "player" }, select: rankingUserSelect, orderBy: [{ victoryPoints: "desc" }, { eloPoints: "desc" }, { nickname: "asc" }], take: 10 }).then((users) => users.map(mapActiveRankingUser));
+  const [rankingRows, rankingTotal, topPlayers, topPvPlayers, tournamentMetrics, daily, stores, claims, adjustments, purchases] = await Promise.all([
+    isHistorical ? historicalRankingQuery : activeRankingQuery,
+    isHistorical ? prisma.competitiveSeasonPlayerSnapshot.count({ where: { seasonId } }) : prisma.user.count({ where: { role: "player" } }),
+    topPlayersQuery,
+    topPvPlayersQuery,
     prisma.tournament.findMany({ where: tournamentWhere, select: { date: true, status: true, store: { select: { name: true, city: true } }, tournamentPlayers: { select: { userId: true } }, tournamentRounds: { select: { matches: { select: { result: true } } } } } }),
     prisma.competitiveSeasonDailyMetric.findMany({ where: { seasonId }, orderBy: { date: "asc" } }),
-    prisma.competitiveSeasonStoreMetric.findMany({ where: { seasonId }, orderBy: { tournaments: "desc" }, take: 12 }),
+    prisma.competitiveSeasonStoreMetric.findMany({ where: { seasonId }, orderBy: [{ tournaments: "desc" }, { storeName: "asc" }] }),
     prisma.battlePassClaim.aggregate({ where: { competitiveSeasonId: seasonId }, _sum: { victoryPointsAwarded: true } }),
     prisma.victoryPointAdjustment.aggregate({ where: { competitiveSeasonId: seasonId }, _sum: { amount: true } }),
     prisma.avatarPurchase.aggregate({ where: { competitiveSeasonId: seasonId }, _sum: { pricePaid: true } }),
   ]);
-  const ranked = isHistorical ? snapshots.map((snapshot) => ({ id: snapshot.userId, nickname: snapshot.nickname, name: snapshot.name, lastname: snapshot.lastname, eloPoints: snapshot.eloPoints, victoryPoints: snapshot.victoryPoints, matchesPlayed: snapshot.matchesPlayed, tournamentsPlayed: snapshot.tournamentsPlayed, winrate: snapshot.winrate, eloRank: snapshot.eloRank, victoryPointsRank: snapshot.victoryPointsRank })) : rankUsers(users);
+  const rankingTotalPages = Math.max(1, Math.ceil(rankingTotal / rankingPageSize));
+  const currentRankingPage = Math.min(rankingPage, rankingTotalPages);
+  const ranking = rankingRows.map((player, index) => ({ ...player, position: rankingOffset + index + 1 }));
   const totalMatches = daily.length > 0
     ? daily.reduce((sum, metric) => sum + metric.matches, 0)
     : tournamentMetrics.reduce((total, tournament) => total + tournament.tournamentRounds.reduce((sum, round) => sum + round.matches.length, 0), 0);
@@ -441,17 +610,24 @@ export const getCompetitiveSeasonDashboardAction = async (input: unknown) => {
     updatedAt: new Date().toISOString(),
     season: mapSeason(season),
     kpis: {
-      players: ranked.length,
+      players: rankingTotal,
       tournaments: totalTournaments,
       matches: totalMatches,
       pvAwarded,
       pvAdjusted: adjustments._sum.amount ?? 0,
       pvSpent: purchases._sum.pricePaid ?? 0,
     },
-    topPlayers: ranked.slice().sort((a, b) => b.eloPoints - a.eloPoints).slice(0, 10),
-    topPvPlayers: ranked.slice().sort((a, b) => b.victoryPoints - a.victoryPoints).slice(0, 10),
-    tournaments: tournaments.map((tournament) => ({ id: tournament.id, title: tournament.title, date: tournament.date.toISOString(), status: tournament.status, store: tournament.store, players: tournament.tournamentPlayers.length, matches: tournament.tournamentRounds.reduce((sum, round) => sum + round.matches.length, 0) })),
-    tournamentPagination: { page, pageSize, total: tournamentCount, totalPages: Math.max(1, Math.ceil(tournamentCount / pageSize)) },
+    topPlayers,
+    topPvPlayers,
+    ranking: {
+      rows: ranking,
+      page: currentRankingPage,
+      pageSize: rankingPageSize,
+      total: rankingTotal,
+      totalPages: rankingTotalPages,
+      sort: rankingSort,
+      direction: rankingDirection,
+    },
     daily: dailyRows,
     stores: storeRows,
   };

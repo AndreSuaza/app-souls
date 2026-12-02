@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   IoAddOutline,
   IoCheckmarkCircleOutline,
-  IoChevronBackOutline,
-  IoChevronForwardOutline,
+  IoChevronDownOutline,
+  IoChevronUpOutline,
   IoCloseCircleOutline,
   IoCreateOutline,
   IoRefreshOutline,
@@ -16,8 +16,6 @@ import {
   activateCompetitiveSeasonAction,
   closeCompetitiveSeasonAction,
   createCompetitiveSeasonAction,
-  createTransitionSeasonAction,
-  restartCompetitiveSeasonAction,
   updateCompetitiveSeasonAction,
 } from "@/actions/admin/competitive-season.action";
 import type { CompetitiveSeasonDashboard } from "@/actions/admin/competitive-season.action";
@@ -28,10 +26,12 @@ import {
 } from "@/components/admin/dashboard/AdminDashboardShell";
 import {
   DashboardChartCard,
+  DashboardGroupedBarChart,
   DashboardLineChart,
   DashboardPlayerBarChart,
 } from "@/components/admin/dashboard/AdminDashboardCharts";
-import { useAlertConfirmationStore, useToastStore } from "@/store";
+import { PaginationLine } from "@/components/ui/pagination/paginationLine";
+import { useAlertConfirmationStore, useToastStore, useUIStore } from "@/store";
 
 type Season = {
   id: string;
@@ -72,9 +72,13 @@ const numberLabel = (value: number) => new Intl.NumberFormat("es-CO").format(val
 const tableCardClass =
   "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:shadow-lg dark:shadow-black/10";
 
+type RankingSort = "eloRank" | "nickname" | "eloPoints" | "victoryPoints" | "matchesPlayed" | "winrate";
+
 export const CompetitiveSeasonManager = ({ seasons, initialSeasonId, initialDashboard }: Props) => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+  const [isRefreshing, startRefreshTransition] = useTransition();
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Season | null>(null);
   const [name, setName] = useState("");
@@ -82,9 +86,28 @@ export const CompetitiveSeasonManager = ({ seasons, initialSeasonId, initialDash
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
   const showToast = useToastStore((state) => state.showToast);
+  const showLoading = useUIStore((state) => state.showLoading);
+  const hideLoading = useUIStore((state) => state.hideLoading);
+  const wasRefreshing = useRef(false);
   const openConfirmation = useAlertConfirmationStore((state) => state.openAlertConfirmation);
   const selected = seasons.find((season) => season.id === initialSeasonId) ?? null;
   const dashboard = initialDashboard;
+  const nextSeasonNumber = useMemo(
+    () => seasons.filter((season) => !season.isTransition).reduce((max, season) => Math.max(max, season.seasonNumber), 0) + 1,
+    [seasons],
+  );
+
+  useEffect(() => {
+    if (isRefreshing) {
+      wasRefreshing.current = true;
+      showLoading("Actualizando temporada...");
+      return;
+    }
+    if (wasRefreshing.current) {
+      wasRefreshing.current = false;
+      hideLoading();
+    }
+  }, [hideLoading, isRefreshing, showLoading]);
 
   const run = (operation: () => Promise<unknown>, success: string) => {
     startTransition(async () => {
@@ -98,9 +121,9 @@ export const CompetitiveSeasonManager = ({ seasons, initialSeasonId, initialDash
     });
   };
 
-  const openCreate = () => {
+  const openCreate = (initialName = `Temporada ${nextSeasonNumber}`) => {
     setEditing(null);
-    setName("");
+    setName(initialName);
     setDescription("");
     setStartsAt("");
     setEndsAt("");
@@ -122,7 +145,20 @@ export const CompetitiveSeasonManager = ({ seasons, initialSeasonId, initialDash
     if (editing) {
       run(() => updateCompetitiveSeasonAction({ ...input, seasonId: editing.id }), "Temporada actualizada.");
     } else {
-      run(() => createCompetitiveSeasonAction(input), "Temporada creada en borrador.");
+      startTransition(async () => {
+        try {
+          const result = await createCompetitiveSeasonAction(input);
+          showToast("Temporada creada en borrador.", "success");
+          const params = new URLSearchParams(window.location.search);
+          params.set("seasonId", result.season.id);
+          params.delete("rankingPage");
+          params.delete("rankingSort");
+          params.delete("rankingDirection");
+          router.push(`/admin/temporadas?${params.toString()}`, { scroll: false });
+        } catch (error) {
+          showToast(error instanceof Error ? error.message : "No se pudo crear la temporada.", "error");
+        }
+      });
     }
     setShowForm(false);
   };
@@ -130,29 +166,81 @@ export const CompetitiveSeasonManager = ({ seasons, initialSeasonId, initialDash
   const selectSeason = (seasonId: string) => {
     const params = new URLSearchParams(window.location.search);
     params.set("seasonId", seasonId);
-    params.delete("page");
-    startTransition(() => router.push(`/admin/temporadas?${params.toString()}`));
+    params.delete("rankingPage");
+    params.delete("rankingSort");
+    params.delete("rankingDirection");
+    startTransition(() => router.push(`/admin/temporadas?${params.toString()}`, { scroll: false }));
   };
 
-  const selectPage = (page: number) => {
+  const selectRankingPage = (page: number) => {
     if (!dashboard) return;
     const params = new URLSearchParams(window.location.search);
     params.set("seasonId", initialSeasonId ?? "");
-    params.set("page", String(page));
-    startTransition(() => router.push(`/admin/temporadas?${params.toString()}`));
+    params.set("rankingPage", String(page));
+    startTransition(() => router.push(`/admin/temporadas?${params.toString()}`, { scroll: false }));
+  };
+
+  const selectRankingSort = (sort: RankingSort) => {
+    if (!dashboard) return;
+    const currentSort = dashboard.ranking.sort as RankingSort;
+    const currentDirection = dashboard.ranking.direction as "asc" | "desc";
+    const params = new URLSearchParams(window.location.search);
+    params.set("seasonId", initialSeasonId ?? "");
+    params.set("rankingPage", "1");
+    params.set("rankingSort", sort);
+    params.set(
+      "rankingDirection",
+      currentSort === sort ? (currentDirection === "asc" ? "desc" : "asc") : sort === "nickname" ? "asc" : "desc",
+    );
+    startTransition(() => router.push(`/admin/temporadas?${params.toString()}`, { scroll: false }));
+  };
+
+  const refreshDashboard = () => {
+    startRefreshTransition(() => router.refresh());
+  };
+
+  const activateSeason = (season: Season) => {
+    const activeSeason = seasons.find((candidate) => candidate.status === "ACTIVE" && !candidate.isTransition);
+    if (!activeSeason) {
+      run(() => activateCompetitiveSeasonAction({ seasonId: season.id }), "Temporada activada.");
+      return;
+    }
+
+    openConfirmation({
+      text: "¿Cerrar la temporada actual y activar esta?",
+      description: `Se cerrará ${activeSeason.name}, se guardará su histórico y se reiniciarán sus contadores antes de activar ${season.name}.`,
+      confirmText: "CERRAR Y ACTIVAR",
+      confirmPlaceholder: "Escribe CERRAR Y ACTIVAR",
+      action: async () => {
+        try {
+          await closeCompetitiveSeasonAction({ seasonId: activeSeason.id });
+          await activateCompetitiveSeasonAction({ seasonId: season.id });
+          showToast("Temporada anterior cerrada y nueva temporada activada.", "success");
+          router.refresh();
+          return true;
+        } catch (error) {
+          showToast(error instanceof Error ? error.message : "No se pudo activar la temporada.", "error");
+          return false;
+        }
+      },
+    });
   };
 
   const confirmClose = (season: Season, restart: boolean) => {
     openConfirmation({
       text: restart ? "¿Cerrar y preparar la siguiente temporada?" : "¿Cerrar esta temporada?",
       description: "Se guardará un snapshot de todos los jugadores y se reiniciarán ELO, PV, partidas y torneos. Esta acción es definitiva.",
-      confirmText: restart ? "CERRAR Y CREAR" : "CERRAR TEMPORADA",
-      confirmPlaceholder: restart ? "Escribe CERRAR Y CREAR" : "Escribe CERRAR TEMPORADA",
+      confirmText: restart ? "CERRAR Y PREPARAR" : "CERRAR TEMPORADA",
+      confirmPlaceholder: restart ? "Escribe CERRAR Y PREPARAR" : "Escribe CERRAR TEMPORADA",
       action: async () => {
         try {
-          if (restart) await restartCompetitiveSeasonAction({ seasonId: season.id });
-          else await closeCompetitiveSeasonAction({ seasonId: season.id });
-          showToast(restart ? "Temporada cerrada y siguiente creada." : "Temporada cerrada y snapshot guardado.", "success");
+          await closeCompetitiveSeasonAction({ seasonId: season.id });
+          if (restart) {
+            showToast("Temporada cerrada. Completa los datos de la siguiente temporada.", "success");
+            openCreate(`Temporada ${season.seasonNumber + 1}`);
+          } else {
+            showToast("Temporada cerrada y snapshot guardado.", "success");
+          }
           router.refresh();
           return true;
         } catch (error) {
@@ -190,8 +278,20 @@ export const CompetitiveSeasonManager = ({ seasons, initialSeasonId, initialDash
     () => dashboard?.daily.map((metric) => ({ label: shortDateLabel(metric.date), value: metric.pvAwarded + metric.pvAdjusted - metric.pvSpent })) ?? [],
     [dashboard],
   );
-  const page = dashboard?.tournamentPagination.page ?? 1;
-  const totalPages = dashboard?.tournamentPagination.totalPages ?? 1;
+  const tournamentChart = useMemo(
+    () => dashboard?.daily.map((metric) => ({ label: shortDateLabel(metric.date), value: metric.tournaments })) ?? [],
+    [dashboard],
+  );
+  const storeChart = useMemo(
+    () => dashboard?.stores.map((store) => ({ name: store.storeName, tournaments: store.tournaments, players: store.uniquePlayers })) ?? [],
+    [dashboard],
+  );
+  const sortIndicator = (sort: RankingSort) => {
+    if (dashboard?.ranking.sort !== sort) return <span className="ml-1 opacity-40">↕</span>;
+    return dashboard.ranking.direction === "asc"
+      ? <IoChevronUpOutline className="ml-1 inline-block h-3 w-3" />
+      : <IoChevronDownOutline className="ml-1 inline-block h-3 w-3" />;
+  };
 
   return (
     <section className="space-y-6">
@@ -207,9 +307,8 @@ export const CompetitiveSeasonManager = ({ seasons, initialSeasonId, initialDash
             <option value="" disabled>Selecciona una temporada</option>
             {seasons.map((season) => <option key={season.id} value={season.id}>{season.isTransition ? "Histórico previo" : `${season.name} · ${statusLabel[season.status]}`}</option>)}
           </select>
-          <button type="button" onClick={() => router.refresh()} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:border-purple-400 hover:text-purple-700 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-white" aria-label="Actualizar"><IoRefreshOutline size={18} /></button>
-          <button type="button" onClick={openCreate} className="inline-flex h-10 items-center gap-2 rounded-lg bg-purple-600 px-4 text-sm font-semibold text-white transition hover:bg-purple-700"><IoAddOutline size={18} /> Nueva temporada</button>
-          {!seasons.some((season) => season.isTransition) && <button type="button" onClick={() => run(() => createTransitionSeasonAction(), "Snapshot histórico creado.")} className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-700 transition hover:border-purple-400 hover:text-purple-700 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-white"><IoSwapHorizontalOutline size={18} /> Histórico previo</button>}
+          <button type="button" onClick={refreshDashboard} disabled={isRefreshing} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:border-purple-400 hover:text-purple-700 disabled:cursor-wait disabled:opacity-60 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-white" aria-label="Actualizar temporada" title="Actualizar temporada"><IoRefreshOutline size={18} className={isRefreshing ? "animate-spin" : undefined} /></button>
+          <button type="button" onClick={() => openCreate()} title="Crear una nueva temporada" className="inline-flex h-10 items-center gap-2 rounded-lg bg-purple-600 px-4 text-sm font-semibold text-white transition hover:bg-purple-700"><IoAddOutline size={18} /> Nueva temporada</button>
         </div>
       </div>
 
@@ -218,7 +317,7 @@ export const CompetitiveSeasonManager = ({ seasons, initialSeasonId, initialDash
       {!selected && <div className={tableCardClass}><p className="text-sm text-slate-600 dark:text-slate-400">No hay temporadas creadas todavía.</p></div>}
 
       {selected && dashboard && <>
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-semibold text-slate-900 dark:text-white">{selected.isTransition ? "Histórico previo" : selected.name}</h2><span className="rounded-full bg-purple-100 px-2.5 py-1 text-xs font-semibold text-purple-800 dark:bg-purple-500/15 dark:text-purple-200">{statusLabel[selected.status]}</span></div><p className="mt-1 text-xs text-slate-500">{dateLabel(selected.startsAt)} — {dateLabel(selected.endsAt)}</p></div><div className="flex items-center gap-3"><AdminDashboardUpdatedAt value={dashboard.updatedAt} />{(selected.status === "DRAFT" || selected.status === "ACTIVE") && <button type="button" onClick={() => openEdit(selected)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-purple-400 hover:text-purple-700 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-white"><IoCreateOutline /> Editar</button>}{selected.status === "DRAFT" && <button type="button" onClick={() => run(() => activateCompetitiveSeasonAction({ seasonId: selected.id }), "Temporada activada.")} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700"><IoCheckmarkCircleOutline /> Activar</button>}{selected.status === "ACTIVE" && <><button type="button" onClick={() => confirmClose(selected, false)} className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-700"><IoCloseCircleOutline /> Cerrar</button><button type="button" onClick={() => confirmClose(selected, true)} className="hidden items-center gap-2 rounded-lg border border-purple-300 px-3 py-2 text-xs font-semibold text-purple-700 hover:bg-purple-50 sm:inline-flex dark:border-purple-400/40 dark:text-purple-200 dark:hover:bg-purple-500/10"><IoSwapHorizontalOutline /> Preparar siguiente</button></>}</div></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-semibold text-slate-900 dark:text-white">{selected.isTransition ? "Histórico previo" : selected.name}</h2><span className="rounded-full bg-purple-100 px-2.5 py-1 text-xs font-semibold text-purple-800 dark:bg-purple-500/15 dark:text-purple-200">{statusLabel[selected.status]}</span></div><p className="mt-1 text-xs text-slate-500">{dateLabel(selected.startsAt)} — {dateLabel(selected.endsAt)}</p></div><div className="flex items-center gap-3"><AdminDashboardUpdatedAt value={dashboard.updatedAt} />{(selected.status === "DRAFT" || selected.status === "ACTIVE") && <button type="button" onClick={() => openEdit(selected)} title="Editar temporada" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-purple-400 hover:text-purple-700 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-white"><IoCreateOutline /> Editar</button>}{selected.status === "DRAFT" && <button type="button" onClick={() => activateSeason(selected)} title="Activar temporada" className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700"><IoCheckmarkCircleOutline /> Activar</button>}{selected.status === "ACTIVE" && <><button type="button" onClick={() => confirmClose(selected, false)} title="Cerrar temporada y guardar su histórico" className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-700"><IoCloseCircleOutline /> Cerrar</button><button type="button" onClick={() => confirmClose(selected, true)} title="Cerrar temporada y preparar la siguiente" className="hidden items-center gap-2 rounded-lg border border-purple-300 px-3 py-2 text-xs font-semibold text-purple-700 hover:bg-purple-50 sm:inline-flex dark:border-purple-400/40 dark:text-purple-200 dark:hover:bg-purple-500/10"><IoSwapHorizontalOutline /> Preparar siguiente</button></>}</div></div>
 
         <AdminDashboardKpis items={kpis} />
 
@@ -226,12 +325,11 @@ export const CompetitiveSeasonManager = ({ seasons, initialSeasonId, initialDash
 
         <div className="grid gap-6 xl:grid-cols-[1fr_1.35fr]"><DashboardChartCard title="Ranking de PV" subtitle="Los jugadores con más puntos de victoria" chartClassName="h-[22rem]"><DashboardPlayerBarChart data={pvChart} name="PV" /></DashboardChartCard><DashboardChartCard title="Movimiento neto de PV" subtitle="PV otorgados, ajustados y gastados por fecha" chartClassName="h-[22rem]"><DashboardLineChart data={pvMovementChart} name="PV netos" color="#22c55e" allowDecimals /></DashboardChartCard></div>
 
-        <div className={tableCardClass}><div className="mb-4"><h2 className="text-base font-semibold text-slate-900 dark:text-white">Ranking detallado</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Consulta ELO, PV, partidas y tasa de victorias.</p></div><div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead className="text-[11px] uppercase tracking-wide text-slate-500"><tr><th className="pb-3">#</th><th className="pb-3">Jugador</th><th className="pb-3 text-right">ELO</th><th className="pb-3 text-right">PV</th><th className="pb-3 text-right">Partidas</th><th className="pb-3 text-right">Winrate</th></tr></thead><tbody>{dashboard.topPlayers.map((player) => <tr key={player.id} className="border-t border-slate-200 dark:border-tournament-dark-border"><td className="py-3 text-slate-500">{player.eloRank ?? "—"}</td><td className="py-3 font-semibold text-slate-900 dark:text-white">{player.nickname}</td><td className="py-3 text-right font-semibold text-purple-700 dark:text-purple-300">{numberLabel(player.eloPoints)}</td><td className="py-3 text-right text-slate-700 dark:text-slate-300">{numberLabel(player.victoryPoints)}</td><td className="py-3 text-right text-slate-700 dark:text-slate-300">{numberLabel(player.matchesPlayed)}</td><td className="py-3 text-right text-slate-700 dark:text-slate-300">{player.winrate}%</td></tr>)}</tbody></table></div></div>
+        <DashboardChartCard title="Torneos por fecha" subtitle="Cantidad de torneos finalizados durante la temporada seleccionada" chartClassName="h-[20rem]"><DashboardLineChart data={tournamentChart} name="Torneos" color="#22c55e" singleValue /></DashboardChartCard>
 
-        <div className="grid gap-6 xl:grid-cols-[1fr_1.35fr]"><div className={tableCardClass}><div className="mb-4"><h2 className="text-base font-semibold text-slate-900 dark:text-white">Tiendas participantes</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Actividad registrada durante la temporada.</p></div><div className="overflow-x-auto"><table className="w-full min-w-[440px] text-left text-sm"><thead className="text-[11px] uppercase tracking-wide text-slate-500"><tr><th className="pb-3">Tienda</th><th className="pb-3">Ciudad</th><th className="pb-3 text-right">Torneos</th><th className="pb-3 text-right">Jugadores</th></tr></thead><tbody>{dashboard.stores.map((store) => <tr key={`${store.storeName}-${store.city}`} className="border-t border-slate-200 dark:border-tournament-dark-border"><td className="py-3 font-semibold text-slate-900 dark:text-white">{store.storeName}</td><td className="py-3 text-slate-600 dark:text-slate-400">{store.city}</td><td className="py-3 text-right text-slate-700 dark:text-slate-300">{numberLabel(store.tournaments)}</td><td className="py-3 text-right text-slate-700 dark:text-slate-300">{numberLabel(store.uniquePlayers)}</td></tr>)}</tbody></table></div></div>
+        <DashboardChartCard title="Tiendas participantes" subtitle="Comparativa de torneos y jugadores únicos por tienda" chartClassName="h-[30rem]"><DashboardGroupedBarChart data={storeChart} firstName="Torneos" secondName="Jugadores" firstColor="#22c55e" secondColor="#14b8a6" /></DashboardChartCard>
 
-          <div className={tableCardClass}><div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-base font-semibold text-slate-900 dark:text-white">Torneos de la temporada</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{numberLabel(dashboard.tournamentPagination.total)} torneos asociados al ciclo seleccionado.</p></div><span className="text-xs text-slate-500">Página {page} de {totalPages}</span></div><div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm"><thead className="text-[11px] uppercase tracking-wide text-slate-500"><tr><th className="pb-3">Torneo</th><th className="pb-3">Fecha</th><th className="pb-3">Tienda</th><th className="pb-3 text-right">Jugadores</th><th className="pb-3 text-right">Partidas</th><th className="pb-3">Estado</th></tr></thead><tbody>{dashboard.tournaments.map((tournament) => <tr key={tournament.id} className="border-t border-slate-200 dark:border-tournament-dark-border"><td className="py-3 font-semibold text-slate-900 dark:text-white">{tournament.title}</td><td className="py-3 text-slate-600 dark:text-slate-400">{dateLabel(tournament.date)}</td><td className="py-3 text-slate-600 dark:text-slate-400">{tournament.store.name}</td><td className="py-3 text-right text-slate-700 dark:text-slate-300">{numberLabel(tournament.players)}</td><td className="py-3 text-right text-slate-700 dark:text-slate-300">{numberLabel(tournament.matches)}</td><td className="py-3 text-xs text-slate-500">{tournament.status}</td></tr>)}</tbody></table></div><div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-tournament-dark-border"><span className="text-xs text-slate-500">Mostrando {dashboard.tournaments.length} de {numberLabel(dashboard.tournamentPagination.total)}</span><div className="flex items-center gap-1"><button type="button" onClick={() => selectPage(page - 1)} disabled={page <= 1 || isPending} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-tournament-dark-border dark:text-slate-300" aria-label="Página anterior"><IoChevronBackOutline /></button><span className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg bg-purple-600 px-2 text-xs font-semibold text-white">{page}</span><button type="button" onClick={() => selectPage(page + 1)} disabled={page >= totalPages || isPending} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-tournament-dark-border dark:text-slate-300" aria-label="Página siguiente"><IoChevronForwardOutline /></button></div></div></div>
-        </div>
+        <div className={tableCardClass}><div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-base font-semibold text-slate-900 dark:text-white">Ranking detallado</h2><p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Ordena ELO, PV, partidas y tasa de victorias. Mostrando {dashboard.ranking.rows.length} de {numberLabel(dashboard.ranking.total)} jugadores.</p></div><span className="text-xs text-slate-500">Página {dashboard.ranking.page} de {dashboard.ranking.totalPages}</span></div><div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead className="text-[11px] uppercase tracking-wide text-slate-500"><tr><th className="pb-3"><button type="button" onClick={() => selectRankingSort("eloRank")} className="inline-flex items-center font-semibold hover:text-emerald-500" aria-label="Ordenar por posición"># {sortIndicator("eloRank")}</button></th><th className="pb-3"><button type="button" onClick={() => selectRankingSort("nickname")} className="inline-flex items-center font-semibold hover:text-emerald-500" aria-label="Ordenar por jugador">Jugador {sortIndicator("nickname")}</button></th><th className="pb-3 text-right"><button type="button" onClick={() => selectRankingSort("eloPoints")} className="inline-flex items-center font-semibold hover:text-emerald-500" aria-label="Ordenar por ELO">ELO {sortIndicator("eloPoints")}</button></th><th className="pb-3 text-right"><button type="button" onClick={() => selectRankingSort("victoryPoints")} className="inline-flex items-center font-semibold hover:text-emerald-500" aria-label="Ordenar por PV">PV {sortIndicator("victoryPoints")}</button></th><th className="pb-3 text-right"><button type="button" onClick={() => selectRankingSort("matchesPlayed")} className="inline-flex items-center font-semibold hover:text-emerald-500" aria-label="Ordenar por partidas">Partidas {sortIndicator("matchesPlayed")}</button></th><th className="pb-3 text-right"><button type="button" onClick={() => selectRankingSort("winrate")} className="inline-flex items-center font-semibold hover:text-emerald-500" aria-label="Ordenar por winrate">Winrate {sortIndicator("winrate")}</button></th></tr></thead><tbody>{dashboard.ranking.rows.map((player) => <tr key={player.id} className="border-t border-slate-200 dark:border-tournament-dark-border"><td className="py-3 text-slate-500">{player.position}</td><td className="py-3 font-semibold text-slate-900 dark:text-white">{player.nickname}</td><td className="py-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">{numberLabel(player.eloPoints)}</td><td className="py-3 text-right text-slate-700 dark:text-slate-300">{numberLabel(player.victoryPoints)}</td><td className="py-3 text-right text-slate-700 dark:text-slate-300">{numberLabel(player.matchesPlayed)}</td><td className="py-3 text-right text-slate-700 dark:text-slate-300">{player.winrate}%</td></tr>)}</tbody></table></div><PaginationLine totalPages={dashboard.ranking.totalPages} currentPage={dashboard.ranking.page} searchParams={searchParams} pathname="/admin/temporadas" onPageChange={selectRankingPage} /></div>
       </>}
 
       {showForm && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"><form onSubmit={submitForm} className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface"><div className="flex items-center justify-between"><h2 className="text-xl font-semibold text-slate-900 dark:text-white">{editing ? "Editar temporada" : "Nueva temporada"}</h2><button type="button" onClick={() => setShowForm(false)} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-xl text-slate-500 hover:border-purple-400 hover:text-purple-700 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-white" aria-label="Cerrar">×</button></div><label className="block text-sm text-slate-700 dark:text-slate-300">Nombre<input value={name} onChange={(event) => setName(event.target.value)} required maxLength={80} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-purple-500 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white" /></label><label className="block text-sm text-slate-700 dark:text-slate-300">Descripción<textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} rows={3} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-purple-500 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white" /></label><div className="grid gap-3 sm:grid-cols-2"><label className="block text-sm text-slate-700 dark:text-slate-300">Inicio<input type="date" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white" /></label><label className="block text-sm text-slate-700 dark:text-slate-300">Cierre previsto<input type="date" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white" /></label></div><div className="flex justify-end gap-2"><button type="button" onClick={() => setShowForm(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 dark:border-tournament-dark-border dark:text-slate-300">Cancelar</button><button type="submit" disabled={isPending} className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Guardar</button></div></form></div>}

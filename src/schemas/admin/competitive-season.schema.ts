@@ -18,8 +18,11 @@ export const CompetitiveSeasonUpdateSchema = CompetitiveSeasonIdSchema.extend(
 );
 
 export const CompetitiveSeasonDashboardSchema = CompetitiveSeasonIdSchema.extend({
-  page: z.coerce.number().int().min(1).optional(),
-  pageSize: z.coerce.number().int().min(1).max(50).optional(),
+  rankingPage: z.coerce.number().int().min(1).optional(),
+  rankingSort: z
+    .enum(["eloRank", "nickname", "eloPoints", "victoryPoints", "matchesPlayed", "winrate"])
+    .optional(),
+  rankingDirection: z.enum(["asc", "desc"]).optional(),
 });
 
 export type CompetitiveSeasonCreateInput = z.input<

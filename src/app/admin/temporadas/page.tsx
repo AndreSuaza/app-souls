@@ -18,7 +18,9 @@ export default async function CompetitiveSeasonsPage({ searchParams }: PageProps
   const dashboard = selectedId
     ? await getCompetitiveSeasonDashboardAction({
         seasonId: selectedId,
-        page: Number(first(params.page) ?? "1") || 1,
+        rankingPage: Number(first(params.rankingPage) ?? "1") || 1,
+        rankingSort: first(params.rankingSort),
+        rankingDirection: first(params.rankingDirection),
       })
     : null;
 
