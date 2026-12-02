@@ -25,13 +25,15 @@ export const ConfirmationModal = ({ className = "" }: Props) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmValue, setConfirmValue] = useState("");
   const hasTextConfirmation = !!confirmText;
+  const normalizedConfirmText = confirmText?.trim().toUpperCase() ?? "";
+  const normalizedConfirmValue = confirmValue.trim().toUpperCase();
 
   useBodyScrollLock();
 
   const handleConfirm = async () => {
     // Evita dobles confirmaciones antes de que el modal se cierre.
     if (isSubmitting) return;
-    if (!!confirmText && confirmValue.trim() !== confirmText) return;
+    if (!!confirmText && normalizedConfirmValue !== normalizedConfirmText) return;
     setIsSubmitting(true);
     showLoading("Procesando confirmacion...");
     try {
@@ -90,10 +92,10 @@ export const ConfirmationModal = ({ className = "" }: Props) => {
               <input
                 type="text"
                 value={confirmValue}
-                onChange={(event) => setConfirmValue(event.target.value)}
+                onChange={(event) => setConfirmValue(event.target.value.toUpperCase())}
                 placeholder={confirmPlaceholder ?? confirmText}
                 className={clsx(
-                  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900",
+                  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase text-slate-900",
                   "focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-200",
                   "dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white dark:focus:ring-purple-500/30",
                 )}
@@ -135,13 +137,13 @@ export const ConfirmationModal = ({ className = "" }: Props) => {
             onClick={handleConfirm}
             disabled={
               isSubmitting ||
-              (!!confirmText && confirmValue.trim() !== confirmText)
+              (!!confirmText && normalizedConfirmValue !== normalizedConfirmText)
             }
             className={clsx(
               "rounded-lg bg-purple-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-500",
               isSubmitting && "cursor-not-allowed opacity-70",
               !!confirmText &&
-                confirmValue.trim() !== confirmText &&
+                normalizedConfirmValue !== normalizedConfirmText &&
                 "cursor-not-allowed opacity-70",
             )}
           >
