@@ -1,7 +1,6 @@
 ﻿"use server";
 
 import { prisma } from "@/lib/prisma";
-import { ensureActiveCompetitiveSeason } from "@/lib/competitive-season";
 import { FinalizeTournamentSchema } from "@/schemas";
 import {
   getTopCutPvByPlayerId,
@@ -163,19 +162,19 @@ export async function finalizeTournamentAction(input: {
     });
 
     // Agrupa usuarios con el mismo incremento para evitar una transaccion larga.
-    await prisma.$transaction(async (tx) => {
-      const season = await ensureActiveCompetitiveSeason(tx);
-      await tx.tournament.update({
+    await prisma.$transaction([
+      prisma.tournament.update({
         where: { id: data.tournamentId },
         data: {
           status: "finished",
           finishedAt: new Date(),
-          competitiveSeasonId: season.id,
         },
-        select: { id: true },
-      });
-      for (const group of Array.from(playersByIncrement.values())) {
-        await tx.user.updateMany({
+        select: {
+          id: true,
+        },
+      }),
+      ...Array.from(playersByIncrement.values()).map((group) =>
+        prisma.user.updateMany({
           where: { id: { in: group.userIds } },
           data: {
             victoryPoints: { increment: group.victoryPoints },
@@ -183,14 +182,14 @@ export async function finalizeTournamentAction(input: {
             matchesPlayed: { increment: group.matchesPlayed },
             tournamentsPlayed: { increment: 1 },
           },
-        });
-      }
+        })
+      ),
       // Al finalizar el torneo, todos los mazos asociados se vuelven públicos.
-      await tx.deck.updateMany({
+      prisma.deck.updateMany({
         where: { tournamentId: tournament.id },
         data: { visible: true },
-      });
-    });
+      }),
+    ]);
   } catch (error) {
     // Log interno para debugging (server only)
     console.error("[finalizeTournament]", error);
