@@ -2,6 +2,7 @@ export const AVATAR_TYPES = [
   { value: "AVATAR", label: "Avatar" },
   { value: "BANNER", label: "Banner" },
   { value: "FRAME", label: "Marco" },
+  { value: "STICKER", label: "Sticker" },
 ] as const;
 
 export const AVATAR_RARITIES = [

@@ -10,8 +10,8 @@ interface Props {
 export default async function Page({ searchParams }: Props) {
   const { section, group } = await searchParams;
   const initialView =
-    section === "cosmetics"
-      ? "cosmetics"
+    section === "cosmetics" || section === "codes"
+      ? section
       : group === "events" || group === "products"
         ? group
         : "news";

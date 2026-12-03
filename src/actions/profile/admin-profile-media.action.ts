@@ -14,7 +14,7 @@ const AvatarMetadataSchema = AvatarSchema.omit({ imageUrl: true });
 const getValidationMessage = (issues: { message?: string }[]) =>
   issues.find((issue) => issue.message)?.message ?? "Datos invalidos.";
 
-type ProfileMediaType = "AVATAR" | "BANNER" | "FRAME";
+type ProfileMediaType = "AVATAR" | "BANNER" | "FRAME" | "STICKER";
 
 type ProfileMediaItem = {
   id: string;
@@ -37,7 +37,9 @@ const resolveProfileSection = (type: ProfileMediaType) =>
     ? "profile-avatars"
     : type === "BANNER"
       ? "profile-banners"
-      : "profile-frames";
+      : type === "FRAME"
+        ? "profile-frames"
+        : "profile-stickers";
 
 const buildSafeName = (name: string) => {
   const base = name.replace(/\.[^/.]+$/, "");

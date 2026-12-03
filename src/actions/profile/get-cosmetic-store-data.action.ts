@@ -17,7 +17,7 @@ export type CosmeticStoreItem = {
   id: string;
   name: string;
   imageUrl: string;
-  type: "AVATAR" | "BANNER" | "FRAME";
+  type: "AVATAR" | "BANNER" | "FRAME" | "STICKER";
   rarity: string;
   availability: string | null;
   price: number;

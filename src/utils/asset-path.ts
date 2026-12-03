@@ -52,6 +52,11 @@ export const toAssetStorageUrl = (value?: string | null): string => {
   return toStorageUrl(value);
 };
 
+export const withAssetImageUrl = <T extends { imageUrl: string }>(item: T) => ({
+  ...item,
+  imageUrl: toAssetStorageUrl(item.imageUrl),
+});
+
 const PRODUCT_ASSET_VERSION =
   process.env.NEXT_PUBLIC_PRODUCT_ASSETS_VERSION ?? "20260723-hq";
 

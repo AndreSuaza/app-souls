@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const AvatarTypeSchema = z.enum(["AVATAR", "BANNER", "FRAME"]);
+export const AvatarTypeSchema = z.enum(["AVATAR", "BANNER", "FRAME", "STICKER"]);
 export const AvatarRaritySchema = z.enum([
   "COMMON",
   "RARE",

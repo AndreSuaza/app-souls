@@ -38,6 +38,7 @@ import { ProfileActiveTournamentHeader } from "./ProfileActiveTournamentHeader";
 import { ProfileBannerSection } from "./ProfileBannerSection";
 import { ProfileSectionHeader } from "./ProfileSectionHeader";
 import { ProfileSecuritySection } from "./ProfileSecuritySection";
+import { ProfileRedeemCodeSection } from "./ProfileRedeemCodeSection";
 import { ProfileTournamentsSection } from "./ProfileTournamentsSection";
 import {
   syncEndedBattlePassRewardsAction,
@@ -122,6 +123,7 @@ const sectionTitles: Record<ProfileDashboardSection, string> = {
   avatar: "Avatar",
   banner: "Fondo del perfil",
   store: "Tienda",
+  redeem: "Canjear código",
   decks: "Mazos",
   tournaments: "Torneos",
   security: "Seguridad",
@@ -132,6 +134,7 @@ const sectionDescriptions: Record<ProfileDashboardSection, string> = {
   avatar: "Gestiona el avatar visible en tu perfil.",
   banner: "Selecciona el fondo principal que acompana tu perfil.",
   store: "Consulta tu saldo y accede a cosméticos canjeables.",
+  redeem: "Desbloquea un cosmético con un código promocional.",
   decks: "Administra tus mazos guardados y competitivos.",
   tournaments: "Revisa torneos actuales, recientes e historial competitivo.",
   security: "Actualiza credenciales y opciones de acceso.",
@@ -621,6 +624,8 @@ export const Pefil = ({
               onPurchase={handleCosmeticPurchase}
             />
           )}
+
+          {activeSection === "redeem" && <ProfileRedeemCodeSection />}
 
           {activeSection === "decks" && (
             <ProfileDecksSection hasSession={hasSession} />

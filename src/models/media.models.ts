@@ -6,6 +6,7 @@ export type MediaSectionKey =
   | "profile-avatars"
   | "profile-banners"
   | "profile-frames"
+  | "profile-stickers"
   | "battle-pass-backgrounds"
   | "battle-pass-rewards"
   | "products"
@@ -66,6 +67,13 @@ export const MEDIA_SECTION_CONFIG: Record<MediaSectionKey, MediaSectionConfig> =
     "profile-frames": {
       label: "Marcos de perfil",
       folder: "profile/frames",
+      maxSizeMb: 2,
+      allowUpload: true,
+      allowDelete: true,
+    },
+    "profile-stickers": {
+      label: "Stickers",
+      folder: "profile/stickers",
       maxSizeMb: 2,
       allowUpload: true,
       allowDelete: true,

@@ -15,6 +15,7 @@ export * from "./profile/profile-banner.schema";
 export * from "./profile/profile-frame.schema";
 export * from "./profile/avatar.schema";
 export * from "./profile/cosmetic-store.schema";
+export * from "./profile/cosmetic-code.schema";
 export * from "./profile/public-profile.schema";
 export * from "./profile/public-user-id.schema";
 export * from "./battle-pass/battle-pass.schema";

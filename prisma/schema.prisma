@@ -452,6 +452,9 @@ model User {
   cardOwnershipsRevoked             UserCardOwnership[]               @relation("UserCardOwnershipRevokedBy")
   cardOwnershipAudits               CardOwnershipAudit[]              @relation("CardOwnershipAuditUser")
   cardOwnershipAuditsMade           CardOwnershipAudit[]              @relation("CardOwnershipAuditAdmin")
+  cosmeticCodesCreated              CosmeticCode[]                    @relation("CosmeticCodeCreatedBy")
+  cosmeticCodesRedeemed             CosmeticCode[]                    @relation("CosmeticCodeRedeemedBy")
+  cosmeticCodeRedemptions           CosmeticCodeRedemption[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -713,6 +716,7 @@ enum AvatarType {
   AVATAR
   BANNER
   FRAME
+  STICKER
 }
 
 enum AvatarAvailability {
@@ -780,6 +784,8 @@ model Avatar {
   purchases        AvatarPurchase[]
   battlePassLevels BattlePassLevel[]   @relation("BattlePassLevelRewardAvatar")
   battlePassClaims BattlePassClaim[]   @relation("BattlePassClaimRewardAvatar")
+  cosmeticCodes    CosmeticCode[]
+  codeRedemptions  CosmeticCodeRedemption[]
 
   createdAt DateTime @default(now())
 }
@@ -923,6 +929,56 @@ model AvatarPurchase {
   @@index([avatarId, createdAt])
   @@index([seasonNumber])
   @@index([competitiveSeasonId, createdAt])
+}
+
+enum CosmeticCodeStatus {
+  ACTIVE
+  REDEEMED
+  REVOKED
+}
+
+enum CosmeticCodeChannel {
+  APP
+  SIMULATOR
+}
+
+model CosmeticCode {
+  id            String             @id @default(auto()) @map("_id") @db.ObjectId
+  avatarId      String             @db.ObjectId
+  avatar        Avatar             @relation(fields: [avatarId], references: [id])
+  codeHash      String             @unique
+  codePreview   String
+  batchId       String
+  campaign      String?
+  status        CosmeticCodeStatus @default(ACTIVE)
+  expiresAt     DateTime?
+  redeemedAt    DateTime?
+  redeemedById  String?            @db.ObjectId
+  redeemedBy    User?              @relation("CosmeticCodeRedeemedBy", fields: [redeemedById], references: [id])
+  revokedAt     DateTime?
+  createdById   String             @db.ObjectId
+  createdBy     User               @relation("CosmeticCodeCreatedBy", fields: [createdById], references: [id])
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  redemption    CosmeticCodeRedemption?
+
+  @@index([avatarId, status])
+  @@index([batchId])
+  @@index([status, expiresAt])
+  @@index([redeemedById])
+}
+
+model CosmeticCodeRedemption {
+  id          String             @id @default(auto()) @map("_id") @db.ObjectId
+  codeId      String             @unique @db.ObjectId
+  code        CosmeticCode       @relation(fields: [codeId], references: [id])
+  userId      String             @db.ObjectId
+  user        User               @relation(fields: [userId], references: [id])
+  avatarId    String             @db.ObjectId
+  avatar      Avatar             @relation(fields: [avatarId], references: [id])
+  channel     CosmeticCodeChannel
+  requestId   String             @unique
+  redeemedAt  DateTime           @default(now())
 }
 
 model VictoryPointAdjustment {

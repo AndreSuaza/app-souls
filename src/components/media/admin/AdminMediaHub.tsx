@@ -8,11 +8,13 @@ import {
   IoCalendarOutline,
   IoImageOutline,
   IoImagesOutline,
+  IoKeyOutline,
   IoNewspaperOutline,
   IoPersonCircleOutline,
 } from "react-icons/io5";
 import { AdminMediaManager } from "@/components/media/admin/AdminMediaManager";
 import { ProfileMediaManager } from "@/components/media/admin/ProfileMediaManager";
+import { CosmeticCodesManager } from "@/components/media/admin/CosmeticCodesManager";
 
 const mediaGroups = [
   {
@@ -20,6 +22,12 @@ const mediaGroups = [
     label: "Cosméticos",
     href: "/admin/medios?section=cosmetics",
     icon: IoPersonCircleOutline,
+  },
+  {
+    id: "codes",
+    label: "Códigos de canje",
+    href: "/admin/medios?section=codes",
+    icon: IoKeyOutline,
   },
   {
     id: "news",
@@ -63,6 +71,13 @@ const cosmeticTabs = [
     type: "FRAME",
     icon: IoImagesOutline,
   },
+  {
+    id: "stickers",
+    label: "Stickers",
+    section: "profile-stickers",
+    type: "STICKER",
+    icon: IoImagesOutline,
+  },
 ] as const;
 
 type MediaView = (typeof mediaGroups)[number]["id"];
@@ -102,6 +117,7 @@ export const AdminMediaHub = ({ initialView = "news" }: Props) => {
               <Link
                 key={group.id}
                 href={group.href}
+                aria-current={isActive ? "page" : undefined}
                 className={clsx(
                   "relative -mb-px inline-flex items-center gap-2 rounded-t-xl border border-b-0 px-4 py-2 text-sm font-semibold transition",
                   isActive
@@ -147,6 +163,8 @@ export const AdminMediaHub = ({ initialView = "news" }: Props) => {
               type={activeCosmeticTab.type}
             />
           </section>
+        ) : initialView === "codes" ? (
+          <CosmeticCodesManager />
         ) : (
           <AdminMediaManager
             key={initialView}

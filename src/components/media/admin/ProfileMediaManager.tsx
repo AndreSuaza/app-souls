@@ -33,7 +33,7 @@ import { useAlertConfirmationStore, useToastStore, useUIStore } from "@/store";
 import { toAssetPath, toAssetStorageUrl } from "@/utils/asset-path";
 import { PaginationLine } from "@/components/ui/pagination/paginationLine";
 
-type ProfileMediaType = "AVATAR" | "BANNER" | "FRAME";
+type ProfileMediaType = "AVATAR" | "BANNER" | "FRAME" | "STICKER";
 
 const PAGE_SIZE = 16;
 const EMPTY_SEARCH_PARAMS = new URLSearchParams() as ReadonlyURLSearchParams;
@@ -68,7 +68,7 @@ type FormState = {
 };
 
 type Props = {
-  section: "profile-avatars" | "profile-banners" | "profile-frames";
+  section: "profile-avatars" | "profile-banners" | "profile-frames" | "profile-stickers";
   type: ProfileMediaType;
 };
 

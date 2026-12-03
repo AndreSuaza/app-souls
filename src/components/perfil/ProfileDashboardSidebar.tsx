@@ -11,6 +11,7 @@ import {
   IoHomeOutline,
   IoImagesOutline,
   IoGiftOutline,
+  IoKeyOutline,
   IoLayersOutline,
   IoLockClosedOutline,
   IoPersonCircleOutline,
@@ -27,6 +28,7 @@ export type ProfileDashboardSection =
   | "avatar"
   | "banner"
   | "store"
+  | "redeem"
   | "decks"
   | "tournaments"
   | "security";
@@ -70,6 +72,12 @@ const sidebarItems: SidebarItem[] = [
     label: "Tienda",
     description: "PV y cosméticos",
     icon: IoStorefrontOutline,
+  },
+  {
+    id: "redeem",
+    label: "Canjear código",
+    description: "Desbloquea cosméticos",
+    icon: IoKeyOutline,
   },
   {
     id: "decks",
