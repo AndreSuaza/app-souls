@@ -1,5 +1,7 @@
 "use client";
 
+import { MediaTabPanel } from "./MediaTabPanel";
+
 import Link from "next/link";
 import clsx from "clsx";
 import { useState } from "react";
@@ -85,9 +87,10 @@ type CosmeticTab = (typeof cosmeticTabs)[number];
 
 type Props = {
   initialView?: MediaView;
+  cosmeticId?: string;
 };
 
-export const AdminMediaHub = ({ initialView = "news" }: Props) => {
+export const AdminMediaHub = ({ initialView = "news", cosmeticId }: Props) => {
   const [activeCosmeticTabId, setActiveCosmeticTabId] = useState<
     CosmeticTab["id"]
   >(cosmeticTabs[0].id);
@@ -133,7 +136,7 @@ export const AdminMediaHub = ({ initialView = "news" }: Props) => {
         </div>
 
         {isCosmetics ? (
-          <section className="space-y-5 rounded-b-2xl border border-tournament-dark-accent border-t-0 bg-white p-6 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+          <MediaTabPanel>
             <div className="flex flex-wrap gap-2">
               {cosmeticTabs.map((tab) => {
                 const Icon = tab.icon;
@@ -162,9 +165,9 @@ export const AdminMediaHub = ({ initialView = "news" }: Props) => {
               section={activeCosmeticTab.section}
               type={activeCosmeticTab.type}
             />
-          </section>
+          </MediaTabPanel>
         ) : initialView === "codes" ? (
-          <CosmeticCodesManager />
+          <CosmeticCodesManager key={cosmeticId} initialId={cosmeticId} />
         ) : (
           <AdminMediaManager
             key={initialView}

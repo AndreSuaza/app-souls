@@ -433,6 +433,7 @@ model User {
   image                             String                            @default("player")
   bannerImage                       String?
   frameImage                        String?
+  emoteDeck                         String[]                          @default([]) @db.ObjectId
   role                              Role                              @default(player)
   status                            UserStatus                        @default(active)
   accounts                          Account[]

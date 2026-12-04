@@ -1,5 +1,7 @@
 "use client";
 
+import { MediaTabPanel } from "./MediaTabPanel";
+
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
@@ -28,11 +30,12 @@ const statusLabel: Record<string, string> = {
   EXPIRED: "Expirado",
 };
 
-export const CosmeticCodesManager = () => {
+export const CosmeticCodesManager = ({ initialId = "" }: { initialId?: string }) => {
   const showToast = useToastStore((state) => state.showToast);
   const [options, setOptions] = useState<CosmeticOption[]>([]);
   const [codes, setCodes] = useState<CodeList | null>(null);
-  const [avatarId, setAvatarId] = useState("");
+  const [avatarId, setAvatarId] = useState(initialId);
+  const [query, setQuery] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [campaign, setCampaign] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
@@ -59,7 +62,6 @@ export const CosmeticCodesManager = () => {
       .then(([nextOptions, nextCodes]) => {
         setOptions(nextOptions);
         setCodes(nextCodes);
-        setAvatarId(nextOptions[0]?.id ?? "");
       })
       .catch((error) => showToast(error instanceof Error ? error.message : "No se pudo cargar el módulo", "error"))
       .finally(() => setLoading(false));
@@ -72,6 +74,9 @@ export const CosmeticCodesManager = () => {
   }, [status]);
 
   const selected = useMemo(() => options.find((option) => option.id === avatarId), [avatarId, options]);
+  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const term = normalize(query);
+  const matches = options.filter((option) => normalize(`${option.name} ${option.type}`).includes(term));
 
   const downloadCsv = (batch: string, rows: { code: string; status: string }[]) => {
     const csv = ["codigo,estado", ...rows.map(({ code, status }) => `${code},${statusLabel[status]}`)].join("\r\n");
@@ -145,7 +150,7 @@ export const CosmeticCodesManager = () => {
   };
 
   return (
-    <section className="space-y-5 rounded-2xl border border-tournament-dark-border bg-slate-50/70 p-5 dark:bg-tournament-dark-muted/40">
+    <MediaTabPanel>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
@@ -161,22 +166,39 @@ export const CosmeticCodesManager = () => {
       </div>
 
       <div className="grid gap-3 rounded-xl border border-tournament-dark-border bg-white p-4 dark:bg-tournament-dark-surface sm:grid-cols-2 lg:grid-cols-5">
-        <label className="space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300 lg:col-span-2">
-          Cosmético
-          <select value={avatarId} onChange={(event) => setAvatarId(event.target.value)} className="w-full rounded-lg border border-tournament-dark-border bg-white px-3 py-2 text-sm dark:bg-tournament-dark-muted">
-            {options.map((option) => <option key={option.id} value={option.id}>{option.name} · {option.type}</option>)}
-          </select>
-        </label>
-        <label className="space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          Cantidad
+        <div className="flex flex-col gap-1 text-sm lg:col-span-2">
+          <label htmlFor="cosmetic-search" className="block text-xs font-semibold">Cosmético</label>
+          <input id="cosmetic-search" type="search" value={query} placeholder="Buscar por nombre o tipo"
+            onChange={(event) => { setQuery(event.target.value); setAvatarId(""); }}
+            className="w-full rounded-lg border border-tournament-dark-border bg-white px-3 py-2 dark:bg-tournament-dark-muted" />
+          {selected ? (
+            <div className="flex items-center gap-3">
+              <Image src={selected.imageUrl} alt={selected.name} width={112} height={80} className="h-20 w-28 object-contain" />
+              <span>{selected.name} · {selected.type}</span>
+              <button type="button" className="text-xs underline" onClick={() => { setAvatarId(""); setQuery(""); document.getElementById("cosmetic-search")?.focus(); }}>Cambiar</button>
+            </div>
+          ) : (
+            <div className="max-h-36 overflow-y-auto rounded-lg border border-tournament-dark-border">
+              {matches.map((option) => (
+                <button type="button" key={option.id} onClick={() => { setAvatarId(option.id); setQuery(""); }}
+                  className="block w-full px-3 py-2 text-left hover:bg-purple-500/10 focus-visible:bg-purple-500/10">
+                  {option.name} · {option.type}
+                </button>
+              ))}
+              {!matches.length && <p className="px-3 py-2 text-xs">{loading ? "Cargando…" : "Sin resultados"}</p>}
+            </div>
+          )}
+        </div>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <span>Cantidad</span>
           <input type="number" min={1} max={500} value={quantity} onChange={(event) => setQuantity(event.target.value)} className="w-full rounded-lg border border-tournament-dark-border bg-white px-3 py-2 text-sm dark:bg-tournament-dark-muted" />
         </label>
-        <label className="space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          Vencimiento
+        <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <span>Vencimiento</span>
           <input type="datetime-local" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} className="w-full rounded-lg border border-tournament-dark-border bg-white px-3 py-2 text-sm dark:bg-tournament-dark-muted" />
         </label>
-        <label className="space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          Campaña
+        <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <span>Campaña</span>
           <input value={campaign} onChange={(event) => setCampaign(event.target.value)} placeholder="Opcional" className="w-full rounded-lg border border-tournament-dark-border bg-white px-3 py-2 text-sm dark:bg-tournament-dark-muted" />
         </label>
         <button type="button" onClick={() => void generate()} disabled={generating || !selected} className="inline-flex items-center justify-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-2 lg:col-span-5">
@@ -258,7 +280,7 @@ export const CosmeticCodesManager = () => {
         </table>
       </div>
       {codes && codes.total > 25 && <div className="flex items-center justify-end gap-2"><button type="button" disabled={page <= 1} onClick={() => { const next = page - 1; setPage(next); void loadCodes(next); }} className="rounded-lg border border-tournament-dark-border px-3 py-1 text-xs disabled:opacity-40">Anterior</button><span className="text-xs text-slate-500">Página {page} de {Math.ceil(codes.total / 25)}</span><button type="button" disabled={page >= Math.ceil(codes.total / 25)} onClick={() => { const next = page + 1; setPage(next); void loadCodes(next); }} className="rounded-lg border border-tournament-dark-border px-3 py-1 text-xs disabled:opacity-40">Siguiente</button></div>}
-    </section>
+    </MediaTabPanel>
   );
 };
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { MediaTabPanel } from "./MediaTabPanel";
+
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -168,24 +170,6 @@ export const AdminMediaManager = ({
     }
   }, [previewImages.length, previewIndex]);
 
-  useEffect(() => {
-    if (!isPreviewOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    const previousPaddingRight = document.body.style.paddingRight;
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-    // Bloquea el scroll del body mientras el modal esta abierto.
-    document.body.style.overflow = "hidden";
-    // Evita el salto visual al ocultar el scrollbar.
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-    }
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.body.style.paddingRight = previousPaddingRight;
-    };
-  }, [isPreviewOpen]);
-
   const handleUpload = async (files: File[]) => {
     if (files.length === 0) {
       return;
@@ -342,7 +326,7 @@ export const AdminMediaManager = ({
           </div>
         )}
 
-        <section className="-mt-px space-y-5 rounded-b-2xl border border-tournament-dark-accent border-t-0 bg-white p-6 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+        <MediaTabPanel>
           {currentGroup && currentGroup.sections.length > 1 && (
             <div className="flex flex-wrap gap-2">
               {currentGroup.sections.map((section) => (
@@ -493,7 +477,7 @@ export const AdminMediaManager = ({
                 </>
               )}
           </>
-        </section>
+        </MediaTabPanel>
       </div>
 
       {isPreviewOpen && previewImage && (

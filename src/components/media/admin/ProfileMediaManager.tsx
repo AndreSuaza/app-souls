@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import { AssignCosmeticModal } from "./AssignCosmeticModal";
+import Link from "next/link";
 import {
   IoChevronBack,
   IoChevronForward,
@@ -36,6 +38,14 @@ import { PaginationLine } from "@/components/ui/pagination/paginationLine";
 type ProfileMediaType = "AVATAR" | "BANNER" | "FRAME" | "STICKER";
 
 const PAGE_SIZE = 16;
+
+const GenerateCodesLink = ({ item }: { item: ProfileMediaItem }) =>
+  item.availability && item.availability !== "PUBLIC" ? (
+    <Link href={`/admin/medios?section=codes&cosmeticId=${encodeURIComponent(item.id)}`}
+      className="rounded-lg border border-purple-400 px-3 py-2 text-sm font-semibold text-purple-700 dark:text-purple-300">
+      Generar códigos
+    </Link>
+  ) : null;
 const EMPTY_SEARCH_PARAMS = new URLSearchParams() as ReadonlyURLSearchParams;
 
 type ProfileMediaItem = {
@@ -90,7 +100,13 @@ const DEFAULT_FORM_STATE: FormState = {
   featuredOrder: 0,
 };
 
-const resolveRarityLabel = (rarity: string) => resolveAvatarRarityLabel(rarity);
+const rarityBadgeColors: Record<ReturnType<typeof normalizeAvatarRarity>, string> = {
+  COMMON: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-100",
+  RARE: "bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-200",
+  ULTRA: "bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-950 dark:text-fuchsia-200",
+  SECRET: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+  ASCENDED: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200",
+};
 
 const resolveAvailabilityLabel = (availability: string | null) =>
   AVATAR_AVAILABILITIES.find((item) => item.value === availability)?.label ??
@@ -117,6 +133,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ProfileMediaItem | null>(null);
+  const [assignmentItem, setAssignmentItem] = useState<ProfileMediaItem | null>(null);
   const [formState, setFormState] = useState<FormState>(DEFAULT_FORM_STATE);
   const [formFile, setFormFile] = useState<File | null>(null);
   const [formFilePreviewUrl, setFormFilePreviewUrl] = useState<string | null>(
@@ -383,24 +400,6 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
     }
   }, [currentPage, totalPages]);
 
-  useEffect(() => {
-    if (!isPreviewOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    const previousPaddingRight = document.body.style.paddingRight;
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-    // Bloquea el scroll del body mientras el modal esta abierto.
-    document.body.style.overflow = "hidden";
-    // Evita el salto visual al ocultar el scrollbar.
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-    }
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.body.style.paddingRight = previousPaddingRight;
-    };
-  }, [isPreviewOpen]);
-
   const handleOpenPreview = (itemId: string) => {
     const nextIndex = previewItems.findIndex((item) => item.id === itemId);
     setPreviewIndex(nextIndex >= 0 ? nextIndex : 0);
@@ -530,7 +529,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                     className="h-full w-full object-contain"
                   />
                 </button>
-                <div className="flex flex-col gap-2 p-3">
+                <div className="flex flex-1 flex-col gap-2 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-semibold text-slate-900 dark:text-white">
                       {item.name}
@@ -545,8 +544,8 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                     </button>
                   </div>
                   <div className="flex flex-wrap gap-2 text-xs">
-                    <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-600 dark:bg-tournament-dark-muted dark:text-slate-200">
-                      {resolveRarityLabel(item.rarity)}
+                    <span className={`rounded-full px-2 py-1 ${rarityBadgeColors[normalizeAvatarRarity(item.rarity)]}`}>
+                      {resolveAvatarRarityLabel(item.rarity)}
                     </span>
                     <span className="rounded-full bg-slate-200 px-2 py-1 text-slate-700 dark:bg-tournament-dark-muted dark:text-slate-200">
                       {resolveAvailabilityLabel(item.availability)}
@@ -579,6 +578,11 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                   <span className="truncate text-xs text-slate-400 dark:text-slate-500">
                     {getFileLabel(item.imageUrl)}
                   </span>
+                  {item.availability && item.availability !== "PUBLIC" && (
+                    <button type="button" onClick={() => setAssignmentItem(item)} className="mt-auto rounded-lg border border-purple-400 px-3 py-2 text-sm font-semibold text-purple-700 transition-colors hover:bg-purple-50 dark:text-purple-300 dark:hover:bg-purple-400/10">
+                      Asignar a jugador
+                    </button>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -885,6 +889,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
               )}
 
               <div className="flex flex-wrap items-center justify-end gap-2">
+                {editingItem && <GenerateCodesLink item={editingItem} />}
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}
@@ -905,6 +910,8 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
         </Modal>
       )}
 
+      {assignmentItem && <AssignCosmeticModal item={assignmentItem} close={() => setAssignmentItem(null)} />}
+
       {isPreviewOpen && previewItem && (
         <Modal
           className="inset-0 flex items-center justify-center p-4"
@@ -912,15 +919,16 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
           hideCloseButton
         >
           <div className="relative h-full w-full overflow-hidden border-0 bg-gradient-to-br from-slate-50 via-white to-slate-100 shadow-2xl sm:h-auto sm:max-h-[85vh] sm:w-full sm:max-w-5xl sm:rounded-lg sm:mx-4 sm:my-6 dark:border-2 dark:border-tournament-dark-border dark:from-slate-950 dark:via-tournament-dark-surface dark:to-tournament-dark-bg">
-            <div className="flex items-center justify-between border-b border-purple-600 bg-slate-100/90 px-6 py-4 dark:border-tournament-dark-border dark:bg-slate-950/70">
-              <div>
+            <div className="flex items-center gap-2 border-b border-purple-600 bg-slate-100/90 px-6 py-4 dark:border-tournament-dark-border dark:bg-slate-950/70">
+              <div className="min-w-0 flex-1">
                 <h3 className="text-lg font-semibold text-slate-900 sm:text-xl dark:text-white">
                   {sectionConfig.label}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                   {getFileLabel(previewItem.imageUrl)}
                 </p>
               </div>
+              <GenerateCodesLink item={previewItem} />
               <button
                 type="button"
                 aria-label="Cerrar vista previa"

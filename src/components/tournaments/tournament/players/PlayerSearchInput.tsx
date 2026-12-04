@@ -13,11 +13,13 @@ export type PlayerSearchInputProps = {
   onSelectUser: (user: UserSummaryInterface) => void;
   disabled?: boolean;
   disabledMessage?: string;
+  additionalUser?: UserSummaryInterface;
 };
 
 export const PlayerSearchInput = ({
   existingPlayersIds,
   onSelectUser,
+  additionalUser,
   disabled = false,
   disabledMessage = "El torneo ya finalizo",
 }: PlayerSearchInputProps) => {
@@ -25,7 +27,14 @@ export const PlayerSearchInput = ({
   const [loading, setLoading] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
-  const [suggestions, setSuggestions] = useState<UserSummaryInterface[]>([]);
+  const [results, setSuggestions] = useState<UserSummaryInterface[]>([]);
+  const term = query.trim().toLocaleLowerCase();
+  const includeAdditional = additionalUser && term && !existingPlayersIds.includes(additionalUser.id) &&
+    [additionalUser.nickname, [additionalUser.name, additionalUser.lastname].filter(Boolean).join(" ")]
+      .some((name) => name.toLocaleLowerCase().includes(term));
+  const suggestions = includeAdditional
+    ? [additionalUser, ...results.filter((user) => user.id !== additionalUser.id)].slice(0, 10)
+    : results;
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -161,7 +170,7 @@ export const PlayerSearchInput = ({
 
       {/* Dropdown */}
       {!disabled && showDropdown && (
-        <div className="absolute left-0 top-full mt-1 w-full rounded-lg border border-tournament-dark-accent bg-white shadow-lg z-20 max-h-56 overflow-auto dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+        <div className="absolute left-0 top-full mt-1 w-full rounded-lg border border-tournament-dark-accent bg-white text-slate-900 shadow-lg z-20 max-h-56 overflow-auto dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-100">
           {/* Loading */}
           {loading && (
             <div className="px-3 py-2 text-sm text-slate-500 italic dark:text-slate-400">

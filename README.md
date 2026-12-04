@@ -22,6 +22,12 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Learn More
 
+### Colección y mazo de emotes del simulador
+
+`GET /api/simulator/cosmetics` requiere el token del simulador en `Authorization: Bearer <token>`. Devuelve `items` con los cosméticos públicos y los desbloqueados por la cuenta, y `emoteDeck` con los IDs de los stickers equipados en orden. Cada elemento contiene `id`, `name`, `imageUrl`, `type`, `rarity` y `unlockedAt`. Esta última propiedad contiene la fecha de adquisición en formato ISO o `null` para los públicos que nunca se desbloquearon individualmente.
+
+`PUT /api/simulator/cosmetics` recibe `{ "emoteDeck": ["<id>", "<id>"] }` con hasta seis IDs distintos de stickers disponibles. Guarda la selección para la cuenta autenticada y devuelve la colección y el mazo efectivo. Las posiciones libres se completan con los primeros stickers disponibles, primero por fecha de adquisición y después por fecha de creación para los públicos. `GET` aplica el mismo criterio a jugadores sin mazo y cuando algún sticker deja de estar disponible.
+
 To learn more about Next.js, take a look at the following resources:
 
 - [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
