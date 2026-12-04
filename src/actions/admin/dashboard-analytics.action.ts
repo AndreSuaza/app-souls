@@ -95,6 +95,7 @@ export type SimulatorDashboardData = {
   matchesSeries: DashboardSeriesPoint[];
   concurrencySeries: DashboardSeriesPoint[];
   durationSeries: DashboardSeriesPoint[];
+  audioMutedUsersSeries: DashboardSeriesPoint[];
   completionByMode: Array<{ name: string; value: number }>;
   durationByMode: Array<{ name: string; value: number }>;
 };
@@ -244,6 +245,7 @@ const getSimulatorReport = async (input: AdminDashboardFilters): Promise<Simulat
       matchesSeries: [],
       concurrencySeries: [],
       durationSeries: [],
+      audioMutedUsersSeries: [],
       completionByMode: [],
       durationByMode: [],
     };
@@ -258,7 +260,11 @@ const getSimulatorReport = async (input: AdminDashboardFilters): Promise<Simulat
       body: JSON.stringify(base),
     });
     if (!response.ok) throw new Error(`El simulador respondió ${response.status}.`);
-    return (await response.json()) as SimulatorDashboardData;
+    const payload = (await response.json()) as Partial<SimulatorDashboardData>;
+    return {
+      ...payload,
+      audioMutedUsersSeries: payload.audioMutedUsersSeries ?? [],
+    } as SimulatorDashboardData;
   } catch (error) {
     return {
       available: false,
@@ -269,6 +275,7 @@ const getSimulatorReport = async (input: AdminDashboardFilters): Promise<Simulat
       matchesSeries: [],
       concurrencySeries: [],
       durationSeries: [],
+      audioMutedUsersSeries: [],
       completionByMode: [],
       durationByMode: [],
     };
