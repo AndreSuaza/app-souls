@@ -21,7 +21,7 @@ import {
   type UpdateBattlePassInput,
   type UpsertBattlePassLevelInput,
 } from "@/schemas/battle-pass/battle-pass.schema";
-import { calculateBattlePassProgress, isPhysicalRewardPending } from "@/logic/battle-pass-progress";
+import { calculateBattlePassProgress, countBattlePassTournaments, isPhysicalRewardPending } from "@/logic/battle-pass-progress";
 import type { AvatarType, Prisma } from "@prisma/client";
 import sharp from "sharp";
 import { z } from "zod";
@@ -340,6 +340,7 @@ const getPassProgressData = async (
         ...(userIds ? { tournamentPlayers: { some: userFilter } } : {}),
       },
       select: {
+        storeId: true, date: true,
         tournamentPlayers: { where: userFilter, select: { userId: true } },
       },
     }),
@@ -355,12 +356,7 @@ const getPassProgressData = async (
       },
     }),
   ]);
-  const automaticByUser = new Map<string, number>();
-  for (const tournament of tournaments) {
-    for (const userId of new Set(tournament.tournamentPlayers.map((player) => player.userId))) {
-      automaticByUser.set(userId, (automaticByUser.get(userId) ?? 0) + 1);
-    }
-  }
+  const automaticByUser = countBattlePassTournaments(tournaments);
   const offsetByUser = new Map(overrides.map((item) => [item.userId, item.manualOffset]));
   const claimsByUser = new Map<string, Map<string, (typeof claims)[number]>>();
   for (const claim of claims) {

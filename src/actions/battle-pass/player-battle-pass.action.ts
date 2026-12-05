@@ -2,7 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { calculateBattlePassProgress, isPhysicalRewardPending } from "@/logic/battle-pass-progress";
+import { calculateBattlePassProgress, countBattlePassTournaments, isPhysicalRewardPending } from "@/logic/battle-pass-progress";
 import {
   ClaimBattlePassRewardSchema,
   type ClaimBattlePassRewardInput,
@@ -150,7 +150,11 @@ const getBattlePassProgress = async ({
   maxLevel: number;
 }) =>
   Promise.all([
-    prisma.tournament.count({
+    prisma.tournament.findMany({
+      select: {
+        storeId: true, date: true,
+        tournamentPlayers: { where: { userId }, select: { userId: true } },
+      },
       where: {
         status: "finished",
         date: {
@@ -173,9 +177,9 @@ const getBattlePassProgress = async ({
       },
       select: { manualOffset: true },
     }),
-  ]).then(([automaticProgress, progressOverride]) =>
+  ]).then(([tournaments, progressOverride]) =>
     calculateBattlePassProgress({
-      automaticProgress,
+      automaticProgress: countBattlePassTournaments(tournaments).get(userId) ?? 0,
       manualOffset: progressOverride?.manualOffset ?? 0,
       maxLevel,
     }),
