@@ -573,6 +573,22 @@ model Session {
   updatedAt DateTime @updatedAt
 }
 
+/// Un único documento por pareja, incluso si ambos se bloquean.
+model SimulatorFriendship {
+  id          String   @id @map("_id")
+  members     String[] @db.ObjectId
+  requestedBy String?  @db.ObjectId
+  blockedBy   String[] @db.ObjectId
+
+  @@index([members])
+}
+
+model SimulatorSocialProfile {
+  userId      String    @id @map("_id") @db.ObjectId
+  linkVersion String?
+  lastSeenAt  DateTime?
+}
+
 model SimulatorOAuthExchange {
   id         String    @id @default(auto()) @map("_id") @db.ObjectId
   codeHash   String    @unique

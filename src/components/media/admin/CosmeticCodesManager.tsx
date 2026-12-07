@@ -36,6 +36,7 @@ export const CosmeticCodesManager = ({ initialId = "" }: { initialId?: string })
   const [codes, setCodes] = useState<CodeList | null>(null);
   const [avatarId, setAvatarId] = useState(initialId);
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [campaign, setCampaign] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
@@ -73,9 +74,14 @@ export const CosmeticCodesManager = ({ initialId = "" }: { initialId?: string })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
 
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => setDebouncedQuery(query), 300);
+    return () => window.clearTimeout(timeoutId);
+  }, [query]);
+
   const selected = useMemo(() => options.find((option) => option.id === avatarId), [avatarId, options]);
   const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const term = normalize(query);
+  const term = normalize(debouncedQuery);
   const matches = options.filter((option) => normalize(`${option.name} ${option.type}`).includes(term));
 
   const downloadCsv = (batch: string, rows: { code: string; status: string }[]) => {
