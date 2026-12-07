@@ -448,6 +448,7 @@ model User {
   battlePassProgressAdjustmentsMade BattlePassProgressAdjustment[]    @relation("BattlePassProgressAdjustmentAdmin")
   simulatorOAuthExchanges           SimulatorOAuthExchange[]
   simulatorGoogleOAuthTransactions  SimulatorGoogleOAuthTransaction[]
+  simulatorSocialProfile            SimulatorSocialProfile?
   cardOwnerships                    UserCardOwnership[]               @relation("UserCardOwnershipUser")
   cardOwnershipsGranted             UserCardOwnership[]               @relation("UserCardOwnershipGrantedBy")
   cardOwnershipsRevoked             UserCardOwnership[]               @relation("UserCardOwnershipRevokedBy")
@@ -587,6 +588,10 @@ model SimulatorSocialProfile {
   userId      String    @id @map("_id") @db.ObjectId
   linkVersion String?
   lastSeenAt  DateTime?
+  showPresence Boolean  @default(true)
+  allowSpectators Boolean @default(true)
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model SimulatorOAuthExchange {
