@@ -40,3 +40,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Amigos del simulador
+
+El servidor de juego consume `POST /api/simulator/friends` con el token de sesión del jugador y una firma de servicio derivada de `SIMULATOR_ADMIN_API_TOKEN`. Ambos servidores deben compartir esta última variable. Los enlaces de amistad usan `SIMULATOR_TOKEN_SECRET` y una versión aleatoria por usuario. Regenerar el enlace invalida la versión anterior.
+
+Prisma guarda una relación por pareja en `SimulatorFriendship`. El estado indica quién envió la solicitud o quién bloqueó al otro jugador. `SimulatorSocialProfile` guarda la versión del enlace y la última desconexión. El índice sobre `members` permite consultar la lista por jugador. El servidor de juego se encarga de la presencia y las invitaciones a partidas.

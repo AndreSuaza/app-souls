@@ -203,7 +203,7 @@ const UserDetailModal = ({
   }, [cardSearch, showToast, user.id]);
 
   useEffect(() => {
-    const timeout = setTimeout(() => void loadOwnershipCards(), 250);
+    const timeout = setTimeout(() => void loadOwnershipCards(), 300);
     return () => clearTimeout(timeout);
   }, [loadOwnershipCards]);
 
