@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { profileNameError } from "@/logic/profile-name";
 import { prisma } from "@/lib/prisma";
 import { verifySimulatorToken } from "@/lib/simulator-token";
 import { simulatorCorsHeaders, simulatorOptionsResponse } from "@/lib/simulator-cors";
@@ -13,15 +14,18 @@ import { resolveCardImageUrl } from "@/utils/card-image";
 export const runtime = "nodejs";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i);
+const profileName = z.string().trim().transform((value) => value.normalize("NFC"))
+  .superRefine((value, ctx) => {
+    const message = profileNameError(value);
+    if (message) ctx.addIssue({ code: "custom", message });
+  });
 const updateSchema = z
   .object({
-    name: z.string().trim().max(80).optional(),
-    lastname: z.string().trim().max(80).optional(),
+    name: profileName.optional(),
+    lastname: profileName.optional(),
     avatarId: objectId.optional(),
     bannerId: objectId.nullable().optional(),
     frameId: objectId.nullable().optional(),
-    showPresence: z.boolean().optional(),
-    allowSpectators: z.boolean().optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, "No hay cambios para guardar.");
@@ -88,9 +92,6 @@ async function loadProfile(me: string, nickname: string | undefined, id: string 
       victoryPoints: true,
       matchesPlayed: true,
       tournamentsPlayed: true,
-      simulatorSocialProfile: {
-        select: { showPresence: true, allowSpectators: true, lastSeenAt: true },
-      },
     },
   });
   if (!user) return null;
@@ -112,11 +113,6 @@ async function loadProfile(me: string, nickname: string | undefined, id: string 
         }),
   ]);
 
-  const privacy = {
-    showPresence: user.simulatorSocialProfile?.showPresence ?? true,
-    allowSpectators: user.simulatorSocialProfile?.allowSpectators ?? true,
-    lastSeenAt: user.simulatorSocialProfile?.lastSeenAt ?? null,
-  };
   return {
     id: user.id,
     nickname: user.nickname,
@@ -149,12 +145,6 @@ async function loadProfile(me: string, nickname: string | undefined, id: string 
       totalPages: Math.max(1, Math.ceil(totalDecks / pageSize)),
     },
     relationship: relationship(me, user.id, pair),
-    presenceVisible: privacy.showPresence,
-    lastSeenAt: privacy.showPresence ? privacy.lastSeenAt?.toISOString() ?? null : null,
-    canSpectate: user.id !== me && privacy.allowSpectators,
-    privacy: user.id === me
-      ? { showPresence: privacy.showPresence, allowSpectators: privacy.allowSpectators }
-      : null,
   };
 }
 
@@ -191,22 +181,6 @@ export async function PUT(request: Request) {
         ...(data.avatarId !== undefined ? { image: nextAvatar! } : {}),
         ...(data.bannerId !== undefined ? { bannerImage: nextBanner } : {}),
         ...(data.frameId !== undefined ? { frameImage: nextFrame } : {}),
-        ...(data.showPresence !== undefined || data.allowSpectators !== undefined
-          ? {
-              simulatorSocialProfile: {
-                upsert: {
-                  create: {
-                    showPresence: data.showPresence ?? true,
-                    allowSpectators: data.allowSpectators ?? true,
-                  },
-                  update: {
-                    ...(data.showPresence !== undefined ? { showPresence: data.showPresence } : {}),
-                    ...(data.allowSpectators !== undefined ? { allowSpectators: data.allowSpectators } : {}),
-                  },
-                },
-              },
-            }
-          : {}),
       },
       select: { id: true },
     });

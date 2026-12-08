@@ -14,14 +14,11 @@ const pairId = (a: string, b: string) => [a, b].sort().join(":");
 const player = (
   { id, nickname, image }: { id: string; nickname: string; image: string },
   date?: Date | null,
-  privacy?: { showPresence: boolean; allowSpectators: boolean },
 ) => ({
   id,
   nickname,
   avatarUrl: getAvatarUrl(image),
-  lastSeenAt: privacy?.showPresence === false ? null : date?.toISOString() ?? null,
-  presenceVisible: privacy?.showPresence ?? true,
-  canSpectate: privacy?.allowSpectators ?? true,
+  lastSeenAt: date?.toISOString() ?? null,
 });
 
 export async function listFriends(me: string) {
@@ -47,16 +44,11 @@ export async function listFriends(me: string) {
     friendIds.length
       ? prisma.simulatorSocialProfile.findMany({
           where: { userId: { in: friendIds } },
-          select: {
-            userId: true,
-            lastSeenAt: true,
-            showPresence: true,
-            allowSpectators: true,
-          },
+          select: { userId: true, lastSeenAt: true },
         })
       : [],
   ]);
-  const profileById = new Map(profiles.map((p) => [p.userId, p]));
+  const lastSeen = new Map(profiles.map((p) => [p.userId, p.lastSeenAt]));
   type Player = ReturnType<typeof player>;
   const result: Record<"friends" | "received" | "sent" | "blocked", Player[]> =
     {
@@ -67,17 +59,10 @@ export async function listFriends(me: string) {
     };
   for (const user of users) {
     const state = relationship(me, user.id, byId.get(user.id));
-    const socialProfile = profileById.get(user.id);
-    const privacy = socialProfile
-      ? {
-          showPresence: socialProfile.showPresence ?? true,
-          allowSpectators: socialProfile.allowSpectators ?? true,
-        }
-      : undefined;
     if (state === "friend")
-      result.friends.push(player(user, socialProfile?.lastSeenAt, privacy));
+      result.friends.push(player(user, lastSeen.get(user.id)));
     else if (state === "received" || state === "sent" || state === "blocked")
-      result[state].push(player(user, null, privacy));
+      result[state].push(player(user));
   }
   return result;
 }
