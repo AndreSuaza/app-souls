@@ -30,6 +30,7 @@ export async function getAdminProductsAction(): Promise<
         releaseDate: true,
         index: true,
         show: true,
+        visibility: true,
         ProductImage: {
           select: {
             url: true,
@@ -46,6 +47,7 @@ export async function getAdminProductsAction(): Promise<
       releaseDate: product.releaseDate,
       index: product.index,
       show: product.show,
+      visibility: product.visibility ?? null,
       imageUrl: product.ProductImage[0]?.url ?? product.code ?? null,
     }));
   } catch (error) {

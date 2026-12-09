@@ -22,6 +22,7 @@ type ProductFormValues = {
   description: string;
   url: string;
   show: boolean;
+  visibility: "PUBLIC" | "HIDDEN";
   deckId: string;
   numberCards: number;
 };
@@ -36,6 +37,7 @@ export type ProductSubmitValues = {
   description: string;
   url: string;
   show: boolean;
+  visibility: "PUBLIC" | "HIDDEN";
   deckId: string;
   numberCards: number;
 };
@@ -109,6 +111,7 @@ export const ProductForm = ({
       description: initialValues?.description ?? "",
       url: initialValues?.url ?? "",
       show: initialValues?.show ?? true,
+      visibility: initialValues?.visibility === "HIDDEN" ? "HIDDEN" : "PUBLIC",
       deckId: initialValues?.deckId ?? "",
       numberCards: initialValues?.numberCards ?? 0,
     }),
@@ -432,6 +435,9 @@ export const ProductForm = ({
           />
         </FormField>
 
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
         <FormField
           label="Índice"
           tooltip="Posición que el sistema asigna al producto en el catálogo."
@@ -459,9 +465,7 @@ export const ProductForm = ({
             />
           )}
         </FormField>
-      </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
         <FormField
           label="Fecha de lanzamiento"
           tooltip="Mes y año en que se lanza el producto."
@@ -512,6 +516,28 @@ export const ProductForm = ({
               >
                 <option value="true">Sí</option>
                 <option value="false">No</option>
+              </FormSelect>
+            )}
+          />
+        </FormField>
+
+        <FormField
+          label="Visibilidad de cartas"
+          tooltip="Si eliges Oculto, las cartas de este producto no aparecerán en el simulador, el laboratorio ni en las vistas públicas. El producto seguirá disponible para administración."
+          labelFor="product-visibility"
+        >
+          <Controller
+            name="visibility"
+            control={control}
+            render={({ field }) => (
+              <FormSelect
+                id="product-visibility"
+                value={field.value}
+                onChange={(event) => field.onChange(event.target.value)}
+                disabled={readOnly}
+              >
+                <option value="PUBLIC">Visible para jugadores</option>
+                <option value="HIDDEN">Oculto para jugadores</option>
               </FormSelect>
             )}
           />

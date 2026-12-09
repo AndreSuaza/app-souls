@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { activeCardWhere } from "@/actions/cards/card-status";
 import type { Prisma } from "@prisma/client";
+import { publicProductCardWhere } from "@/lib/product-visibility";
 
 export type CardViewerContext = "lab" | "owner" | "public" | "match";
 
@@ -19,18 +20,23 @@ export type CardAccessSource = {
 };
 
 export const accessibleCardWhere = (userId?: string | null): Prisma.CardWhereInput => ({
-  OR: [
-    publicCardWhere(),
-    ...(userId
-      ? [
-          {
-            access: "OWNED" as const,
-            userOwnerships: {
-              some: { userId, unlocked: true },
-            },
-          },
-        ]
-      : []),
+  AND: [
+    publicProductCardWhere(),
+    {
+      OR: [
+        publicCardWhere(),
+        ...(userId
+          ? [
+              {
+                access: "OWNED" as const,
+                userOwnerships: {
+                  some: { userId, unlocked: true },
+                },
+              },
+            ]
+          : []),
+      ],
+    },
   ],
 });
 
@@ -107,14 +113,19 @@ export const loadPublicFallback = async (card: CardAccessSource) => {
 
   if (card.baseCardId) {
     const base = await prisma.card.findFirst({
-      where: { id: card.baseCardId, AND: [activeCardWhere(), publicCardWhere()] },
+      where: {
+        id: card.baseCardId,
+        AND: [activeCardWhere(), publicCardWhere(), publicProductCardWhere()],
+      },
       select: cardAccessSelect,
     });
     if (base) return base;
   }
 
   return prisma.card.findFirst({
-    where: { AND: [activeCardWhere(), publicCardWhere(), { idd: card.idd }] },
+    where: {
+      AND: [activeCardWhere(), publicCardWhere(), publicProductCardWhere(), { idd: card.idd }],
+    },
     orderBy: { id: "asc" },
     select: cardAccessSelect,
   });

@@ -135,9 +135,9 @@ async function commit(job: Job, lease: string) {
       if (result.matchedCount !== job.cards.length) throw new Error("Una carta cambió durante la operación.");
     }
     await migrateDecks(job,session);
-    const { name,code,index,releaseDate,price,description,url,show,numberCards,deckId } = job.input;
+    const { name,code,index,releaseDate,price,description,url,show,visibility,numberCards,deckId } = job.input;
     const saved = await db.collection("Product").updateOne({_id:job._id,code:job.oldCode,status:{$ne:"deleted"}},
-      {$set:{name,code,index,releaseDate,price,description,url,show,numberCards,deckId:new ObjectId(deckId)}},{session});
+      {$set:{name,code,index,releaseDate,price,description,url,show,numberCards,deckId:new ObjectId(deckId),...(visibility ? { visibility } : {})}},{session});
     if (!saved.matchedCount) throw new Error("El producto cambió durante la operación.");
     const photos = db.collection("ProductImage");
     await photos.deleteMany({productId:job._id},{session});

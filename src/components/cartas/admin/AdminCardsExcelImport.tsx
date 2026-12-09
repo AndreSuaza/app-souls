@@ -1,7 +1,13 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { FiDownload } from "react-icons/fi";
+import {
+  useId,
+  useMemo,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
+import { FiDownload, FiHelpCircle } from "react-icons/fi";
 import {
   importCardsFromExcelAction,
   type ImportCardsFromExcelResult,
@@ -37,6 +43,44 @@ const IMPORT_PROGRESS_STEPS = [
   { threshold: 92, message: "Convirtiendo y subiendo imagenes a R2..." },
   { threshold: 100, message: "Creando cartas y cerrando la importacion..." },
 ];
+
+const ImportHelpTooltip = ({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const tooltipId = useId();
+
+  return (
+    <span className="group relative inline-flex">
+      <button
+        type="button"
+        aria-label={`Ayuda: ${label}`}
+        aria-describedby={tooltipId}
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((current) => !current)}
+        onBlur={() => setIsOpen(false)}
+        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-500 transition hover:bg-purple-100 hover:text-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 dark:text-slate-400 dark:hover:bg-purple-500/15 dark:hover:text-purple-200"
+      >
+        <FiHelpCircle className="h-4 w-4" aria-hidden="true" />
+      </button>
+      <span
+        id={tooltipId}
+        role="tooltip"
+        className={`pointer-events-none absolute left-0 top-full z-30 mt-2 w-72 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-normal leading-relaxed text-slate-700 shadow-lg transition-opacity dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 ${
+          isOpen
+            ? "visible opacity-100"
+            : "invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+        }`}
+      >
+        {children}
+      </span>
+    </span>
+  );
+};
 
 export const AdminCardsExcelImport = () => {
   const [file, setFile] = useState<File | null>(null);
@@ -166,10 +210,21 @@ export const AdminCardsExcelImport = () => {
         </div>
 
         <div className="space-y-3 rounded-xl border border-dashed border-slate-300 p-4 dark:border-tournament-dark-border">
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-            Archivo Excel (.xlsx)
-          </label>
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="cards-excel-upload"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+            >
+              Archivo Excel (.xlsx)
+            </label>
+            <ImportHelpTooltip label="archivo Excel">
+              Usa la primera hoja del archivo y conserva los encabezados de la
+              plantilla. Completa las columnas obligatorias; Producto debe
+              coincidir con un producto existente.
+            </ImportHelpTooltip>
+          </div>
           <input
+            id="cards-excel-upload"
             type="file"
             accept=".xlsx"
             onChange={(event) => {
@@ -185,10 +240,21 @@ export const AdminCardsExcelImport = () => {
               <span className="font-medium">{file.name}</span>
             </p>
           )}
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-            ZIP de imagenes (.zip)
-          </label>
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="cards-images-zip-upload"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+            >
+              ZIP de imagenes (.zip)
+            </label>
+            <ImportHelpTooltip label="ZIP de imágenes">
+              Incluye una imagen por carta, sin carpetas adicionales. El nombre
+              debe seguir el formato Codigo-Numeracion-IDD, por ejemplo
+              OYT-001-5414.webp. Se aceptan .webp, .png, .jpg, .jpeg y .avif.
+            </ImportHelpTooltip>
+          </div>
           <input
+            id="cards-images-zip-upload"
             type="file"
             accept=".zip"
             onChange={(event) => {

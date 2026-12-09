@@ -32,6 +32,7 @@ export async function getProductByIdAction(
         index: true,
         numberCards: true,
         show: true,
+        visibility: true,
         status: true,
         deckId: true,
         deck: {
@@ -62,6 +63,7 @@ export async function getProductByIdAction(
       index: product.index,
       numberCards: product.numberCards,
       show: product.show,
+      visibility: product.visibility ?? null,
       deckId: product.deckId ?? null,
       deckName: product.deck?.name ?? null,
       imageUrl: product.ProductImage[0]?.url ?? product.code ?? null,

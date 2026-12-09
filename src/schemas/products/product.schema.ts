@@ -18,6 +18,7 @@ const BaseProductSchema = z.object({
     .min(10, "La descripción debe tener al menos 10 caracteres"),
   url: z.string().min(1, "La URL es obligatoria"),
   show: z.boolean().optional().default(true),
+  visibility: z.enum(["PUBLIC", "HIDDEN"]).optional().default("PUBLIC"),
   deckId: z.string().min(1, "Debes seleccionar un mazo"),
   numberCards: z.number().int().min(0, "El número de cartas debe ser válido"),
 });

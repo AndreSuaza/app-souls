@@ -5,6 +5,7 @@ import { CardSlugSchema, type CardSlugInput } from "@/schemas";
 import { normalizeCardSlug } from "@/utils/card-slug";
 import { activeCardWhere } from "./card-status";
 import { publicCardWhere } from "@/lib/card-access";
+import { publicProductCardWhere } from "@/lib/product-visibility";
 
 const cardDetailSelect = {
   id: true,
@@ -26,6 +27,7 @@ const cardDetailSelect = {
       name: true,
       code: true,
       show: true,
+      visibility: true,
       url: true,
     },
   },
@@ -85,14 +87,14 @@ export async function getBovedaCardDetailAction(input: CardSlugInput) {
     where: { slug },
     select: cardDetailSelect,
   });
-  if (isDeletedCard(card)) card = null;
+  if (isDeletedCard(card) || card?.product.visibility === "HIDDEN") card = null;
 
   if (!card && decodedSlug !== slug) {
     card = await prisma.card.findUnique({
       where: { slug: decodedSlug },
       select: cardDetailSelect,
     });
-    if (isDeletedCard(card)) card = null;
+    if (isDeletedCard(card) || card?.product.visibility === "HIDDEN") card = null;
   }
 
   if (!card && normalizedSlug !== slug) {
@@ -100,7 +102,7 @@ export async function getBovedaCardDetailAction(input: CardSlugInput) {
       where: { slug: normalizedSlug },
       select: cardDetailSelect,
     });
-    if (isDeletedCard(card)) card = null;
+    if (isDeletedCard(card) || card?.product.visibility === "HIDDEN") card = null;
   }
 
   if (!card) {
@@ -112,6 +114,7 @@ export async function getBovedaCardDetailAction(input: CardSlugInput) {
           AND: [
             activeCardWhere(),
             publicCardWhere(),
+            publicProductCardWhere(),
             {
               code: legacyParts.cardCode,
               ...(legacyParts.idd ? { idd: legacyParts.idd } : {}),
@@ -138,6 +141,7 @@ export async function getBovedaCardDetailAction(input: CardSlugInput) {
           AND: [
             activeCardWhere(),
             publicCardWhere(),
+            publicProductCardWhere(),
             {
               slug: {
                 startsWith: `${legacyParts.nameSlug}-`,
@@ -158,7 +162,7 @@ export async function getBovedaCardDetailAction(input: CardSlugInput) {
       where: { slug: normalizedSlug },
       select: cardDetailSelect,
     });
-    if (isDeletedCard(card)) card = null;
+    if (isDeletedCard(card) || card?.product.visibility === "HIDDEN") card = null;
   }
 
   if (!card || card.access === "OWNED") return null;
@@ -168,6 +172,7 @@ export async function getBovedaCardDetailAction(input: CardSlugInput) {
       AND: [
         activeCardWhere(),
         publicCardWhere(),
+        publicProductCardWhere(),
         {
           idd: card.idd,
         },

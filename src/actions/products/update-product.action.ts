@@ -84,6 +84,7 @@ export async function updateProductAction(input: UpdateProductInput) {
         description: data.description,
         url: data.url,
         show: data.show,
+        visibility: data.visibility,
         deckId: data.deckId,
         numberCards,
         ProductImage: {

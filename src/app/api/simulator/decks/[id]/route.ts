@@ -9,6 +9,7 @@ import {
 import { verifySimulatorToken } from "@/lib/simulator-token";
 import { resolveCardImageUrl } from "@/utils/card-image";
 import { accessibleCardWhere } from "@/lib/card-access";
+import { publicProductCardWhere } from "@/lib/product-visibility";
 
 export const runtime = "nodejs";
 
@@ -75,6 +76,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
           where: {
           AND: [
             accessibleCardWhere(session.userId),
+            publicProductCardWhere(),
             {
               OR: [
                 { code: { in: cardKeys } },

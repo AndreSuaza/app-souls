@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { publicProductWhere } from "@/lib/product-visibility";
 
 export const getProductUrl = async (url: string) => {
   try {
@@ -20,8 +21,11 @@ export const getProductUrl = async (url: string) => {
         },
       },
       where: {
-        url: url,
-        OR: [{ status: "active" }, { status: { isSet: false } }],
+        AND: [
+          { url },
+          { OR: [{ status: "active" }, { status: { isSet: false } }] },
+          publicProductWhere(),
+        ],
       },
     });
 

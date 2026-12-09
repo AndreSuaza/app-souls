@@ -52,6 +52,10 @@ const nextConfig = (phase: string): NextConfig => {
           protocol: "https",
           hostname: "assets.soulsinxtinction.com",
         },
+        {
+          protocol: "https",
+          hostname: "assets-dev.soulsinxtinction.com",
+        },
       ],
     },
     async redirects() {

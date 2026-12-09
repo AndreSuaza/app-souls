@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { CardIdSchema, type CardIdInput } from "@/schemas";
 import { activeCardWhere } from "./card-status";
+import { publicProductCardWhere } from "@/lib/product-visibility";
 import { publicCardWhere } from "@/lib/card-access";
 
 export async function getCardByIdAction(input: CardIdInput) {
@@ -10,7 +11,7 @@ export async function getCardByIdAction(input: CardIdInput) {
 
   const card = await prisma.card.findFirst({
     where: {
-      AND: [activeCardWhere(), publicCardWhere(), { OR: [{ id: cardId }, { idd: cardId }] }],
+      AND: [activeCardWhere(), publicCardWhere(), publicProductCardWhere(), { OR: [{ id: cardId }, { idd: cardId }] }],
     },
     select: {
       id: true,
