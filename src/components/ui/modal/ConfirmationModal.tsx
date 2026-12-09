@@ -17,6 +17,7 @@ export const ConfirmationModal = ({ className = "" }: Props) => {
     content,
     confirmText,
     confirmPlaceholder,
+    confirmLabel,
     closeAlertConfirmation,
     runAction,
   } = useAlertConfirmationStore();
@@ -147,7 +148,7 @@ export const ConfirmationModal = ({ className = "" }: Props) => {
                 "cursor-not-allowed opacity-70",
             )}
           >
-            Confirmar
+            {confirmLabel ?? "Confirmar"}
           </button>
         </div>
       </div>

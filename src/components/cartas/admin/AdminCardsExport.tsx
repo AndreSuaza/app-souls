@@ -8,6 +8,7 @@ import { exportAdminCardsAction } from "@/actions/cards/admin-cards.action";
 import {
   ADMIN_CARD_EXPORT_COLUMNS,
   type AdminCardExportColumnKey,
+  type AdminCardExportFilters,
 } from "@/schemas/cards/admin-card-export.schema";
 import { Modal } from "@/components/ui/modal/modal";
 import { useToastStore } from "@/store";
@@ -19,8 +20,39 @@ type Product = {
 };
 
 type Props = {
-  products: Product[];
+  filters: AdminCardExportFilters;
+  properties: {
+    products: Product[];
+    rarities: Named[];
+    types: Named[];
+    archetypes: Named[];
+    keywords: Named[];
+  };
 };
+
+type Named = { id: string; name: string };
+const ALL_CARDS: AdminCardExportFilters = { status: "all", image: "all" };
+const filterLabels = {
+  text: "Búsqueda", productId: "Producto", rarityId: "Rareza", typeId: "Tipo",
+  archetypeId: "Arquetipo", keywordId: "Keyword", rotation: "Rotación",
+  status: "Estado", image: "Imagen",
+} satisfies Record<keyof AdminCardExportFilters, string>;
+
+function describeFilters(filters: AdminCardExportFilters, properties: Props["properties"]) {
+  const catalogs: Partial<Record<keyof AdminCardExportFilters, Named[]>> = {
+    productId: properties.products, rarityId: properties.rarities, typeId: properties.types,
+    keywordId: properties.keywords, archetypeId: properties.archetypes,
+  };
+  return (Object.keys(filterLabels) as (keyof AdminCardExportFilters)[]).flatMap((key) => {
+    const value = filters[key];
+    if (value == null || value === "" || ((key === "status" || key === "image") && value === "all")) return [];
+    let label = String(value);
+    if (key === "status") label = value === "active" ? "Activas" : "Desactivadas";
+    else if (key === "image") label = "Sin imagen";
+    else label = catalogs[key]?.find((item) => item.id === value)?.name ?? label;
+    return [{ key, label: `${filterLabels[key]}: ${label}` }];
+  });
+}
 
 type ExportScope = "allActive" | "products";
 type ExportFormat = "json" | "csv" | "txt" | "xlsx";
@@ -44,8 +76,7 @@ const safeFilePart = (value: string) =>
     .replace(/^-+|-+$/g, "")
     .toLowerCase() || "cartas";
 
-const getFileName = (scope: ExportScope, format: ExportFormat) => {
-  const scopeLabel = scope === "products" ? "productos" : "activas";
+const getFileName = (scopeLabel: string, format: ExportFormat) => {
   const date = new Date().toISOString().slice(0, 10);
   return `cartas-${safeFilePart(scopeLabel)}-${date}.${format}`;
 };
@@ -71,7 +102,10 @@ const downloadBlob = (content: BlobPart, fileName: string, type: string) => {
   URL.revokeObjectURL(url);
 };
 
-export const AdminCardsExport = ({ products }: Props) => {
+export const AdminCardsExport = ({ filters, properties }: Props) => {
+  const { products } = properties;
+  const [draft, setDraft] = useState(filters);
+  const activeFilters = describeFilters(draft, properties);
   const showToast = useToastStore((state) => state.showToast);
   const [isOpen, setIsOpen] = useState(false);
   const [scope, setScope] = useState<ExportScope>("allActive");
@@ -139,6 +173,7 @@ export const AdminCardsExport = ({ products }: Props) => {
 
     try {
       const result = await exportAdminCardsAction({
+        filters: draft,
         scope,
         productIds: selectedProducts,
         columns: selectedColumns,
@@ -146,7 +181,7 @@ export const AdminCardsExport = ({ products }: Props) => {
       });
 
       if (result.rows.length === 0) {
-        setError("No hay cartas activas para los criterios seleccionados.");
+        setError("No hay cartas para los criterios seleccionados.");
         return;
       }
 
@@ -158,7 +193,7 @@ export const AdminCardsExport = ({ products }: Props) => {
           definitions.map(({ key, label }) => [label, row[key] ?? ""]),
         ),
       );
-      const fileName = getFileName(scope, format);
+      const fileName = getFileName(scope === "products" || activeFilters.length ? "filtradas" : "todas", format);
 
       if (format === "json") {
         downloadBlob(
@@ -211,6 +246,9 @@ export const AdminCardsExport = ({ products }: Props) => {
       <button
         type="button"
         onClick={() => {
+          setDraft({ ...filters });
+          setScope("allActive");
+          setSelectedProducts([]);
           setError(null);
           setIsOpen(true);
         }}
@@ -251,6 +289,21 @@ export const AdminCardsExport = ({ products }: Props) => {
             </div>
 
             <div className="space-y-5 p-5">
+              {(activeFilters.length > 0 || selectedProducts.length > 0) && <section aria-label="Filtros de exportación" className="space-y-2 rounded-xl border border-purple-300 bg-purple-50 p-3 dark:border-purple-400/40 dark:bg-purple-500/10">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-purple-100">Filtros de la descarga</h3>
+                  {(activeFilters.length > 0 || selectedProducts.length > 0) && <button type="button"
+                    onClick={() => { setDraft(ALL_CARDS); setSelectedProducts([]); setScope("allActive"); setError(null); }}
+                    className="text-xs font-semibold text-purple-700 hover:underline dark:text-purple-200">Quitar todos</button>}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {activeFilters.map(({ key, label }) => <button key={key} type="button" aria-label={`Quitar ${label}`}
+                    onClick={() => { setDraft((current) => ({ ...current, [key]: ALL_CARDS[key] })); setError(null); }}
+                    className="inline-flex items-center gap-1 rounded-full border border-purple-300 bg-white/70 px-2 py-1 text-xs text-purple-800 hover:bg-purple-100 dark:border-purple-300/70 dark:bg-purple-950/40 dark:text-purple-100 dark:hover:bg-purple-500/30">
+                    {label}<IoCloseOutline aria-hidden="true" />
+                  </button>)}
+                </div>
+              </section>}
               <fieldset className="space-y-2">
                 <legend className="text-sm font-bold text-slate-900 dark:text-white">
                   Cartas a exportar
@@ -269,10 +322,10 @@ export const AdminCardsExport = ({ products }: Props) => {
                     />
                     <span>
                       <span className="block text-sm font-semibold text-slate-900 dark:text-white">
-                        Todas las activas
+                        Todas las coincidencias
                       </span>
                       <span className="block text-xs text-slate-500 dark:text-slate-400">
-                        Ignora la paginación y los filtros de la tabla.
+                        Incluye los resultados de todas las páginas.
                       </span>
                     </span>
                   </label>
@@ -292,7 +345,7 @@ export const AdminCardsExport = ({ products }: Props) => {
                         Por productos
                       </span>
                       <span className="block text-xs text-slate-500 dark:text-slate-400">
-                        Exporta las cartas activas de varios productos.
+                        Limita las coincidencias a los productos seleccionados.
                       </span>
                     </span>
                   </label>

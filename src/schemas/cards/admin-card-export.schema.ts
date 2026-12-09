@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { AdminCardsFiltersSchema } from "./admin-card.schema";
+
+const ExportFiltersSchema = AdminCardsFiltersSchema.omit({ page: true, take: true });
+export type AdminCardExportFilters = z.infer<typeof ExportFiltersSchema>;
 
 export const ADMIN_CARD_EXPORT_COLUMNS = [
   { key: "id", label: "ID" },
@@ -33,6 +37,7 @@ const AdminCardExportColumnSchema = z.enum(ADMIN_CARD_EXPORT_COLUMN_KEYS);
 
 export const AdminCardExportSchema = z
   .object({
+    filters: ExportFiltersSchema.default({ status: "active", image: "all" }),
     scope: z.enum(["allActive", "products"]),
     productIds: z.array(z.string().trim().min(1)).max(100).default([]),
     columns: z

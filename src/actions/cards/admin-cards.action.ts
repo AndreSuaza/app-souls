@@ -107,7 +107,7 @@ const toAdminCard = (
 });
 
 const buildAdminWhere = (
-  input: AdminCardsFiltersInput,
+  input: Omit<AdminCardsFiltersInput, "page" | "take">,
 ): Prisma.CardWhereInput => {
   const and: Prisma.CardWhereInput[] = [];
   const text = input.text?.trim();
@@ -327,14 +327,10 @@ export async function exportAdminCardsAction(input: unknown = {}) {
     }
   }
 
-  const where: Prisma.CardWhereInput = {
-    AND: [
-      activeCardWhere(),
-      ...(parsed.scope === "products"
-        ? [{ productId: { in: productIds } }]
-        : []),
-    ],
-  };
+  const listingWhere = buildAdminWhere(parsed.filters);
+  const where: Prisma.CardWhereInput = parsed.scope === "products"
+    ? { AND: [listingWhere, { productId: { in: productIds } }] }
+    : listingWhere;
 
   const cards = await prisma.card.findMany({
     where,

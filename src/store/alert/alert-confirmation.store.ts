@@ -7,6 +7,7 @@ interface State {
   description?: ReactNode;
   content?: ReactNode;
   confirmText?: string;
+  confirmLabel?: string;
   confirmPlaceholder?: string;
   action: (() => Promise<boolean>) | null;
   onSuccess?: () => void; // callback éxito
@@ -17,6 +18,7 @@ interface State {
     description?: ReactNode;
     content?: ReactNode;
     confirmText?: string;
+    confirmLabel?: string;
     confirmPlaceholder?: string;
     action: () => Promise<boolean>;
     onSuccess?: () => void;
@@ -43,6 +45,7 @@ export const useAlertConfirmationStore = create<State>()((set, get) => ({
     description,
     content,
     confirmText,
+    confirmLabel,
     confirmPlaceholder,
     action,
     onSuccess,
@@ -54,6 +57,7 @@ export const useAlertConfirmationStore = create<State>()((set, get) => ({
       description,
       content,
       confirmText,
+      confirmLabel,
       confirmPlaceholder,
       action,
       onSuccess,

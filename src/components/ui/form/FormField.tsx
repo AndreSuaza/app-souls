@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import clsx from "clsx";
 import { MdError } from "react-icons/md";
 import { IoInformationCircleOutline } from "react-icons/io5";
@@ -18,6 +18,7 @@ type Props = {
 const FormFieldTooltip = ({ text }: { text: string }) => {
   const [isPinned, setIsPinned] = useState(false);
   const [isHover, setIsHover] = useState(false);
+  const tooltipId = useId();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   // Muestra el mensaje si el usuario pasa el cursor o lo fija con click.
   const isOpen = isPinned || isHover;
@@ -48,6 +49,15 @@ const FormFieldTooltip = ({ text }: { text: string }) => {
       <button
         type="button"
         aria-label="Ayuda del campo"
+        aria-expanded={isOpen}
+        aria-describedby={isOpen ? tooltipId : undefined}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setIsPinned(false);
+            setIsHover(false);
+          }
+        }}
+        onBlur={() => { setIsPinned(false); setIsHover(false); }}
         onClick={() => setIsPinned((prev) => !prev)}
         onMouseEnter={() => setIsHover(true)}
         onMouseLeave={() => setIsHover(false)}
@@ -56,7 +66,7 @@ const FormFieldTooltip = ({ text }: { text: string }) => {
         <IoInformationCircleOutline className="h-4 w-4" />
       </button>
       {isOpen && (
-        <div className="absolute left-0 top-full z-20 mt-2 w-60 rounded-md border border-tournament-dark-accent bg-white px-3 py-2 text-xs text-slate-600 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-200">
+        <div id={tooltipId} role="tooltip" className="absolute left-0 top-full z-20 mt-2 w-60 rounded-md border border-tournament-dark-accent bg-white px-3 py-2 text-xs text-slate-600 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-200">
           {text}
         </div>
       )}
