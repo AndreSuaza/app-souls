@@ -1,6 +1,7 @@
 'use server';
 
 import {prisma} from "@/lib/prisma";
+import { publicProductWhere } from "@/lib/product-visibility";
 
 export const getProductsPagination = async() => {
     try {
@@ -15,8 +16,11 @@ export const getProductsPagination = async() => {
                 }
             },
             where: {
-                show: true,
-                OR: [{ status: "active" }, { status: { isSet: false } }],
+                AND: [
+                    { show: true },
+                    { OR: [{ status: "active" }, { status: { isSet: false } }] },
+                    publicProductWhere(),
+                ],
             },
             orderBy: [
                 {

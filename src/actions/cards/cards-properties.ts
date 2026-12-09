@@ -1,6 +1,7 @@
 'use server';
 
 import {prisma} from "@/lib/prisma";
+import { publicProductWhere } from "@/lib/product-visibility";
 
 interface Propertie {
     id: string,
@@ -20,6 +21,7 @@ export const getPropertiesCards = async() => {
     try {
 
         const products = await prisma.product.findMany({
+            where: publicProductWhere(),
             select: {
                 id: true,
                 name: true,

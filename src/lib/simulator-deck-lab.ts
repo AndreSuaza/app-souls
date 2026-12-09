@@ -17,6 +17,7 @@ import {
 import { activeCardWhere } from "@/actions/cards/card-status";
 import type { Prisma } from "@prisma/client";
 import { accessibleCardWhere } from "@/lib/card-access";
+import { publicProductCardWhere, publicProductWhere } from "@/lib/product-visibility";
 
 const mongoObjectIdPattern = /^[a-f\d]{24}$/i;
 const trailingMongoObjectIdPattern = /-([a-f\d]{24})$/i;
@@ -96,7 +97,7 @@ async function loadRelatedProductsByIdd(idds: string[]) {
       },
     },
     where: {
-      AND: [activeCardWhere(), { idd: { in: uniqueIdds } }],
+      AND: [activeCardWhere(), publicProductCardWhere(), { idd: { in: uniqueIdds } }],
     },
   });
 
@@ -198,7 +199,7 @@ const buildCardWhere = (filters: DeckLabFilters): Prisma.CardWhereInput => {
     ];
   }
 
-  return { AND: [activeCardWhere(), where] };
+  return { AND: [activeCardWhere(), publicProductCardWhere(), where] };
 };
 
 export async function loadDeckLabCards(
@@ -208,7 +209,7 @@ export async function loadDeckLabCards(
   const page = Math.max(1, Number.isFinite(filters.page) ? Math.trunc(filters.page ?? 1) : 1);
   const take = Math.min(60, Math.max(12, Number.isFinite(filters.take) ? Math.trunc(filters.take ?? 24) : 24));
   const where = {
-    AND: [buildCardWhere(filters), accessibleCardWhere(session?.userId)],
+    AND: [buildCardWhere(filters), accessibleCardWhere(session?.userId), publicProductCardWhere()],
   } satisfies Prisma.CardWhereInput;
 
   const [cards, totalCount] = await Promise.all([
@@ -262,6 +263,7 @@ export async function loadSimulatorExclusiveCards(
   const where = {
     AND: [
       activeCardWhere(),
+      publicProductCardWhere(),
       { access: "OWNED" as const },
       { userOwnerships: { some: { userId, unlocked: true } } },
       ...(text
@@ -310,6 +312,7 @@ export async function loadDeckLabProperties() {
   const [products, types, archetypes, keywords, rarities] = await Promise.all([
     prisma.product.findMany({
       select: { code: true, name: true },
+      where: publicProductWhere(),
       orderBy: [{ createDate: "desc" }],
     }),
     prisma.type.findMany({
@@ -620,6 +623,7 @@ export async function loadPlayableSimulatorDecks(session: SimulatorTokenPayload)
           where: {
             AND: [
               accessibleCardWhere(session.userId),
+              publicProductCardWhere(),
               {
                 OR: [
                   { code: { in: cardKeys } },

@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { activeCardWhere } from "./card-status";
+import { publicProductCardWhere } from "@/lib/product-visibility";
 
 interface PaginationOptions {
   page?: number;
@@ -46,7 +47,7 @@ export const getPaginatedPricesCards = async ({
           { name: { contains: text, mode: "insensitive" } },
         ];
       }
-      return { AND: [activeCardWhere(), where] };
+      return { AND: [activeCardWhere(), publicProductCardWhere(), where] };
     };
 
     const resolvedOrder = order === "asc" || order === "desc" ? order : null;

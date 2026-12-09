@@ -9,6 +9,7 @@ export interface Product {
   url: string;
   numberCards: number;
   show: boolean;
+  visibility?: "PUBLIC" | "HIDDEN" | null;
   status?: "active" | "deleted" | null;
   ProductImage: ProductImage[];
   deckId?: string | null;
@@ -27,6 +28,7 @@ export type AdminProductListItem = {
   releaseDate: string;
   index: number;
   show: boolean;
+  visibility?: "PUBLIC" | "HIDDEN" | null;
   imageUrl?: string | null;
 };
 
@@ -42,6 +44,7 @@ export type AdminProductDetail = {
   index: number;
   numberCards: number;
   show: boolean;
+  visibility?: "PUBLIC" | "HIDDEN" | null;
   imageUrl?: string | null;
   deckId?: string | null;
   deckName?: string | null;

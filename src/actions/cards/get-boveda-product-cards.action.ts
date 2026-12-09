@@ -6,6 +6,7 @@ import {
   type BovedaProductCardsInput,
 } from "@/schemas";
 import { activeCardWhere } from "./card-status";
+import { publicProductCardWhere } from "@/lib/product-visibility";
 
 const PAGE_SIZE = 10;
 
@@ -45,7 +46,7 @@ export async function getBovedaProductCardsAction(
   const [cards, totalCount] = await Promise.all([
     prisma.card.findMany({
       where: {
-        AND: [activeCardWhere(), { productId: card.productId }],
+        AND: [activeCardWhere(), publicProductCardWhere(), { productId: card.productId }],
       },
       select: {
         id: true,
@@ -71,7 +72,7 @@ export async function getBovedaProductCardsAction(
     }),
     prisma.card.count({
       where: {
-        AND: [activeCardWhere(), { productId: card.productId }],
+        AND: [activeCardWhere(), publicProductCardWhere(), { productId: card.productId }],
       },
     }),
   ]);

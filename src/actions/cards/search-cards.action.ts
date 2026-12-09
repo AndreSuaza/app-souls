@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { CardSearchSchema, type CardSearchInput } from "@/schemas";
 import { activeCardWhere } from "./card-status";
+import { publicProductCardWhere } from "@/lib/product-visibility";
 
 export async function searchCardsAction(input: CardSearchInput = {}) {
   const { text, take = 30, page = 1 } = CardSearchSchema.parse(input);
@@ -53,7 +54,9 @@ export async function searchCardsAction(input: CardSearchInput = {}) {
         ],
       }
     : {};
-  const where: Prisma.CardWhereInput = { AND: [activeCardWhere(), searchWhere] };
+  const where: Prisma.CardWhereInput = {
+    AND: [activeCardWhere(), publicProductCardWhere(), searchWhere],
+  };
 
   const totalCount = await prisma.card.count({ where });
   const totalPages = Math.max(1, Math.ceil(totalCount / take));

@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { activeCardWhere } from "./card-status";
 import { publicCardWhere } from "@/lib/card-access";
+import { publicProductCardWhere } from "@/lib/product-visibility";
 
 export const getCardsByProductId = async (id: string) => {
   if (!id) return [];
@@ -40,7 +41,7 @@ export const getCardsByProductId = async (id: string) => {
         },
       },
       where: {
-        AND: [activeCardWhere(), publicCardWhere(), { productId: id }],
+        AND: [activeCardWhere(), publicCardWhere(), publicProductCardWhere(), { productId: id }],
       },
     });
 

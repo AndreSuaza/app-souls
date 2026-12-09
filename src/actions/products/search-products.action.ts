@@ -3,6 +3,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ProductSearchSchema, type ProductSearchInput } from "@/schemas";
+import { publicProductWhere } from "@/lib/product-visibility";
 
 export async function searchProductsAction(input: ProductSearchInput = {}) {
   const { text, take = 24, page = 1 } = ProductSearchSchema.parse(input);
@@ -10,8 +11,11 @@ export async function searchProductsAction(input: ProductSearchInput = {}) {
   const searchText = text?.trim();
 
   const where: Prisma.ProductWhereInput = {
-    show: true,
-    OR: [{ status: "active" }, { status: { isSet: false } }],
+    AND: [
+      { show: true },
+      { OR: [{ status: "active" }, { status: { isSet: false } }] },
+      publicProductWhere(),
+    ],
     ...(searchText
       ? {
           OR: [

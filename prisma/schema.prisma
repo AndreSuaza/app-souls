@@ -69,6 +69,9 @@ model Product {
   url          String
   numberCards  Int
   show         Boolean        @default(true)
+  // Controla si las cartas del producto pueden aparecer en superficies públicas.
+  // Es opcional para conservar como visibles los productos antiguos sin este campo.
+  visibility   ProductVisibility? @default(PUBLIC)
   status       ProductStatus? @default(active)
   createDate   DateTime       @default(now())
   Card         Card[]
@@ -83,6 +86,11 @@ model Product {
 enum ProductStatus {
   active
   deleted
+}
+
+enum ProductVisibility {
+  PUBLIC
+  HIDDEN
 }
 
 enum CardStatus {

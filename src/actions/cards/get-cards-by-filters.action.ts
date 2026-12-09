@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { activeCardWhere } from "./card-status";
+import { publicProductCardWhere } from "@/lib/product-visibility";
 
 const CardFiltersSchema = z
   .object({
@@ -89,7 +90,7 @@ export const getCardsByFiltersAction = async (input: CardFiltersInput = {}) => {
         where.limit = { in: limit.split(",").map((item) => item.trim()) };
       }
 
-      return { AND: [activeCardWhere(), where] };
+      return { AND: [activeCardWhere(), publicProductCardWhere(), where] };
     };
 
     // Se trae la lista completa para agregar todas las cartas filtradas al mazo admin.

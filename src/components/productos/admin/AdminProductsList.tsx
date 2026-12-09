@@ -268,12 +268,18 @@ export const AdminProductsList = ({ products, onDeleted }: Props) => {
                           <span
                             className={clsx(
                               "inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold ring-1 ring-inset",
-                              product.show
-                                ? "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 dark:ring-emerald-500/30"
+                              product.visibility === "HIDDEN"
+                                ? "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:ring-amber-500/30"
+                                : product.show
+                                  ? "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 dark:ring-emerald-500/30"
                                 : "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-tournament-dark-muted dark:text-slate-300 dark:ring-tournament-dark-border",
                             )}
                           >
-                            {product.show ? "Visible" : "Oculto"}
+                            {product.visibility === "HIDDEN"
+                              ? "Cartas ocultas"
+                              : product.show
+                                ? "Visible"
+                                : "Oculto"}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -351,7 +357,13 @@ export const AdminProductsList = ({ products, onDeleted }: Props) => {
                   <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
                     <span>{product.releaseDate}</span>
                     <span>Índice: {product.index}</span>
-                    <span>{product.show ? "Visible" : "Oculto"}</span>
+                    <span>
+                      {product.visibility === "HIDDEN"
+                        ? "Cartas ocultas"
+                        : product.show
+                          ? "Visible"
+                          : "Oculto"}
+                    </span>
                   </div>
                 </div>
               );
