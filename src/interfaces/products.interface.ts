@@ -31,6 +31,7 @@ export type AdminProductListItem = {
 };
 
 export type AdminProductDetail = {
+  linkedCardCount: number;
   id: string;
   name: string;
   code: string;

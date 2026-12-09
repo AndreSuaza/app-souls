@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { FiDownload } from "react-icons/fi";
 import {
   importCardsFromExcelAction,
   type ImportCardsFromExcelResult,
@@ -120,14 +121,24 @@ export const AdminCardsExcelImport = () => {
       </header>
 
       <article className="space-y-4 rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-        <div className="space-y-2">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            Estructura esperada
-          </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Se usara solamente la primera hoja del archivo. Las columnas deben
-            mantener el nombre esperado.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-2">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              Estructura esperada
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Se usara solamente la primera hoja del archivo. Las columnas deben
+              mantener el nombre esperado.
+            </p>
+          </div>
+          <a
+            href="/admin/cartas/importar-cartas/plantilla"
+            download="plantilla-cartas.xlsx"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-tournament-dark-surface"
+          >
+            <FiDownload className="h-4 w-4" aria-hidden="true" />
+            Descargar plantilla
+          </a>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">

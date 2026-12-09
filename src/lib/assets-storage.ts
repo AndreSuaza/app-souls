@@ -2,6 +2,7 @@ import {
   CopyObjectCommand,
   DeleteObjectCommand,
   HeadObjectCommand,
+  GetObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
@@ -137,6 +138,28 @@ export const assetExists = async (url: string) => {
     throw error;
   }
 };
+
+// La escritura condicional evita sobrescribir un archivo que apareció desde el prechequeo.
+export async function copyVerifiedImage(source: string, destination: string, owner: string) {
+  if (source === destination) return;
+  const client = getR2Client();
+  const Bucket = getBucketName();
+  const read = await client.send(new GetObjectCommand({ Bucket, Key: source }));
+  if (!read.Body || !read.ETag) throw new Error(`Imagen ilegible: ${source}`);
+  const bytes = await read.Body.transformToByteArray();
+  try {
+    await client.send(new PutObjectCommand({
+      Bucket, Key: destination, Body: bytes, IfNoneMatch: "*",
+      ContentType: read.ContentType, CacheControl: read.CacheControl,
+      Metadata: { operation: owner, sourceetag: read.ETag.replace(/"/g, "") },
+    }));
+  } catch (error) {
+    if ((error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode !== 412) throw error;
+  }
+  const head = await client.send(new HeadObjectCommand({ Bucket, Key: destination }));
+  if (head.Metadata?.operation !== owner || head.Metadata?.sourceetag !== read.ETag.replace(/"/g, "") ||
+      head.ContentLength !== bytes.byteLength) throw new Error(`La imagen de destino ya existe o cambió: ${destination}`);
+}
 
 export const listAssets = async (prefix: string): Promise<ListItem[]> => {
   const items: ListItem[] = [];

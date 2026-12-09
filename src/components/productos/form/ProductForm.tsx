@@ -276,7 +276,9 @@ export const ProductForm = ({
     if (!pendingImage) return;
     const label = getLabelFromUrl(pendingImage);
     const code = stripExtension(label).toUpperCase();
-    setValue("code", code, { shouldValidate: true });
+    if (!isEditing && !codeValue.trim()) {
+      setValue("code", code, { shouldValidate: true });
+    }
     setValue("imageUrl", pendingImage, { shouldValidate: true });
     setSelectedImage(pendingImage);
     setIsImageModalOpen(false);
@@ -331,10 +333,6 @@ export const ProductForm = ({
       />
       <input
         type="hidden"
-        {...register("code", { required: "La imagen es obligatoria" })}
-      />
-      <input
-        type="hidden"
         {...register("releaseDate", {
           required: "La fecha de lanzamiento es obligatoria",
         })}
@@ -347,6 +345,7 @@ export const ProductForm = ({
       <div className="grid gap-4 lg:grid-cols-2">
         <FormField
           label="Nombre"
+          tooltip="Nombre que verán los jugadores en el catálogo."
           labelFor="product-name"
           error={errors.name?.message}
         >
@@ -361,6 +360,7 @@ export const ProductForm = ({
 
         <FormField
           label="URL"
+          tooltip="Identificador que aparece en la dirección pública del producto."
           labelFor="product-url"
           error={errors.url?.message}
         >
@@ -377,16 +377,17 @@ export const ProductForm = ({
       <div className="grid gap-4 lg:grid-cols-2">
         <FormField
           label="Imagen del producto"
-          labelFor="product-code"
-          error={errors.imageUrl?.message ?? errors.code?.message}
+          tooltip="Elige o sube la portada que se mostrará en el catálogo."
+          labelFor="product-image"
+          error={errors.imageUrl?.message}
         >
           <div className="flex flex-wrap gap-2">
             <FormInput
-              id="product-code"
+              id="product-image"
               placeholder="Selecciona una imagen"
               readOnly
-              value={codeValue}
-              hasError={!!errors.code}
+              value={imageUrlValue ? getLabelFromUrl(imageUrlValue) : ""}
+              hasError={!!errors.imageUrl}
               onClick={
                 readOnly
                   ? undefined
@@ -412,7 +413,28 @@ export const ProductForm = ({
         </FormField>
 
         <FormField
+          label="Código del producto"
+          labelFor="product-code"
+          tooltip="Es el prefijo de las cartas del producto. Cambiarlo renombra la portada y actualiza los códigos y las imágenes de sus cartas."
+          error={errors.code?.message}
+        >
+          <FormInput
+            id="product-code"
+            disabled={readOnly}
+            hasError={!!errors.code}
+            placeholder="Ej. OYT"
+            maxLength={80}
+            {...register("code", {
+              required: "El código es obligatorio",
+              validate: value => /^[a-z0-9][a-z0-9_-]{0,79}$/i.test(value.trim()) ||
+                "Usa letras, números, guiones o guiones bajos en el código",
+            })}
+          />
+        </FormField>
+
+        <FormField
           label="Índice"
+          tooltip="Posición que el sistema asigna al producto en el catálogo."
           labelFor="product-index"
           error={errors.index?.message}
         >
@@ -442,6 +464,7 @@ export const ProductForm = ({
       <div className="grid gap-4 lg:grid-cols-2">
         <FormField
           label="Fecha de lanzamiento"
+          tooltip="Mes y año en que se lanza el producto."
           error={errors.releaseDate?.message}
         >
           <div className="grid gap-2 sm:grid-cols-2">
@@ -498,6 +521,7 @@ export const ProductForm = ({
       <div className="grid gap-4 lg:grid-cols-2">
         <FormField
           label="Precio"
+          tooltip="Precio de venta del producto."
           labelFor="product-price"
           error={errors.price?.message}
         >
@@ -515,6 +539,7 @@ export const ProductForm = ({
 
         <FormField
           label="Número de cartas"
+          tooltip="Total de cartas del mazo vinculado, calculado automáticamente."
           labelFor="product-number-cards"
           error={errors.numberCards?.message}
         >
@@ -537,6 +562,7 @@ export const ProductForm = ({
       <div className="grid gap-4 lg:grid-cols-2">
         <FormField
           label="Mazo vinculado"
+          tooltip="Mazo oficial que contiene las cartas incluidas en el producto."
           labelFor="product-deck"
           error={errors.deckId?.message}
         >
@@ -572,14 +598,14 @@ export const ProductForm = ({
               : "La descripción es obligatoria",
         }}
         render={({ field }) => (
-          <MarkdownEditor
-            label="Descripción"
-            value={field.value}
-            onChange={field.onChange}
-            placeholder="Describe el producto..."
-            error={errors.description?.message}
-            readOnly={readOnly}
-          />
+          <FormField label="Descripción" tooltip="Describe el contenido del producto en al menos 10 caracteres." error={errors.description?.message}>
+            <MarkdownEditor
+              value={field.value}
+              onChange={field.onChange}
+              placeholder="Describe el producto..."
+              readOnly={readOnly}
+            />
+          </FormField>
         )}
       />
 

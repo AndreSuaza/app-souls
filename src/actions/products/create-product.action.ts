@@ -2,6 +2,9 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { copyVerifiedImage } from "@/lib/assets-storage";
+import { productImagePaths } from "@/lib/product-image-storage";
+import { retireImage } from "@/lib/product-rename";
 import { CreateProductSchema, type CreateProductInput } from "@/schemas";
 
 export async function createProductAction(input: CreateProductInput) {
@@ -55,6 +58,8 @@ export async function createProductAction(input: CreateProductInput) {
     const numberCards = deck.cardsNumber ?? data.numberCards;
     // El índice es autoincremental y se calcula con base en el último registro.
     const nextIndex = (lastProduct?.index ?? 0) + 1;
+    const image = productImagePaths(data.imageUrl, data.code);
+    await copyVerifiedImage(image.source, image.target, `create-${data.code}`);
 
     const product = await prisma.product.create({
       data: {
@@ -71,7 +76,7 @@ export async function createProductAction(input: CreateProductInput) {
         status: "active",
         ProductImage: {
           create: {
-            url: data.imageUrl,
+            url: image.target,
             alt: data.name,
           },
         },
@@ -81,6 +86,7 @@ export async function createProductAction(input: CreateProductInput) {
       },
     });
 
+    await retireImage(image).catch(error => console.error("[createProductAction] Limpieza de imagen pendiente", error));
     return product.id;
   } catch (error) {
     console.error("[createProductAction]", error);

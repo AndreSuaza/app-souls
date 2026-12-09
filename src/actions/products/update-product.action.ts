@@ -2,6 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { beginRename, readRename } from "@/lib/product-rename";
 import { UpdateProductSchema, type UpdateProductInput } from "@/schemas";
 
 export async function updateProductAction(input: UpdateProductInput) {
@@ -63,8 +64,17 @@ export async function updateProductAction(input: UpdateProductInput) {
     // Usa el total de cartas del mazo admin para mantener el conteo sincronizado.
     const numberCards = deck.cardsNumber ?? data.numberCards;
 
+    if (data.expectedCode && product.code !== data.expectedCode) {
+      throw new Error("El código del producto cambió. Recarga el formulario.");
+    }
+    if (data.code !== product.code) {
+      return beginRename({ ...data, numberCards }, product.code);
+    }
+    const rename = await readRename(data.productId);
+    if (rename && rename.phase !== "done") throw new Error("Hay un cambio de código en curso.");
+
     await prisma.product.update({
-      where: { id: data.productId },
+      where: { id: data.productId, code: product.code },
       data: {
         name: data.name,
         code: data.code,

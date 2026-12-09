@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -78,19 +78,23 @@ export const AdminCardsManager = ({ properties }: Props) => {
     image,
   ]);
 
+  const filters = useMemo(() => ({
+    text: debouncedText.trim() || undefined,
+    productId: productId || undefined,
+    rarityId: rarityId || undefined,
+    typeId: typeId || undefined,
+    archetypeId: archetypeId || undefined,
+    keywordId: keywordId || undefined,
+    rotation: rotation ? Number(rotation) : undefined,
+    status,
+    image,
+  }), [debouncedText, productId, rarityId, typeId, archetypeId, keywordId, rotation, status, image]);
+
   const loadCards = useCallback(async () => {
     setLoading(true);
     try {
       const result = await getAdminCardsAction({
-        text: debouncedText || undefined,
-        productId: productId || undefined,
-        rarityId: rarityId || undefined,
-        typeId: typeId || undefined,
-        archetypeId: archetypeId || undefined,
-        keywordId: keywordId || undefined,
-        rotation: rotation ? Number(rotation) : undefined,
-        status,
-        image,
+        ...filters,
         page: currentPage,
         take: PAGE_SIZE,
       });
@@ -107,19 +111,7 @@ export const AdminCardsManager = ({ properties }: Props) => {
     } finally {
       setLoading(false);
     }
-  }, [
-    archetypeId,
-    currentPage,
-    debouncedText,
-    image,
-    keywordId,
-    productId,
-    rarityId,
-    rotation,
-    showToast,
-    status,
-    typeId,
-  ]);
+  }, [currentPage, filters, showToast]);
 
   useEffect(() => {
     void loadCards();
@@ -174,7 +166,7 @@ export const AdminCardsManager = ({ properties }: Props) => {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <AdminCardsExport products={properties.products} />
+          <AdminCardsExport filters={filters} properties={properties} />
           <Link
             href="/admin/cartas/importar-cartas"
             className="inline-flex items-center gap-2 rounded-lg border border-tournament-dark-accent bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-200 dark:hover:bg-tournament-dark-muted"

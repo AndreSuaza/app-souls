@@ -21,6 +21,7 @@ export async function getProductByIdAction(
     const product = await prisma.product.findUnique({
       where: { id },
       select: {
+        _count: { select: { Card: true } },
         id: true,
         name: true,
         code: true,
@@ -50,6 +51,7 @@ export async function getProductByIdAction(
     if (!product || product.status === "deleted") return null;
 
     return {
+      linkedCardCount: product._count.Card,
       id: product.id,
       name: product.name,
       code: product.code,
