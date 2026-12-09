@@ -1,6 +1,26 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calculateBattlePassProgress, isPhysicalRewardPending } from "../src/logic/battle-pass-progress";
+import { calculateBattlePassProgress, countBattlePassTournaments, isPhysicalRewardPending } from "../src/logic/battle-pass-progress";
+
+test("counts one tournament per player, store and scheduled Bogotá day", () => {
+  const before = "2026-12-04T16:00:00Z";
+  const row = (storeId: string, date: string, ...ids: string[]) => ({
+    storeId, date: new Date(date),
+    tournamentPlayers: ids.map(userId => ({ userId })),
+  });
+  const tournaments = [
+    row("A", before, "p", "q", "q"),
+    row("A", before, "p"),
+    row("B", before, "p"),
+    row("A", "2026-12-05T04:59:59Z", "p", "q"),
+    row("A", "2026-12-05T05:00:00Z", "p"),
+  ];
+  for (const rows of [tournaments, [...tournaments].reverse()]) {
+    const totals = countBattlePassTournaments(rows);
+    assert.equal(totals.get("p"), 3);
+    assert.equal(totals.get("q"), 1);
+  }
+});
 
 test("battle pass progress uses automatic progress without offset", () => {
   assert.equal(
