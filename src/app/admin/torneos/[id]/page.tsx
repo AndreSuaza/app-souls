@@ -15,7 +15,7 @@ import { TopCutBracket } from "@/components/tournaments/tournament/top-cut/TopCu
 import { isTopCutTournamentType } from "@/logic";
 
 export default function TournamentAdminPage() {
-  const { id } = useParams<{ id: string }>();
+  const id = useParams<{ id: string }>()?.id;
   const {
     tournament,
     fetchTournament,
@@ -41,6 +41,7 @@ export default function TournamentAdminPage() {
   const [activeTab, setActiveTab] = useState<TournamentTab>("currentRound");
 
   useEffect(() => {
+    if (!id) return;
     fetchTournament(id);
   }, [id, fetchTournament]);
 

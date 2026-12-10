@@ -23,7 +23,7 @@ import { normalizeProductCode } from "@/utils/product-code";
 type Rename = NonNullable<Awaited<ReturnType<typeof getProductRenameStatusAction>>>;
 
 export default function EditProductPage() {
-  const { id } = useParams<{ id: string }>();
+  const id = useParams<{ id: string }>()?.id;
   const router = useRouter();
   const openConfirmation = useAlertConfirmationStore(
     (state) => state.openAlertConfirmation,
@@ -44,6 +44,12 @@ export default function EditProductPage() {
     let active = true;
 
     const loadData = async () => {
+      if (!id) {
+        setError("not-found");
+        setLoading(false);
+        return;
+      }
+
       try {
         showLoading("Cargando producto...");
         const [detail, list, savedRename] = await Promise.all([

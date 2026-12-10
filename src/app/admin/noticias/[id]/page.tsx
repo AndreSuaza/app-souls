@@ -44,7 +44,7 @@ const STATUS_STYLES: Record<
 };
 
 export default function EditNewsPage() {
-  const { id } = useParams<{ id: string }>();
+  const id = useParams<{ id: string }>()?.id;
   const router = useRouter();
   const openConfirmation = useAlertConfirmationStore(
     (state) => state.openAlertConfirmation,
@@ -65,6 +65,12 @@ export default function EditNewsPage() {
     let active = true;
 
     const loadData = async () => {
+      if (!id) {
+        setError("not-found");
+        setLoading(false);
+        return;
+      }
+
       try {
         showLoading("Cargando noticia...");
         const [detail, categoryList, images] = await Promise.all([
