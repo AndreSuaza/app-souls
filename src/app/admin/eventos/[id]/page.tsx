@@ -45,7 +45,7 @@ const STATUS_STYLES: Record<EventStatus, { label: string; className: string }> =
   };
 
 export default function EditEventPage() {
-  const { id } = useParams<{ id: string }>();
+  const id = useParams<{ id: string }>()?.id;
   const router = useRouter();
   const openConfirmation = useAlertConfirmationStore(
     (state) => state.openAlertConfirmation,
@@ -66,6 +66,12 @@ export default function EditEventPage() {
     let active = true;
 
     const loadData = async () => {
+      if (!id) {
+        setError("not-found");
+        setLoading(false);
+        return;
+      }
+
       try {
         showLoading("Cargando evento...");
         const [detail, images, stores] = await Promise.all([
