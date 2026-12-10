@@ -178,12 +178,13 @@ export const AdminSidebar = () => {
   );
   const { data: session } = useSession();
   const pathname = usePathname();
+  const currentPathname = pathname ?? "";
   const navigation = useMemo(
     () => getAdminNavigation(session?.user?.role),
     [session?.user?.role],
   );
   const activeGroupId = navigation.find((group) =>
-    group.items.some((item) => isPathActive(pathname, item.href)),
+    group.items.some((item) => isPathActive(currentPathname, item.href)),
   )?.id;
   const [openGroups, setOpenGroups] = useState<string[]>(
     activeGroupId ? [activeGroupId] : [],
@@ -201,7 +202,7 @@ export const AdminSidebar = () => {
     .flatMap((group) => group.items)
     // La pestaña de cosméticos comparte pathname con medios; el módulo
     // general mantiene el estado activo mientras se navega por query string.
-    .filter((item) => !item.href.includes("?") && isPathActive(pathname, item.href))
+    .filter((item) => !item.href.includes("?") && isPathActive(currentPathname, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   const toggleGroup = (groupId: string) => {
