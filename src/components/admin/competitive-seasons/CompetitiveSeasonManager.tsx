@@ -76,7 +76,7 @@ type RankingSort = "eloRank" | "nickname" | "eloPoints" | "victoryPoints" | "mat
 
 export const CompetitiveSeasonManager = ({ seasons, initialSeasonId, initialDashboard }: Props) => {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams() ?? new URLSearchParams();
   const [isPending, startTransition] = useTransition();
   const [isRefreshing, startRefreshTransition] = useTransition();
   const [showForm, setShowForm] = useState(false);
