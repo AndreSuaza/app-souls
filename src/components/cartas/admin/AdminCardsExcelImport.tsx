@@ -43,6 +43,24 @@ const IMPORT_PROGRESS_STEPS = [
   { threshold: 100, message: "Creando cartas y cerrando la importacion..." },
 ];
 
+const getImportErrorMessage = (
+  error: unknown,
+  context = "enviar el Excel y el ZIP al servidor",
+) => {
+  const rawMessage = error instanceof Error ? error.message.trim() : "";
+  const normalizedMessage = rawMessage.toLowerCase();
+
+  if (!rawMessage || normalizedMessage.includes("unexpected response")) {
+    return `No se pudo completar la importación al ${context}. El servidor devolvió una respuesta inesperada. Revisa que tu sesión de administrador siga activa y vuelve a intentarlo.`;
+  }
+
+  if (normalizedMessage.includes("failed to fetch") || normalizedMessage.includes("networkerror")) {
+    return `No se pudo conectar con el servidor al ${context}. Comprueba tu conexión e inténtalo de nuevo.`;
+  }
+
+  return rawMessage;
+};
+
 const ImportHelpTooltip = ({
   label,
   children,
@@ -135,13 +153,25 @@ export const AdminCardsExcelImport = () => {
               : await response.text();
 
             if (!response.ok) {
+              if (response.status === 403) {
+                throw new Error(
+                  "La importación fue rechazada porque la sesión de administrador no es válida o expiró. Inicia sesión nuevamente y vuelve a intentarlo.",
+                );
+              }
+
+              if (response.status === 413) {
+                throw new Error(
+                  "Los archivos superan el límite permitido por el servidor. Reduce el tamaño del Excel o del ZIP de imágenes e inténtalo de nuevo.",
+                );
+              }
+
               const message =
                 typeof payload === "object" && payload !== null && "message" in payload
                   ? String((payload as { message?: unknown }).message)
                   : typeof payload === "string" && payload.trim()
                     ? payload
-                    : "No se pudo procesar el archivo Excel.";
-              throw new Error(message);
+                    : `No se pudo procesar la importación al ${"validar el Excel y el ZIP"}. El servidor devolvió HTTP ${response.status}.`;
+              throw new Error(getImportErrorMessage(new Error(message), "validar el Excel y el ZIP"));
             }
 
             const result = payload as ImportCardsFromExcelResult;
@@ -154,12 +184,7 @@ export const AdminCardsExcelImport = () => {
 
             showToast(result.message, "success");
           } catch (error) {
-            showToast(
-              error instanceof Error
-                ? error.message
-                : "No se pudo procesar el archivo Excel.",
-              "error",
-            );
+            showToast(getImportErrorMessage(error), "error");
           } finally {
             setIsProcessing(false);
             hideLoading();
