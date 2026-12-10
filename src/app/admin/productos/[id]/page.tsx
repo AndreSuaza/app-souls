@@ -92,12 +92,13 @@ export default function EditProductPage() {
   }, [id, showLoading, hideLoading]);
 
   useEffect(() => {
-    if (!running) return;
+    if (!running || !id) return;
+    const productId = id;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     const advance = async () => {
       try {
-        const next = await advanceProductRenameAction(id);
+        const next = await advanceProductRenameAction(productId);
         if (!active) return;
         if (!next) throw new Error("No se encontró el cambio de código.");
         if (next.error) {
@@ -106,7 +107,7 @@ export default function EditProductPage() {
           return;
         }
         if (next.phase === "done") {
-          const [detail, list] = await Promise.all([getProductByIdAction(id), getProductImagesAction()]);
+          const [detail, list] = await Promise.all([getProductByIdAction(productId), getProductImagesAction()]);
           if (!active) return;
           setProduct(detail);
           setImages(list);
