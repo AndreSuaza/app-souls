@@ -9,7 +9,6 @@ import {
 } from "react";
 import { FiDownload, FiHelpCircle } from "react-icons/fi";
 import {
-  importCardsFromExcelAction,
   type ImportCardsFromExcelResult,
 } from "@/actions/cards/import-cards-from-excel.action";
 import { useAlertConfirmationStore, useToastStore, useUIStore } from "@/store";
@@ -125,15 +124,35 @@ export const AdminCardsExcelImport = () => {
             formData.append("file", file);
             formData.append("imagesZip", imagesZip);
 
-            const response = await importCardsFromExcelAction(formData);
-            setResult(response);
+            const response = await fetch("/api/admin/cards/import", {
+              method: "POST",
+              body: formData,
+              credentials: "same-origin",
+            });
+            const contentType = response.headers.get("content-type") ?? "";
+            const payload = contentType.includes("application/json")
+              ? await response.json()
+              : await response.text();
 
-            if (response.status === "conflict") {
-              showToast(response.message, "error");
+            if (!response.ok) {
+              const message =
+                typeof payload === "object" && payload !== null && "message" in payload
+                  ? String((payload as { message?: unknown }).message)
+                  : typeof payload === "string" && payload.trim()
+                    ? payload
+                    : "No se pudo procesar el archivo Excel.";
+              throw new Error(message);
+            }
+
+            const result = payload as ImportCardsFromExcelResult;
+            setResult(result);
+
+            if (result.status === "conflict") {
+              showToast(result.message, "error");
               return;
             }
 
-            showToast(response.message, "success");
+            showToast(result.message, "success");
           } catch (error) {
             showToast(
               error instanceof Error
