@@ -69,6 +69,8 @@ const middlewareAuthConfig: NextAuthConfig = {
       if (token.expiresAt && Date.now() > token.expiresAt) {
         return null;
       }
+      // Sesiones creadas antes de poder revocarlas: deben iniciar de nuevo.
+      if (!token.credentialStamp) return null;
       return token;
     },
     session({ session, token }) {
@@ -142,6 +144,7 @@ export default baseAuth((req) => {
     !profileCompleted &&
     !path.startsWith("/auth/complete-profile") &&
     !path.startsWith("/auth/google/") &&
+    !path.startsWith("/auth/session/") &&
     !path.startsWith("/api/simulator/auth/google")
   ) {
     const callbackUrl = `${path}${nextUrl.search}`;

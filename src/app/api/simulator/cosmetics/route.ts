@@ -55,7 +55,7 @@ async function loadCollection(userId: string) {
 
 async function handleCollection(request: Request, save: boolean) {
   const headers = { ...simulatorCorsHeaders(request.headers.get("origin")), "Cache-Control": "private, no-store" };
-  const session = verifySimulatorToken(getToken(request));
+  const session = await verifySimulatorToken(getToken(request));
   if (!session) {
     return NextResponse.json({ error: "Token de simulador inválido." }, { status: 401, headers });
   }

@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   return NextResponse.json(
     {
       success: true,
-      message: "Cuenta creada. Ya puedes iniciar sesión en el simulador.",
+      message: "Cuenta creada. Revisa tu correo para verificarla antes de iniciar sesión.",
     },
     { status: 201, headers },
   );

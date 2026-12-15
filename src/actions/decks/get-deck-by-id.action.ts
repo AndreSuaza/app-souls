@@ -1,5 +1,7 @@
 "use server";
 
+import { auth } from "@/auth";
+import { canViewDeck } from "@/lib/deck-visibility";
 import { prisma } from "@/lib/prisma";
 import { isObjectId } from "@/utils/object-id";
 
@@ -72,10 +74,14 @@ export const getDeckById = async (id: string) => {
       }
     }
 
-    return {
-      ...deck,
-      tournament: tournamentInfo,
-    };
+    const result = { ...deck, tournament: tournamentInfo };
+    // Se comprueba aquí y no en la página: la acción se puede llamar directamente.
+    if (!canViewDeck(result, null)) {
+      const session = await auth();
+      if (!canViewDeck(result, session?.user)) return null;
+    }
+
+    return result;
   } catch (error) {
     throw new Error(`Error en la sesion ${error}`);
   }

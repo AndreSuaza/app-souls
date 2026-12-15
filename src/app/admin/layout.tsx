@@ -8,6 +8,7 @@ import { AdminTopMenu } from "@/components/ui/top-menu/AdminTopMenu";
 import { TopMenu } from "@/components/ui/top-menu/TopMenu";
 import moment from "moment";
 import { Metadata } from "next";
+import { requireAdminPage } from "@/lib/admin-page-access";
 
 export const metadata: Metadata = {
   title: "Administrador | Souls In Xtinction TCG",
@@ -15,11 +16,12 @@ export const metadata: Metadata = {
     "Panel de administracion de Souls In Xtinction TCG para gestionar noticias, torneos, productos, tiendas y mazos del sistema.",
 };
 
-export default function TournamentLayout({
+export default async function TournamentLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await requireAdminPage(["admin", "store", "news"]);
   moment.locale("es");
   return (
     <>

@@ -15,7 +15,7 @@ export async function OPTIONS(request: Request) {
 
 export async function GET(request: Request) {
   const headers = simulatorCorsHeaders(request.headers.get("origin"));
-  const session = verifySimulatorToken(getToken(request));
+  const session = await verifySimulatorToken(getToken(request));
   if (!session) return NextResponse.json({ error: "Token de simulador invalido." }, { status: 401, headers });
 
   const decks = await loadOwnedDeckLabSummaries(session);
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const headers = simulatorCorsHeaders(request.headers.get("origin"));
-  const session = verifySimulatorToken(getToken(request));
+  const session = await verifySimulatorToken(getToken(request));
   if (!session) return NextResponse.json({ error: "Token de simulador invalido." }, { status: 401, headers });
 
   const body = await request.json().catch(() => null);

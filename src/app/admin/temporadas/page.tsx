@@ -3,6 +3,7 @@ import {
   listCompetitiveSeasonsAction,
 } from "@/actions/admin/competitive-season.action";
 import { CompetitiveSeasonManager } from "@/components/admin/competitive-seasons/CompetitiveSeasonManager";
+import { requireAdminPage } from "@/lib/admin-page-access";
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -12,6 +13,7 @@ const first = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
 
 export default async function CompetitiveSeasonsPage({ searchParams }: PageProps) {
+  await requireAdminPage();
   const params = await searchParams;
   const seasons = await listCompetitiveSeasonsAction();
   const selectedId = first(params.seasonId) ?? seasons.find((season) => season.status === "ACTIVE")?.id ?? seasons[0]?.id;

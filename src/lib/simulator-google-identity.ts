@@ -1,5 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { nanoid } from "nanoid";
+import { claimUnverifiedAccount } from "@/lib/google-account";
+import { forgetAccountState } from "@/lib/account-session";
 import { prisma } from "@/lib/prisma";
 import { createStarterDecksForUser } from "@/lib/starter-decks";
 import { getAvatarValue } from "@/utils/avatar-image";
@@ -148,10 +150,8 @@ export async function resolveSimulatorGoogleUser(
   }
 
   if (!linkedAccount) {
-    await prisma.user.updateMany({
-      where: { id: user.id, emailVerified: null },
-      data: { emailVerified: new Date() },
-    });
+    await claimUnverifiedAccount(prisma, user.id);
+    forgetAccountState(user.id);
   }
 
   return { user, error: null };

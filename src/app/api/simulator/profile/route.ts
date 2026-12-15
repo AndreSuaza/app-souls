@@ -153,7 +153,7 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const session = verifySimulatorToken(getToken(request));
+  const session = await verifySimulatorToken(getToken(request));
   if (!session) return json(request, { error: "Token de simulador inválido." }, 401);
   const params = Object.fromEntries(new URL(request.url).searchParams.entries());
   const parsed = pageSchema.safeParse(params);
@@ -164,7 +164,7 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const session = verifySimulatorToken(getToken(request));
+  const session = await verifySimulatorToken(getToken(request));
   if (!session) return json(request, { error: "Token de simulador inválido." }, 401);
   const parsed = updateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(request, { error: parsed.error.issues[0]?.message ?? "Perfil inválido." }, 400);

@@ -73,7 +73,7 @@ export async function POST(request: Request) {
     )
   )
     return json({ error: "Acceso reservado al servidor del simulador." }, 403);
-  const session = verifySimulatorToken(bearer);
+  const session = await verifySimulatorToken(bearer);
   if (!session) return json({ error: "Inicia sesión en el simulador." }, 401);
   const me = session.userId;
   if (!withinLimit(me))

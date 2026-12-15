@@ -3,8 +3,10 @@ import Link from "next/link";
 import { auth } from "@/auth";
 import { AdminUsersManager } from "@/components/users/admin/AdminUsersManager";
 import { isSimulatorCreatorsEnabled } from "@/lib/simulator-access";
+import { requireAdminPage } from "@/lib/admin-page-access";
 
 export default async function AdminUsersPage() {
+  await requireAdminPage();
   const session = await auth();
   const isAdmin = session?.user?.role === "admin";
 

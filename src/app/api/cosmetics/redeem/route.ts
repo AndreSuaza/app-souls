@@ -13,7 +13,7 @@ const bearerToken = (request: Request) =>
 const resolveRequestUser = async (request: Request) => {
   const token = bearerToken(request);
   if (token) {
-    const simulatorSession = verifySimulatorToken(token);
+    const simulatorSession = await verifySimulatorToken(token);
     if (!simulatorSession) throw new Error("Token de simulador inválido.");
     return { userId: simulatorSession.userId, channel: "SIMULATOR" as const };
   }

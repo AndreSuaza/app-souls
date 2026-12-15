@@ -37,5 +37,6 @@ declare module "next-auth/jwt" {
     profileCompleted?: boolean;
     name?: string | null;
     expiresAt?: number;
+    credentialStamp?: string;
   }
 }

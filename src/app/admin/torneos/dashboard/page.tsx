@@ -18,6 +18,7 @@ import {
   DashboardLineChart,
   DashboardPlayerBarChart,
 } from "@/components/admin/dashboard/AdminDashboardCharts";
+import { requireAdminPage } from "@/lib/admin-page-access";
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -28,6 +29,7 @@ const value = (input: string | string[] | undefined) =>
 export default async function TournamentDashboardPage({
   searchParams,
 }: PageProps) {
+  await requireAdminPage(["admin", "store"]);
   const params = await searchParams;
   const selectedTournament = Boolean(value(params.tournamentId));
   const [data, stores, tournaments] = await Promise.all([

@@ -1,6 +1,8 @@
 import { CreateTournamentForm } from "@/components/tournaments/crear-torneo/CreateTournamentForm";
+import { requireAdminPage } from "@/lib/admin-page-access";
 
 export default async function CrearTorneoPage() {
+  await requireAdminPage(["admin", "store"]);
   return (
     <div className="max-w-4xl mx-auto">
       <h1 className="text-2xl font-bold mb-2 text-slate-900 dark:text-white">

@@ -81,27 +81,6 @@ export default async function Page({ params }: Props) {
   }
 
   const userId = session?.user?.idd;
-  const role = session?.user?.role;
-  const storeId = session?.user?.storeId ?? null;
-  const isOwner = Boolean(userId && deck.userId === userId);
-  const isPrivate = deck.visible === false;
-  const hasTournament = Boolean(deck.tournamentId);
-  // Regla de acceso: admin/store pueden ver mazos privados solo si estan asociados a torneo.
-  const canViewPrivateAsAdmin = role === "admin" && hasTournament;
-  // Para store, ademas el torneo debe pertenecer a su misma tienda.
-  const canViewPrivateAsStore =
-    role === "store" &&
-    hasTournament &&
-    Boolean(storeId && deck.tournament?.storeId === storeId);
-
-  if (
-    isPrivate &&
-    !isOwner &&
-    !canViewPrivateAsAdmin &&
-    !canViewPrivateAsStore
-  ) {
-    notFound();
-  }
 
   const decklistCards = deck.cards ?? "";
   const [deckLists, tokenDeck, tournamentSummary, likeStatus] = await Promise.all([

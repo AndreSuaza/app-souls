@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { AdminBattlePassManager } from "@/components/battle-pass/admin/AdminBattlePassManager";
+import { requireAdminPage } from "@/lib/admin-page-access";
 
-export default function AdminBattlePassPage() {
+export default async function AdminBattlePassPage() {
+  await requireAdminPage();
   return (
     <Suspense
       fallback={

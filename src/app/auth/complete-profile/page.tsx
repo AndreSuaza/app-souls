@@ -38,12 +38,17 @@ export default async function CompleteProfilePage({ searchParams }: Props) {
   }
 
   const session = await auth();
-  if (!session?.user?.idd) redirect("/auth/login");
+  if (!session?.user?.idd) redirect("/auth/session/refresh");
 
   const callbackUrl = sanitizeAuthCallbackUrl(
     params.callbackUrl,
   );
-  if (session.user.profileCompleted !== false) redirect(callbackUrl);
+  if (session.user.profileCompleted !== false) {
+    // La cookie puede seguir marcando el perfil como incompleto.
+    redirect(
+      `/auth/session/refresh?callbackUrl=${encodeURIComponent(callbackUrl)}`,
+    );
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-900 bg-[url(/bg-registro.webp)] bg-cover px-4 py-10">

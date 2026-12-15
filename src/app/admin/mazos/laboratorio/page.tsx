@@ -10,6 +10,7 @@ import { auth } from "@/auth";
 import { DeckCreator } from "@/components/cartas/deck-creator/DeckCreator";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { requireAdminPage } from "@/lib/admin-page-access";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,7 @@ interface Props {
 }
 
 export default async function Page({ searchParams }: Props) {
+  await requireAdminPage();
   const session = await auth();
   if (session?.user.role !== "admin") {
     notFound();
