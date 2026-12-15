@@ -10,7 +10,9 @@ import {
   getVerificationTokenIdentifiers,
   getVerificationTokenRetryAfterSeconds,
 } from "@/lib/verification-token";
+import { consumeRateLimit, getClientIp, rateLimitMessage } from "@/lib/rate-limit";
 import { normalizeEmail } from "@/utils/email";
+import { headers } from "next/headers";
 
 const RESEND_COOLDOWN_SECONDS = Math.ceil(
   VERIFICATION_TOKEN_RESEND_COOLDOWN_MS / 1000,
@@ -26,6 +28,21 @@ export async function requestPasswordReset(
   email: string,
 ): Promise<PasswordResetRequestResult> {
   try {
+    if (typeof email !== "string") {
+      return { success: false, message: "Correo no válido." };
+    }
+
+    const retryAfter = consumeRateLimit([
+      {
+        key: `password-reset:${getClientIp(await headers())}`,
+        limit: 30,
+        windowMs: 60 * 60 * 1000,
+      },
+    ]);
+    if (retryAfter > 0) {
+      return { success: false, message: rateLimitMessage(retryAfter) };
+    }
+
     const normalizedEmail = normalizeEmail(email);
 
     const user = await prisma.user.findFirst({

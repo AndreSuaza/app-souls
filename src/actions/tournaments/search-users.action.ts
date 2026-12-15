@@ -1,11 +1,17 @@
 "use server";
 
 import { Role } from "@prisma/client";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { SearchUsersSchema, SearchUsersInput } from "@/schemas";
 
 export async function searchUsersAction(input: SearchUsersInput) {
   try {
+    const session = await auth();
+    if (session?.user?.role !== "admin" && session?.user?.role !== "store") {
+      throw new Error("No autorizado");
+    }
+
     const { search } = SearchUsersSchema.parse(input);
     if (!search) return [];
 

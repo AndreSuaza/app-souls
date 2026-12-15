@@ -2,6 +2,7 @@
 
 import { auth } from "@/auth";
 import { sendEmailVerification, sendPasswordResetEmail } from "@/lib/mail";
+import { forgetAccountState } from "@/lib/account-session";
 import { prisma } from "@/lib/prisma";
 import {
   AdjustUserVictoryPointsSchema,
@@ -215,6 +216,7 @@ export const updateAdminUserRoleStatusAction = async (input: unknown) => {
       updatedAt: true,
     },
   });
+  forgetAccountState(updated.id);
 
   return {
     ok: true,
@@ -254,6 +256,7 @@ export const setAdminUserActiveStatusAction = async (input: unknown) => {
       updatedAt: true,
     },
   });
+  forgetAccountState(updated.id);
 
   return {
     ok: true,

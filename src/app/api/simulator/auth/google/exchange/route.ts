@@ -62,7 +62,7 @@ export async function POST(request: Request) {
   }
 
   const avatarUrl = getAvatarUrl(user.image);
-  const token = createSimulatorToken({
+  const token = await createSimulatorToken({
     userId: user.id,
     nickname: user.nickname,
     role: user.role,

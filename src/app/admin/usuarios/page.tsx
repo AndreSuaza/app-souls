@@ -2,8 +2,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { auth } from "@/auth";
 import { AdminUsersManager } from "@/components/users/admin/AdminUsersManager";
+import { requireAdminPage } from "@/lib/admin-page-access";
 
 export default async function AdminUsersPage() {
+  await requireAdminPage();
   const session = await auth();
   const isAdmin = session?.user?.role === "admin";
 

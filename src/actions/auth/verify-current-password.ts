@@ -3,6 +3,7 @@
 import bcrypt from "bcryptjs";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { consumeRateLimit, rateLimitMessage } from "@/lib/rate-limit";
 import { VerifyCurrentPasswordSchema } from "@/schemas";
 
 type VerifyCurrentPasswordInput = {
@@ -28,6 +29,17 @@ export async function verifyCurrentPassword(
       success: false,
       message: "Debes iniciar sesión para continuar.",
     };
+  }
+
+  const retryAfter = consumeRateLimit([
+    {
+      key: `password-check:${session.user.idd}`,
+      limit: 20,
+      windowMs: 15 * 60 * 1000,
+    },
+  ]);
+  if (retryAfter > 0) {
+    return { success: false, message: rateLimitMessage(retryAfter) };
   }
 
   const user = await prisma.user.findUnique({

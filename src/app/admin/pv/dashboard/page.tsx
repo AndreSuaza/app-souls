@@ -13,6 +13,7 @@ import {
   DashboardLineChart,
 } from "@/components/admin/dashboard/AdminDashboardCharts";
 import { buildNiceIntegerTicks } from "@/logic/admin-dashboard";
+import { requireAdminPage } from "@/lib/admin-page-access";
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -21,6 +22,7 @@ const value = (input: string | string[] | undefined) =>
   Array.isArray(input) ? input[0] : input;
 
 export default async function PvDashboardPage({ searchParams }: PageProps) {
+  await requireAdminPage();
   const params = await searchParams;
   const data = await getAdminPvDashboardAction({
     preset: value(params.preset) as "7" | "30" | "90" | "custom" | undefined,

@@ -1,5 +1,6 @@
 "use server";
 
+import { forgetAccountState } from "@/lib/account-session";
 import { prisma } from "@/lib/prisma";
 import {
   isVerificationTokenForPurpose,
@@ -73,6 +74,7 @@ export async function resetPassword(
       where: { id: user.id },
       data: { password: hashed },
     });
+    forgetAccountState(user.id);
 
     // eliminar token usado
     await prisma.verificationToken.deleteMany({

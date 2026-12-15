@@ -41,6 +41,7 @@ const fixture = () => {
     },
   };
   const modules: Record<string, unknown> = {
+    "@/lib/account-session": { forgetAccountState: () => {} },
     "@/lib/prisma": { prisma },
     "@/lib/verification-token": verificationToken,
     "@/schemas/auth/reset-password.schema": schema,

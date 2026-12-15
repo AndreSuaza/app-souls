@@ -8,6 +8,7 @@ import {
   getProfileDeckCountsAction,
 } from "@/actions";
 import { getUserById } from "@/actions/auth/find-user";
+import { auth } from "@/auth";
 import { getActiveBattlePassAction } from "@/actions/battle-pass/player-battle-pass.action";
 import { Pefil } from "@/components/perfil/perfil";
 import {
@@ -15,6 +16,7 @@ import {
   PLAYER_PROFILE_FRAMES_ENABLED,
 } from "@/config/features";
 import { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Perfil de jugador | Souls In Xtinction TCG",
@@ -55,6 +57,9 @@ export const metadata: Metadata = {
 };
 
 export default async function PerfilPage() {
+  const session = await auth();
+  if (!session?.user?.idd) redirect("/auth/session/refresh");
+
   const user = await getUserById();
   const avatars = await getAvatars();
   const banners = await getProfileBanners();

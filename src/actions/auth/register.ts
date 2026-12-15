@@ -1,15 +1,17 @@
 "use server";
 
-import { sendEmailVerification } from "@/lib/mail";
-import { prisma } from "@/lib/prisma";
-import { createStarterDecksForUser } from "@/lib/starter-decks";
 import {
-  EMAIL_VERIFICATION_TOKEN_TTL_MS,
-  VERIFICATION_TOKEN_RESEND_COOLDOWN_MS,
-  getVerificationTokenIdentifier,
-  getVerificationTokenIdentifiers,
-  getVerificationTokenRetryAfterSeconds,
-} from "@/lib/verification-token";
+  RESEND_COOLDOWN_SECONDS,
+  createAndSendEmailVerificationToken,
+  type AuthEmailResult,
+} from "@/lib/email-verification";
+import { prisma } from "@/lib/prisma";
+import {
+  consumeRateLimit,
+  getClientIp,
+  rateLimitMessage,
+} from "@/lib/rate-limit";
+import { createStarterDecksForUser } from "@/lib/starter-decks";
 import { RegisterSchema } from "@/schemas";
 import { getAvatarValue } from "@/utils/avatar-image";
 import { normalizeEmail } from "@/utils/email";
@@ -17,8 +19,8 @@ import { validateNickname } from "@/utils/nickname";
 import { getProfileBannerValue } from "@/utils/profile-banner";
 import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { nanoid } from "nanoid";
 import { AuthError } from "next-auth";
+import { headers } from "next/headers";
 import { z } from "zod";
 
 type FormInputs = {
@@ -31,86 +33,22 @@ type FormInputs = {
   confirmPassword: string;
 };
 
-type AuthEmailResult = {
-  success: boolean;
-  message?: string;
-  retryAfterSeconds?: number;
-};
-
 const emailSchema = z.string().trim().email("Correo no valido.");
-const RESEND_COOLDOWN_SECONDS = Math.ceil(
-  VERIFICATION_TOKEN_RESEND_COOLDOWN_MS / 1000,
-);
+const HOUR_MS = 60 * 60 * 1000;
+
+// Límites altos por IP: en un evento muchos jugadores comparten la misma red.
+async function getRetryAfter(action: string, limit: number) {
+  const ip = getClientIp(await headers());
+  return consumeRateLimit([
+    { key: `${action}:${ip}`, limit, windowMs: HOUR_MS },
+  ]);
+}
 
 function isUniqueConstraintError(error: unknown) {
   return (
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2002"
   );
-}
-
-async function createAndSendEmailVerificationToken(
-  email: string,
-): Promise<AuthEmailResult> {
-  const identifiers = getVerificationTokenIdentifiers(
-    email,
-    "email-verification",
-  );
-  const now = new Date();
-
-  // Limpia expirados y limita reenvios sin acumular tokens activos.
-  await prisma.verificationToken.deleteMany({
-    where: { expires: { lt: now } },
-  });
-
-  const activeToken = await prisma.verificationToken.findFirst({
-    where: {
-      identifier: { in: identifiers },
-      expires: { gt: now },
-    },
-    select: { expires: true },
-  });
-
-  if (activeToken) {
-    const retryAfterSeconds = getVerificationTokenRetryAfterSeconds(
-      activeToken.expires,
-      EMAIL_VERIFICATION_TOKEN_TTL_MS,
-      now,
-    );
-
-    if (retryAfterSeconds > 0) {
-      return { success: true, retryAfterSeconds };
-    }
-  }
-
-  await prisma.verificationToken.deleteMany({
-    where: { identifier: { in: identifiers } },
-  });
-
-  const token = nanoid();
-
-  await prisma.verificationToken.create({
-    data: {
-      identifier: getVerificationTokenIdentifier(email, "email-verification"),
-      token,
-      expires: new Date(Date.now() + EMAIL_VERIFICATION_TOKEN_TTL_MS),
-    },
-  });
-
-  const emailResult = await sendEmailVerification(email, token);
-  if (!emailResult.success) {
-    await prisma.verificationToken.deleteMany({ where: { token } });
-
-    return {
-      success: false,
-      retryAfterSeconds: RESEND_COOLDOWN_SECONDS,
-      message: emailResult.message
-        ? `No se pudo enviar el correo de verificacion: ${emailResult.message}`
-        : "No se pudo enviar el correo de verificacion. Intenta nuevamente.",
-    };
-  }
-
-  return { success: true, retryAfterSeconds: RESEND_COOLDOWN_SECONDS };
 }
 
 export async function userRegistration(
@@ -125,6 +63,11 @@ export async function userRegistration(
       };
     }
     const normalizedData = parsed.data;
+
+    const retryAfter = await getRetryAfter("register", 60);
+    if (retryAfter > 0) {
+      return { success: false, message: rateLimitMessage(retryAfter) };
+    }
 
     const existsEmail = await prisma.user.findFirst({
       where: {
@@ -235,6 +178,11 @@ export async function resendEmailVerification(
     const parsedEmail = emailSchema.safeParse(email);
     if (!parsedEmail.success) {
       return { success: false, message: parsedEmail.error.errors[0]?.message };
+    }
+
+    const retryAfter = await getRetryAfter("resend-verification", 30);
+    if (retryAfter > 0) {
+      return { success: false, message: rateLimitMessage(retryAfter) };
     }
 
     const normalizedEmail = normalizeEmail(parsedEmail.data);

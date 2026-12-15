@@ -11,7 +11,7 @@ export async function OPTIONS(request: Request) {
 export async function GET(request: Request) {
   const headers = simulatorCorsHeaders(request.headers.get("origin"));
   const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  const session = verifySimulatorToken(token);
+  const session = await verifySimulatorToken(token);
 
   if (!session) return NextResponse.json({ error: "Token de simulador invalido." }, { status: 401, headers });
 

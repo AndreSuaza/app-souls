@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { verifyCredentials } from "@/lib/credentials";
 import {
   simulatorCorsHeaders,
   simulatorOptionsResponse,
@@ -11,7 +10,6 @@ import {
   SIMULATOR_TOKEN_TTL_SECONDS,
 } from "@/lib/simulator-token";
 import { getAvatarUrl } from "@/utils/avatar-image";
-import { normalizeEmail } from "@/utils/email";
 
 export const runtime = "nodejs";
 
@@ -19,6 +17,13 @@ const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
 });
+
+const FAILURE_STATUS = {
+  invalid: 401,
+  inactive: 403,
+  unverified: 403,
+  "rate-limited": 429,
+} as const;
 
 export async function OPTIONS(request: Request) {
   return simulatorOptionsResponse(request, "POST, OPTIONS");
@@ -34,36 +39,17 @@ export async function POST(request: Request) {
     );
 
   try {
-    const user = await prisma.user.findFirst({
-      where: {
-        email: {
-          equals: normalizeEmail(parsed.data.email),
-          mode: "insensitive",
-        },
-      },
-      select: {
-        id: true,
-        image: true,
-        nickname: true,
-        password: true,
-        role: true,
-        status: true,
-      },
-    });
-    if (
-      !user ||
-      !user.password ||
-      user.status !== "active" ||
-      !(await bcrypt.compare(parsed.data.password, user.password))
-    ) {
+    const result = await verifyCredentials(parsed.data, request.headers);
+    if (!result.ok) {
       return NextResponse.json(
-        { error: "Correo o contraseña incorrectos." },
-        { status: 401, headers },
+        { error: result.message },
+        { status: FAILURE_STATUS[result.reason], headers },
       );
     }
+    const { user } = result;
 
     const avatarUrl = getAvatarUrl(user.image);
-    const token = createSimulatorToken({
+    const token = await createSimulatorToken({
       userId: user.id,
       nickname: user.nickname,
       role: user.role,
