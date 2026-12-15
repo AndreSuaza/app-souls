@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { publicProductWhere } from "@/lib/product-visibility";
 
 export const getProductUrl = async (url: string) => {
+  // Las acciones reciben datos del navegador: TypeScript no garantiza el tipo.
+  if (typeof url !== "string") return null;
+
   try {
     const product = await prisma.product.findFirst({
       include: {
