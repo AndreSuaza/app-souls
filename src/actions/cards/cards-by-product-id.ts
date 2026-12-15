@@ -4,9 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { activeCardWhere } from "./card-status";
 import { publicCardWhere } from "@/lib/card-access";
 import { publicProductCardWhere } from "@/lib/product-visibility";
+import { isObjectId } from "@/utils/object-id";
 
 export const getCardsByProductId = async (id: string) => {
-  if (!id) return [];
+  if (!isObjectId(id)) return [];
 
   try {
     const cards = await prisma.card.findMany({

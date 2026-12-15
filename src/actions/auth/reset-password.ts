@@ -5,9 +5,28 @@ import {
   isVerificationTokenForPurpose,
   resolveVerificationTokenEmail,
 } from "@/lib/verification-token";
+import { ResetPasswordSchema } from "@/schemas/auth/reset-password.schema";
 import bcrypt from "bcryptjs";
 
-export async function resetPassword(token: string, newPassword: string) {
+export async function resetPassword(
+  tokenInput: string,
+  newPasswordInput: string,
+) {
+  const parsed = ResetPasswordSchema.safeParse({
+    token: tokenInput,
+    newPassword: newPasswordInput,
+  });
+  if (!parsed.success) {
+    const passwordIssue = parsed.error.issues.find(
+      (issue) => issue.path[0] === "newPassword",
+    );
+    return {
+      success: false,
+      message: passwordIssue?.message ?? "Token inválido o expirado.",
+    };
+  }
+  const { token, newPassword } = parsed.data;
+
   try {
     // buscar token
     const storedToken = await prisma.verificationToken.findFirst({
