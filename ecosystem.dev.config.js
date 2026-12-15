@@ -10,6 +10,7 @@ module.exports = {
         NEXT_TELEMETRY_DISABLED: "1",
         // Solo dev autoriza usuarios creators; no se agrega en producción.
         SIMULATOR_CREATORS_ENABLED: "true",
+        SIMULATOR_CREATORS_WEB_ORIGIN: "https://creadores.soulsinxtinction.com",
       },
       max_memory_restart: "900M",
       time: true,

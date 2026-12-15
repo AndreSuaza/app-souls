@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
+import { isSimulatorCreatorsEnabled } from "@/lib/simulator-access";
 
 export const simulatorCorsHeaders = (origin: string | null): Record<string, string> => {
-  const allowedOrigin = process.env.SIMULATOR_WEB_ORIGIN;
-  return allowedOrigin && origin === allowedOrigin
-    ? { "Access-Control-Allow-Origin": allowedOrigin, Vary: "Origin" }
+  // Creators tiene su propio dominio, válido solo donde la función está activa.
+  const allowedOrigins = [
+    process.env.SIMULATOR_WEB_ORIGIN,
+    isSimulatorCreatorsEnabled()
+      ? process.env.SIMULATOR_CREATORS_WEB_ORIGIN
+      : undefined,
+  ];
+  return origin && allowedOrigins.includes(origin)
+    ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" }
     : {};
 };
 
