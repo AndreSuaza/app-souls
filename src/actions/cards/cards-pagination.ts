@@ -22,6 +22,13 @@ interface PaginationOptions {
   includeExclusive?: boolean;
 }
 
+// Los filtros llegan desde la URL: un ID inválido haría fallar toda la consulta.
+const parseIdFilter = (value?: string) =>
+  (value ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter((item) => /^[a-f\d]{24}$/i.test(item));
+
 export const getPaginatedCards = async ({
   page = 1,
   take = 24,
@@ -53,25 +60,24 @@ export const getPaginatedCards = async ({
           },
         };
       }
-      if (types) {
-        where.typeIds = {
-          hasEvery: types.split(",").map((item) => item.trim()),
-        };
+      const typesFilter = parseIdFilter(types);
+      if (typesFilter.length > 0) {
+        where.typeIds = { hasEvery: typesFilter };
       }
-      if (archetypes) {
-        where.archetypesIds = {
-          hasEvery: archetypes.split(",").map((item) => item.trim()),
-        };
+      const archetypesFilter = parseIdFilter(archetypes);
+      if (archetypesFilter.length > 0) {
+        where.archetypesIds = { hasEvery: archetypesFilter };
       }
-      if (keywords) {
-        where.keywordsIds = {
-          hasEvery: keywords.split(",").map((item) => item.trim()),
-        };
+      const keywordsFilter = parseIdFilter(keywords);
+      if (keywordsFilter.length > 0) {
+        where.keywordsIds = { hasEvery: keywordsFilter };
       }
-      if (costs) {
-        where.cost = {
-          in: costs.split(",").map((item) => Number.parseInt(item.trim())),
-        };
+      const costsFilter = (costs ?? "")
+        .split(",")
+        .map((item) => Number.parseInt(item.trim()))
+        .filter(Number.isInteger);
+      if (costsFilter.length > 0) {
+        where.cost = { in: costsFilter };
       }
       if (forces) {
         where.force = { in: forces.split(",").map((item) => item.trim()) };
@@ -86,10 +92,9 @@ export const getPaginatedCards = async ({
           { name: { contains: text, mode: "insensitive" } },
         ];
       }
-      if (rarities) {
-        where.raritiesIds = {
-          hasEvery: rarities.split(",").map((item) => item.trim()),
-        };
+      const raritiesFilter = parseIdFilter(rarities);
+      if (raritiesFilter.length > 0) {
+        where.raritiesIds = { hasEvery: raritiesFilter };
       }
       if (limit) {
         where.limit = { in: limit.split(",").map((item) => item.trim()) };
