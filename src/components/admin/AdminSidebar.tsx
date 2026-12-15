@@ -15,6 +15,7 @@ import {
   IoGameControllerOutline,
   IoHomeOutline,
   IoImagesOutline,
+  IoKeypadOutline,
   IoLayersOutline,
   IoMenuSharp,
   IoLogOutOutline,
@@ -104,6 +105,11 @@ const getAdminNavigation = (role?: string | null) => {
             label: "Importar cartas",
             href: "/admin/cartas/importar-cartas",
             icon: TbCards,
+          },
+          {
+            label: "Numeración disponible",
+            href: "/admin/cartas/numeracion-disponible",
+            icon: IoKeypadOutline,
           },
           {
             label: "Actualizar imágenes",
