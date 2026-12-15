@@ -17,8 +17,8 @@ const parseEnvLine = (line: string) => {
   return { key, value };
 };
 
-export const loadLocalEnv = () => {
-  const envPath = resolve(process.cwd(), ".env");
+const loadEnvFile = (fileName: string) => {
+  const envPath = resolve(process.cwd(), fileName);
   if (!existsSync(envPath)) return;
 
   const content = readFileSync(envPath, "utf8");
@@ -30,6 +30,13 @@ export const loadLocalEnv = () => {
     if (!parsed || process.env[parsed.key] !== undefined) return;
     process.env[parsed.key] = parsed.value;
   });
+};
+
+// Misma prioridad que Next.js: .env.local gana sobre .env, para que los
+// scripts y la app usen siempre el mismo bucket.
+export const loadLocalEnv = () => {
+  loadEnvFile(".env.local");
+  loadEnvFile(".env");
 };
 
 export const getRequiredEnv = (name: string) => {
