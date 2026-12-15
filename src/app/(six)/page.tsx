@@ -245,7 +245,7 @@ export default async function Home() {
             />
           </Link>
           <Link
-            href={"/cartas?&text=Angel&types=Ficha"}
+            href={"/cartas?&text=0009"}
             target="_blank"
             title="Ficha Ángel"
             rel="nofollow"
@@ -339,7 +339,7 @@ export default async function Home() {
             />
           </Link>
           <Link
-            href={"/cartas?&types=Mana"}
+            href={"/cartas?&text=0066"}
             target="_blank"
             title="Mana Ente"
             rel="nofollow"
