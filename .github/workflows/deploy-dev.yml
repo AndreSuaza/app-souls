@@ -74,12 +74,19 @@ jobs:
           git -C "$APP_DIR" checkout dev
           git -C "$APP_DIR" reset --hard origin/dev
 
+          # La app corre con souls-dev, que solo puede leer su configuración.
+          chgrp souls-dev "$APP_DIR/.env"
+          chmod 640 "$APP_DIR/.env"
+
           cd "$APP_DIR"
           npm ci
           NEXT_TELEMETRY_DISABLED=1 SIMULATOR_CREATORS_ENABLED=true npm run build
 
-          pm2 startOrReload "$APP_DIR/ecosystem.dev.config.js"
-          pm2 save
+          # La app guarda en .next las páginas e imágenes que regenera.
+          find .next -user "$(id -un)" -exec chgrp -h souls-dev {} +
+          find .next -user "$(id -un)" ! -type l -exec chmod g+rwX {} +
+
+          sudo systemctl restart app-souls-dev.service
 
           sudo nginx -t
 
@@ -90,6 +97,7 @@ jobs:
             sleep 2
           done
 
-          pm2 logs app-souls-dev --lines 80 --nostream --no-color
+          sudo systemctl status app-souls-dev.service --no-pager -l || true
+          sudo journalctl -u app-souls-dev.service -n 80 --no-pager
           exit 1
           REMOTE
