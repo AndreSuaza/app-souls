@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { IdSchema } from "@/schemas";
 import { type PublicTournamentDetail } from "@/interfaces";
+import { isObjectId } from "@/utils/object-id";
 
 type Input = {
   tournamentId: string;
@@ -12,6 +13,7 @@ export async function getPublicTournamentDetailAction(
   input: Input
 ): Promise<PublicTournamentDetail | null> {
   const id = IdSchema.parse(input.tournamentId);
+  if (!isObjectId(id)) return null;
 
   try {
     const tournament = await prisma.tournament.findUnique({

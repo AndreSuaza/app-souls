@@ -1,8 +1,11 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { isObjectId } from "@/utils/object-id";
 
 export const getDeckById = async (id: string) => {
+  if (!isObjectId(id)) return null;
+
   try {
     const deck = await prisma.deck.findFirst({
       include: {

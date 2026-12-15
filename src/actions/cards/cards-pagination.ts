@@ -5,6 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import { activeCardWhere } from "./card-status";
 import { accessibleCardWhere } from "@/lib/card-access";
+import { isObjectId } from "@/utils/object-id";
 
 interface PaginationOptions {
   page?: number;
@@ -27,7 +28,7 @@ const parseIdFilter = (value?: string) =>
   (value ?? "")
     .split(",")
     .map((item) => item.trim())
-    .filter((item) => /^[a-f\d]{24}$/i.test(item));
+    .filter(isObjectId);
 
 export const getPaginatedCards = async ({
   page = 1,
