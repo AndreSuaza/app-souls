@@ -12,6 +12,7 @@ import {
 } from "@/lib/simulator-token";
 import { getAvatarUrl } from "@/utils/avatar-image";
 import { normalizeEmail } from "@/utils/email";
+import { requireSimulatorCreatorAccess, SimulatorCreatorAccessDeniedError } from "@/lib/simulator-access";
 
 export const runtime = "nodejs";
 
@@ -59,6 +60,16 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Correo o contraseña incorrectos." },
         { status: 401, headers },
+      );
+    }
+
+    try {
+      await requireSimulatorCreatorAccess(request, user.id);
+    } catch (error) {
+      if (!(error instanceof SimulatorCreatorAccessDeniedError)) throw error;
+      return NextResponse.json(
+        { error: error.message },
+        { status: 403, headers },
       );
     }
 

@@ -39,7 +39,7 @@ import {
 
 const BULK_PV_MAX_USERS = 100;
 
-type RoleValue = "all" | "player" | "admin" | "store" | "news";
+type RoleValue = "all" | "player" | "admin" | "store" | "news" | "creator";
 type StatusValue = "all" | "active" | "inactive" | "banned";
 type PerPageValue = 10 | 20 | 50 | 100;
 type BulkPvOperation = "add" | "subtract";
@@ -59,6 +59,7 @@ const ROLE_OPTIONS: Array<{ value: RoleValue; label: string }> = [
   { value: "admin", label: "Admin" },
   { value: "store", label: "Tienda" },
   { value: "news", label: "Noticias" },
+  { value: "creator", label: "Creador" },
 ];
 
 const STATUS_OPTIONS: Array<{ value: StatusValue; label: string }> = [
@@ -91,6 +92,7 @@ const roleLabels: Record<string, string> = {
   admin: "Admin",
   store: "Tienda",
   news: "Noticias",
+  creator: "Creador",
 };
 
 const statusLabels: Record<string, string> = {
@@ -136,6 +138,7 @@ type UserDetailModalProps = {
   historyLoading: boolean;
   saving: boolean;
   onClose: () => void;
+  roleOptions: typeof ROLE_OPTIONS;
   onSave: (role: string, status: string) => void;
   onAdjustPv: () => void;
   onSetActiveStatus: (active: boolean) => void;
@@ -163,6 +166,7 @@ const UserDetailModal = ({
   history,
   historyLoading,
   saving,
+  roleOptions,
   onClose,
   onSave,
   onAdjustPv,
@@ -294,7 +298,7 @@ const UserDetailModal = ({
                     onChange={(event) => setRole(event.target.value)}
                     className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm normal-case tracking-normal text-slate-900 focus:border-purple-500 focus:outline-none dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white"
                   >
-                    {ROLE_OPTIONS.filter((item) => item.value !== "all").map(
+                    {roleOptions.filter((item) => item.value !== "all").map(
                       (item) => (
                         <option key={item.value} value={item.value}>
                           {item.label}
@@ -1131,7 +1135,14 @@ const UserActions = ({ user, onView, onAdjustPv }: UserActionsProps) => (
   </div>
 );
 
-export const AdminUsersManager = () => {
+export const AdminUsersManager = ({
+  creatorRoleEnabled,
+}: {
+  creatorRoleEnabled: boolean;
+}) => {
+  const roleOptions = creatorRoleEnabled
+    ? ROLE_OPTIONS
+    : ROLE_OPTIONS.filter((item) => item.value !== "creator");
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const openConfirmation = useAlertConfirmationStore(
@@ -1684,7 +1695,7 @@ export const AdminUsersManager = () => {
             <FilterSelect
               label="Rol"
               value={roleFilter}
-              options={ROLE_OPTIONS}
+              options={roleOptions}
               onChange={(value) => {
                 setRoleFilter(value as RoleValue);
                 setPage(1);
@@ -1928,6 +1939,7 @@ export const AdminUsersManager = () => {
 
       {selectedUser && (
         <UserDetailModal
+          roleOptions={roleOptions}
           user={selectedUser}
           history={history}
           historyLoading={historyLoading}

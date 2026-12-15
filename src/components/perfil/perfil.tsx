@@ -1,5 +1,6 @@
 "use client";
 
+import { isPlayerRole } from "@/models/roles.models";
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
@@ -402,7 +403,7 @@ export const Pefil = ({
     }
   };
 
-  const isPlayer = user.role === "player";
+  const isPlayer = isPlayerRole(user.role);
 
   const handleCosmeticPurchase = (
     cosmetic: CosmeticStoreItem,

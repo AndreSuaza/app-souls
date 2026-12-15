@@ -13,6 +13,7 @@ import {
   resolveDashboardPeriod,
 } from "@/logic/admin-dashboard";
 import { prisma } from "@/lib/prisma";
+import { PLAYER_ROLES } from "@/models/roles.models";
 import {
   AdminDashboardFiltersSchema,
   type AdminDashboardFilters,
@@ -147,7 +148,7 @@ const buildTournamentWhere = (
 
 const buildUserWhere = (filters: AdminDashboardFilters): Prisma.UserWhereInput => ({
   ...(filters.storeId ? { storeId: filters.storeId } : {}),
-  ...(filters.role && filters.role !== "all" ? { role: filters.role } : {}),
+  ...(filters.role && filters.role !== "all" ? { role: filters.role === "player" ? { in: PLAYER_ROLES } : filters.role } : {}),
   ...(filters.userStatus && filters.userStatus !== "all" ? { status: filters.userStatus } : {}),
 });
 
@@ -471,6 +472,7 @@ export const getAdminUserDashboardAction = async (input?: DashboardInput): Promi
     admin: "#38bdf8",
     player: "#a855f7",
     news: "#22c55e",
+    creator: "#ec4899",
   };
   const roleFallbackColors = ["#f97316", "#06b6d4", "#ec4899", "#84cc16"];
   const statusColors: Record<string, string> = {
@@ -491,7 +493,7 @@ export const getAdminUserDashboardAction = async (input?: DashboardInput): Promi
       { label: "Actividad combinada", value: activity.size },
     ],
     registrationsSeries: buildDateSeries(period, dateMap),
-    roleBreakdown: roleGroups.map(({ role, _count }, index) => ({ name: role, value: _count._all, color: roleColors[role] ?? roleFallbackColors[index % roleFallbackColors.length] })),
+    roleBreakdown: roleGroups.map(({ role, _count }, index) => ({ name: role === "creator" ? "Creador" : role, value: _count._all, color: roleColors[role] ?? roleFallbackColors[index % roleFallbackColors.length] })),
     statusBreakdown: statusGroups.map(({ status, _count }) => ({ name: status, value: _count._all, color: statusColors[status] ?? "#a78bfa" })),
     activityBreakdown: [
       { name: "Torneos", value: tournamentUserIds.size, color: "#f59e0b" },

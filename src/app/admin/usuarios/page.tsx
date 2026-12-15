@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { auth } from "@/auth";
 import { AdminUsersManager } from "@/components/users/admin/AdminUsersManager";
+import { isSimulatorCreatorsEnabled } from "@/lib/simulator-access";
 
 export default async function AdminUsersPage() {
   const session = await auth();
@@ -21,7 +22,7 @@ export default async function AdminUsersPage() {
           </div>
         }
       >
-        <AdminUsersManager />
+        <AdminUsersManager creatorRoleEnabled={isSimulatorCreatorsEnabled()} />
       </Suspense>
     </section>
   );

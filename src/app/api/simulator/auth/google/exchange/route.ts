@@ -11,6 +11,7 @@ import {
   SIMULATOR_TOKEN_TTL_SECONDS,
 } from "@/lib/simulator-token";
 import { getAvatarUrl } from "@/utils/avatar-image";
+import { requireSimulatorCreatorAccess, SimulatorCreatorAccessDeniedError } from "@/lib/simulator-access";
 
 export const runtime = "nodejs";
 
@@ -57,6 +58,16 @@ export async function POST(request: Request) {
   if (!user || user.status !== "active" || user.profileCompleted === false) {
     return NextResponse.json(
       { error: "La cuenta no está lista para usar el simulador." },
+      { status: 403, headers },
+    );
+  }
+
+  try {
+    await requireSimulatorCreatorAccess(request, user.id);
+  } catch (error) {
+    if (!(error instanceof SimulatorCreatorAccessDeniedError)) throw error;
+    return NextResponse.json(
+      { error: error.message },
       { status: 403, headers },
     );
   }

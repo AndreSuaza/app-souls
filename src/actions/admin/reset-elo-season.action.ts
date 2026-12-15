@@ -2,6 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { PLAYER_ROLES } from "@/models/roles.models";
 import { closeCompetitiveSeasonAction } from "./competitive-season.action";
 import { ResetEloSeasonSchema, type ResetEloSeasonInput } from "@/schemas";
 
@@ -48,7 +49,7 @@ export const resetEloSeasonAction = async (
     });
   }
 
-  const players = await prisma.user.count({ where: { role: "player" } });
+  const players = await prisma.user.count({ where: { role: { in: PLAYER_ROLES } } });
   await closeCompetitiveSeasonAction({ seasonId: activeSeason.id });
 
   return {

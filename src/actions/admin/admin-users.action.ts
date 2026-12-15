@@ -3,6 +3,7 @@
 import { auth } from "@/auth";
 import { sendEmailVerification, sendPasswordResetEmail } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
+import { isSimulatorCreatorsEnabled } from "@/lib/simulator-access";
 import {
   AdjustUserVictoryPointsSchema,
   AdminUserEmailActionSchema,
@@ -185,6 +186,10 @@ export const getAdminUsersAction = async (
 export const updateAdminUserRoleStatusAction = async (input: unknown) => {
   const { adminId } = await requireAdminSession();
   const parsed = UpdateAdminUserRoleStatusSchema.parse(input);
+
+  if (parsed.role === "creator" && !isSimulatorCreatorsEnabled()) {
+    throw new Error("El rol creador no está disponible en este entorno.");
+  }
 
   if (
     parsed.userId === adminId &&

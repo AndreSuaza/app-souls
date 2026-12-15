@@ -76,7 +76,7 @@ jobs:
 
           cd "$APP_DIR"
           npm ci
-          NEXT_TELEMETRY_DISABLED=1 npm run build
+          NEXT_TELEMETRY_DISABLED=1 SIMULATOR_CREATORS_ENABLED=true npm run build
 
           pm2 startOrReload "$APP_DIR/ecosystem.dev.config.js"
           pm2 save

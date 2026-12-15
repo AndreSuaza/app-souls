@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { TournamentPlayerSchema, TournamentPlayerInput } from "@/schemas";
-import { Role } from "@prisma/client";
+import { isPlayerRole } from "@/models/roles.models";
 import { assertCanManageTournament } from "./tournament-action-auth";
 
 export async function addPlayerAction(input: TournamentPlayerInput) {
@@ -19,7 +19,7 @@ export async function addPlayerAction(input: TournamentPlayerInput) {
       throw new Error("El jugador no existe");
     }
 
-    if (user.role !== Role.player) {
+    if (!isPlayerRole(user.role)) {
       throw new Error("Solo usuarios con rol player pueden registrarse");
     }
 

@@ -11,7 +11,7 @@ export const simulatorOptionsResponse = (request: Request, methods: string) =>
   new NextResponse(null, {
     headers: {
       ...simulatorCorsHeaders(request.headers.get("origin")),
-      "Access-Control-Allow-Headers": "Authorization, Content-Type",
+      "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Simulator-Channel",
       "Access-Control-Allow-Methods": methods,
     },
   });

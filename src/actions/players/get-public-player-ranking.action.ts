@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { PLAYER_ROLES } from "@/models/roles.models";
 import type { PublicPlayerRankingItem } from "@/interfaces";
 
 export const getPublicPlayerRankingAction = async (): Promise<
@@ -8,7 +9,7 @@ export const getPublicPlayerRankingAction = async (): Promise<
 > => {
   const players = await prisma.user.findMany({
     where: {
-      role: "player",
+      role: { in: PLAYER_ROLES },
       status: "active",
     },
     orderBy: [{ eloPoints: "desc" }, { nickname: "asc" }],

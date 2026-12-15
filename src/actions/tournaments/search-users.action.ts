@@ -1,7 +1,7 @@
 "use server";
 
-import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { PLAYER_ROLES } from "@/models/roles.models";
 import { SearchUsersSchema, SearchUsersInput } from "@/schemas";
 
 export async function searchUsersAction(input: SearchUsersInput) {
@@ -31,7 +31,7 @@ export async function searchUsersAction(input: SearchUsersInput) {
             },
           },
         ],
-        role: Role.player,
+        role: { in: PLAYER_ROLES },
       },
       select: {
         id: true,

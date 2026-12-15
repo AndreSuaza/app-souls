@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { PLAYER_ROLES } from "@/models/roles.models";
 
 type PublicTournamentStatus = "pending" | "in_progress" | "finished";
 
@@ -74,7 +75,7 @@ export const getPublicTournaments = async () => {
       }),
       prisma.user.findMany({
         where: {
-          role: "player",
+          role: { in: PLAYER_ROLES },
         },
         orderBy: {
           eloPoints: "desc",

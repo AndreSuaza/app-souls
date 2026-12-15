@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { isPlayerRole } from "@/models/roles.models";
 
 const objectId = z.string().regex(/^[a-f0-9]{24}$/i);
 const assignment = z.object({ avatarId: objectId, userId: objectId });
@@ -20,7 +21,7 @@ export async function assignCosmeticAction(input: z.infer<typeof assignment>) {
       tx.userAvatar.findFirst({ where: { ...where, unlocked: true }, select: { id: true } }),
     ]);
     const isSelf = userId === session.user.idd && player?.role === "admin";
-    if (player?.status !== "active" || (player.role !== "player" && !isSelf)) {
+    if (player?.status !== "active" || (!isPlayerRole(player.role) && !isSelf)) {
       throw new Error("Elige un jugador activo o tu propia cuenta activa.");
     }
     if (!cosmetic) throw new Error("El cosmético ya no existe.");

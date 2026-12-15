@@ -2,6 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { PLAYER_ROLES } from "@/models/roles.models";
 import {
   ensureActiveCompetitiveSeason,
   startOfUtcDay,
@@ -328,7 +329,7 @@ export const closeCompetitiveSeasonAction = async (input: unknown) => {
     if (!target) throw new Error("Temporada no encontrada.");
     if (target.isTransition || target.status !== "ACTIVE") throw new Error("Solo puedes cerrar la temporada activa.");
     const users = await tx.user.findMany({
-      where: { role: "player" },
+      where: { role: { in: PLAYER_ROLES } },
       select: { id: true, nickname: true, name: true, lastname: true, eloPoints: true, victoryPoints: true, matchesPlayed: true, tournamentsPlayed: true },
     });
     const ranked = rankUsers(users);
@@ -368,7 +369,7 @@ export const closeCompetitiveSeasonAction = async (input: unknown) => {
     if (metricRows.storeData.length > 0) {
       await tx.competitiveSeasonStoreMetric.createMany({ data: metricRows.storeData });
     }
-    await tx.user.updateMany({ where: { role: "player" }, data: { eloPoints: 0, victoryPoints: 0, matchesPlayed: 0, tournamentsPlayed: 0 } });
+    await tx.user.updateMany({ where: { role: { in: PLAYER_ROLES } }, data: { eloPoints: 0, victoryPoints: 0, matchesPlayed: 0, tournamentsPlayed: 0 } });
     return tx.competitiveSeason.update({
       where: { id: seasonId },
       data: { status: "CLOSED", closedAt: now, endsAt: now, closedById: adminId },
@@ -489,7 +490,7 @@ const findActiveUsersByWinrate = async (direction: "asc" | "desc", skip: number,
   const sortDirection = direction === "asc" ? 1 : -1;
   const rows = await prisma.user.aggregateRaw({
     pipeline: [
-      { $match: { role: "player" } },
+      { $match: { role: { $in: PLAYER_ROLES } } },
       {
         $addFields: {
           _rankingWinrate: {
@@ -547,17 +548,17 @@ export const getCompetitiveSeasonDashboardAction = async (input: unknown) => {
   const rankingOffset = (rankingPage - 1) * rankingPageSize;
   const activeRankingQuery = rankingSort === "winrate"
     ? findActiveUsersByWinrate(rankingDirection, rankingOffset, rankingPageSize)
-    : prisma.user.findMany({ where: { role: "player" }, select: rankingUserSelect, orderBy: activeRankingOrderBy(rankingSort, rankingDirection), skip: rankingOffset, take: rankingPageSize }).then((users) => users.map(mapActiveRankingUser));
+    : prisma.user.findMany({ where: { role: { in: PLAYER_ROLES } }, select: rankingUserSelect, orderBy: activeRankingOrderBy(rankingSort, rankingDirection), skip: rankingOffset, take: rankingPageSize }).then((users) => users.map(mapActiveRankingUser));
   const historicalRankingQuery = prisma.competitiveSeasonPlayerSnapshot.findMany({ where: { seasonId }, select: rankingSnapshotSelect, orderBy: historicalRankingOrderBy(rankingSort, rankingDirection), skip: rankingOffset, take: rankingPageSize }).then((snapshots) => snapshots.map(mapHistoricalRankingUser));
   const topPlayersQuery = isHistorical
     ? prisma.competitiveSeasonPlayerSnapshot.findMany({ where: { seasonId }, select: rankingSnapshotSelect, orderBy: [{ eloPoints: "desc" }, { victoryPoints: "desc" }, { nickname: "asc" }], take: 10 }).then((snapshots) => snapshots.map(mapHistoricalRankingUser))
-    : prisma.user.findMany({ where: { role: "player" }, select: rankingUserSelect, orderBy: [{ eloPoints: "desc" }, { victoryPoints: "desc" }, { nickname: "asc" }], take: 10 }).then((users) => users.map(mapActiveRankingUser));
+    : prisma.user.findMany({ where: { role: { in: PLAYER_ROLES } }, select: rankingUserSelect, orderBy: [{ eloPoints: "desc" }, { victoryPoints: "desc" }, { nickname: "asc" }], take: 10 }).then((users) => users.map(mapActiveRankingUser));
   const topPvPlayersQuery = isHistorical
     ? prisma.competitiveSeasonPlayerSnapshot.findMany({ where: { seasonId }, select: rankingSnapshotSelect, orderBy: [{ victoryPoints: "desc" }, { eloPoints: "desc" }, { nickname: "asc" }], take: 10 }).then((snapshots) => snapshots.map(mapHistoricalRankingUser))
-    : prisma.user.findMany({ where: { role: "player" }, select: rankingUserSelect, orderBy: [{ victoryPoints: "desc" }, { eloPoints: "desc" }, { nickname: "asc" }], take: 10 }).then((users) => users.map(mapActiveRankingUser));
+    : prisma.user.findMany({ where: { role: { in: PLAYER_ROLES } }, select: rankingUserSelect, orderBy: [{ victoryPoints: "desc" }, { eloPoints: "desc" }, { nickname: "asc" }], take: 10 }).then((users) => users.map(mapActiveRankingUser));
   const [rankingRows, rankingTotal, topPlayers, topPvPlayers, tournamentMetrics, daily, stores, claims, adjustments, purchases] = await Promise.all([
     isHistorical ? historicalRankingQuery : activeRankingQuery,
-    isHistorical ? prisma.competitiveSeasonPlayerSnapshot.count({ where: { seasonId } }) : prisma.user.count({ where: { role: "player" } }),
+    isHistorical ? prisma.competitiveSeasonPlayerSnapshot.count({ where: { seasonId } }) : prisma.user.count({ where: { role: { in: PLAYER_ROLES } } }),
     topPlayersQuery,
     topPvPlayersQuery,
     prisma.tournament.findMany({ where: tournamentWhere, select: { date: true, status: true, store: { select: { name: true, city: true } }, tournamentPlayers: { select: { userId: true } }, tournamentRounds: { select: { matches: { select: { result: true } } } } } }),

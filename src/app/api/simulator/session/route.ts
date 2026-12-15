@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { simulatorCorsHeaders, simulatorOptionsResponse } from "@/lib/simulator-cors";
 import { verifySimulatorToken } from "@/lib/simulator-token";
+import { requireSimulatorCreatorAccess, SimulatorCreatorAccessDeniedError } from "@/lib/simulator-access";
 
 export const runtime = "nodejs";
 
@@ -14,6 +15,16 @@ export async function GET(request: Request) {
   const session = verifySimulatorToken(token);
 
   if (!session) return NextResponse.json({ error: "Token de simulador invalido." }, { status: 401, headers });
+
+  try {
+    await requireSimulatorCreatorAccess(request, session.userId);
+  } catch (error) {
+    if (!(error instanceof SimulatorCreatorAccessDeniedError)) throw error;
+    return NextResponse.json(
+      { error: error.message },
+      { status: 403, headers },
+    );
+  }
 
   return NextResponse.json(
     {

@@ -5,6 +5,7 @@ export const AdminUserRoleSchema = z.enum([
   "admin",
   "store",
   "news",
+  "creator",
 ]);
 
 export const AdminUserStatusSchema = z.enum(["active", "inactive", "banned"]);

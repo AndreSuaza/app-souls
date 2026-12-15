@@ -8,6 +8,8 @@ module.exports = {
       env: {
         NODE_ENV: "production",
         NEXT_TELEMETRY_DISABLED: "1",
+        // Solo dev autoriza usuarios creators; no se agrega en producción.
+        SIMULATOR_CREATORS_ENABLED: "true",
       },
       max_memory_restart: "900M",
       time: true,
