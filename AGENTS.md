@@ -24,7 +24,7 @@ Existing and relevant libraries in production code:
 - Formik (legacy still used in some modules)
 - TipTap editor
 - Swiper
-- Vercel Blob + `sharp`
+- Cloudflare R2 (through `@aws-sdk/client-s3`) + `sharp`
 
 ## 3) Architecture Overview
 Architectural style:
@@ -37,7 +37,7 @@ High-level layers:
 UI (app/pages/components)
 -> Application (server actions, selected route handlers)
 -> Domain (schemas, interfaces, logic, models)
--> Infrastructure (prisma, auth, mail, blob, external services)
+-> Infrastructure (prisma, auth, mail, R2 storage, external services)
 ```
 
 Default data flow:
@@ -65,7 +65,7 @@ Core principle:
 
 ### `/src/app/api`
 - Allowed for integration endpoints that need HTTP handlers.
-- Current valid examples: NextAuth handler and token verification/reset flows.
+- Current valid examples: NextAuth handler, token verification/reset flows, the simulator API (`/api/simulator/**`), cosmetic code redemption, and the multipart card import.
 - Do not build a generic CRUD REST layer when Server Actions can solve the use case.
 
 ### `/src/components`
@@ -96,7 +96,7 @@ Core principle:
 - Domain constants, enums, static mappings, UI-independent model data.
 
 ### `/src/lib`
-- Infrastructure layer (Prisma client, DB adapters, mail/blob helpers, infra utilities).
+- Infrastructure layer (Prisma client, DB adapters, mail/R2 storage helpers, infra utilities).
 - No feature business orchestration.
 
 ### `/src/config`
@@ -162,6 +162,9 @@ Authorization rules:
 - Redirect or reject unauthorized access early.
 - Keep JWT/session custom fields aligned with `types/next-auth.d.ts`.
 - Middleware must stay edge-safe (no Prisma calls inside middleware).
+- Creators authorization exists only in the `dev` deployment and locally, through `SIMULATOR_CREATORS_ENABLED=true`. Production must never set it: without it, the `creator` role cannot be assigned and the creators channel is denied. Normal simulator login never depends on it.
+- Only active users with the `creator` or `admin` role can enter creators.
+- A `creator` is a player with extra access. To select or check players, use `PLAYER_ROLES` or `isPlayerRole` from `src/models/roles.models.ts`, never `role === "player"`.
 
 ## 8) State Management Strategy
 Preferred order:
@@ -244,13 +247,17 @@ Active modules include:
 - Profile / avatars / media
 - Stores and geolocation
 - Auth and maintenance mode
+- Events
+- Battle pass, cosmetics, and store
+- Competitive seasons
+- Simulator API and administration
 
 Routing context:
 - Admin modules are under `/admin/**`.
 - Tournament admin reference path is `/admin/torneos`.
 
-## 16) Vercel Cost and Performance Rules
-Vercel cost and storage awareness is mandatory for all changes that touch routes, layouts, shared UI, middleware, image/media handling, caching, or data loading.
+## 16) Hosting Cost and Performance Rules
+The app runs on the Contabo VPS under PM2, behind Nginx. Cost, load, and storage awareness is mandatory for all changes that touch routes, layouts, shared UI, middleware, image/media handling, caching, or data loading.
 
 Bundle and imports:
 - Prefer direct imports from the concrete component/module path.
@@ -267,26 +274,26 @@ Build output and JavaScript transfer:
 - Public content routes should stay as small as practical; investigate any public route that loads unrelated admin/editor/map/deck-builder code.
 
 Middleware:
-- Keep `src/middleware.ts` matchers narrow and intentional.
-- Do not use broad matchers that run middleware on all public pages unless the feature explicitly requires it and the cost tradeoff is documented.
+- The matcher in `src/middleware.ts` intentionally covers all application routes, for maintenance mode, the canonical host, and crawler blocking. It excludes Next internals and static files.
+- Do not widen it to static files or narrow it without checking those three features.
 - Middleware must remain edge-safe and cheap: no Prisma, no heavy imports, no broad data fetching.
-- If global maintenance mode requires broad middleware coverage, document the expected Edge Middleware invocation impact and prefer the lightest possible implementation.
+- Middleware runs on almost every request, so prefer the lightest possible implementation.
 
 Server work, caching, and dynamic rendering:
 - Avoid resolving `auth()` or session-dependent data on public pages unless the rendered output truly depends on it.
 - For optional personalized data such as likes, ownership, or user-specific flags, prefer opt-in parameters or client-side session resolution after hydration.
 - Do not add `force-dynamic` unless required by correctness.
 - Prefer explicit `revalidate` or cacheable public reads where data freshness allows it.
-- Watch for excessive ISR writes, function invocations, and function duration when changing data loading.
+- Watch for repeated database queries, excessive revalidation, and slow server rendering when changing data loading.
 
-Images, uploads, and Vercel Blob:
-- Vercel Blob is valid, but uploads must avoid duplicate/orphaned files where practical.
+Images, uploads, and Cloudflare R2:
+- Media is stored in R2 through `src/lib/assets-storage.ts`. Uploads must avoid duplicate/orphaned files where practical.
 - Image upload flows should resize/compress intentionally before storage when quality requirements allow it.
-- Deleting or replacing user/admin media should clean up unused Blob objects when the ownership model makes that safe.
-- Do not assume Blob Storage is the cost problem without checking usage; compare Blob Storage, Blob Transfer, Fast Origin Transfer, Image Optimization/cache, Data Cache, ISR writes, and Function usage.
+- Deleting or replacing user/admin media should clean up unused R2 objects when the ownership model makes that safe.
+- Do not assume storage is the problem without checking usage; compare R2 storage and operations, VPS bandwidth, CPU and memory, and image optimization.
 
 Reporting:
-- If a change may affect Vercel cost, mention the expected impact in the final response.
+- If a change may affect hosting cost or VPS load, mention the expected impact in the final response.
 - If a performance optimization changes behavior, such as global maintenance-mode coverage, call out the tradeoff explicitly.
 
 ## 17) Forbidden Patterns
@@ -297,7 +304,7 @@ Reporting:
 - God files with mixed responsibilities.
 - Introducing new default exports for UI components.
 - New high-traffic route imports from the global `@/components` barrel.
-- Broad middleware matchers without an explicit cost/correctness reason.
+- Middleware matcher changes without an explicit cost/correctness reason.
 
 ## 18) AI Agent Behavior Rules
 When generating or modifying code:
@@ -325,10 +332,10 @@ When generating or modifying code:
 7. Non-obvious logic documented with concise Spanish comments?
 8. Lint/type checks run when feasible?
 9. No new broad `@/components` or `@/components/ui` imports in route-level or shared high-traffic code?
-10. Middleware matcher remains narrow and intentional?
+10. Middleware stays lightweight and its matcher unchanged unless intended?
 11. `npm run build` route sizes reviewed when routes/layouts/shared UI were changed?
 12. Public pages avoid unnecessary session/auth work and dynamic rendering?
-13. Image/blob changes include cleanup, compression, or storage-impact reasoning where relevant?
+13. Image/storage changes include cleanup, compression, or storage-impact reasoning where relevant?
 
 Final principle:
 - Consistency, scalability, and maintainability are mandatory.
@@ -370,18 +377,15 @@ Use the global Codex skills:
 - Do not create subagents by default.
 - Use direct local inspection first.
 - Use subagents when the user explicitly asks for parallel review or when a complex task clearly benefits from independent analysis.
-- Prefer subagents for broad audits, security/performance reviews, cross-feature regression searches, Vercel cost investigations, large refactors, or cases where independent findings reduce risk.
+- Prefer subagents for broad audits, security/performance reviews, cross-feature regression searches, hosting cost investigations, large refactors, or cases where independent findings reduce risk.
 - Do not use subagents for small, localized edits where direct inspection is faster and clearer.
 - If subagents are needed, state why before creating them and summarize their findings before acting on them.
 - The primary agent remains responsible for validating conclusions, applying changes, and running the final checks.
 
-## Current Focus: Vercel Cost Control
+## Current Focus: Hosting Cost And Load
 
-- The project is deployed on Vercel and cost/usage must be treated as an architectural constraint.
-- Recent investigation showed the main observed driver was `Fast Origin Transfer`, not Blob Storage.
-- Blob usage was low at the time of investigation, but Blob upload/cleanup rules still apply.
-- Large route bundles caused by broad component barrels can materially increase transfer cost.
-- Middleware scope can materially increase Edge Middleware invocations.
-- Before assuming the cause of a Vercel bill increase, identify which quota is growing: Fast Origin Transfer, Blob Storage, Blob Transfer, Image Optimization/cache, Data Cache, ISR writes, Function Invocations, Function Duration, Build Cache, or deployment/static asset size.
-- Use lightweight searches, build output, Vercel usage data, and metadata first; do not read the whole repo for this audit.
-
+- Pushing `main` deploys production and pushing `dev` deploys development, both to the Contabo VPS through GitHub Actions. The project no longer deploys to Vercel through its workflows.
+- The earlier Vercel investigation found that the main cost driver was origin transfer, not storage. Transfer and bundle size still matter on the VPS.
+- Large route bundles caused by broad component barrels can materially increase transfer.
+- Before assuming the cause of a cost or load increase, identify what is growing: VPS CPU, memory, disk, or bandwidth; R2 storage or operations; image optimization; or static asset size.
+- Use Souls Monitor, build output, and lightweight searches first; do not read the whole repo for this audit.
