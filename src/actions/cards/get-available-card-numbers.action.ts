@@ -9,7 +9,7 @@ import {
 } from "@/schemas/cards/card-numbering.schema";
 
 export type AvailableCardNumbersResult =
-  | { ok: true; numbers: string[] }
+  | { ok: true; ranges: string[][] }
   | { ok: false; message: string };
 
 export async function getAvailableCardNumbersAction(
@@ -27,17 +27,17 @@ export async function getAvailableCardNumbersAction(
 
   // Incluye cartas inactivas: su numeración también está ocupada.
   const cards = await prisma.card.findMany({ select: { idd: true } });
-  const { numbers, largestBlock } = findAvailableCardNumbers(
+  const { ranges, totalFree } = findAvailableCardNumbers(
     cards.map((card) => card.idd),
     parsed.data.quantity,
   );
 
-  if (numbers.length === 0) {
+  if (ranges.length === 0) {
     return {
       ok: false,
-      message: `No hay ${parsed.data.quantity} números consecutivos libres. El bloque más grande disponible es de ${largestBlock}.`,
+      message: `No hay ${parsed.data.quantity} números libres. Solo quedan ${totalFree}.`,
     };
   }
 
-  return { ok: true, numbers };
+  return { ok: true, ranges };
 }
