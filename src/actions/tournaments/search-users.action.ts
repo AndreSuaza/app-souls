@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { PLAYER_ROLES } from "@/models/roles.models";
 import { SearchUsersSchema, SearchUsersInput } from "@/schemas";
+import { textContains } from "@/utils/text-filter";
 
 export async function searchUsersAction(input: SearchUsersInput) {
   try {
@@ -19,22 +20,13 @@ export async function searchUsersAction(input: SearchUsersInput) {
       where: {
         OR: [
           {
-            nickname: {
-              contains: search,
-              mode: "insensitive",
-            },
+            nickname: textContains(search),
           },
           {
-            name: {
-              contains: search,
-              mode: "insensitive",
-            },
+            name: textContains(search),
           },
           {
-            lastname: {
-              contains: search,
-              mode: "insensitive",
-            },
+            lastname: textContains(search),
           },
         ],
         role: { in: PLAYER_ROLES },

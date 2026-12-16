@@ -16,6 +16,7 @@ import {
   serializeEncodedDecklist,
   serializeEncodedDeckSegment,
 } from "@/utils/decklist";
+import { textContains, textEquals } from "@/utils/text-filter";
 
 const requireAdminSession = async () => {
   const session = await auth();
@@ -116,10 +117,10 @@ export const getAdminUserCardOwnershipAction = async (input: unknown) => {
           ? [
               {
                 OR: [
-                  { name: { contains: text, mode: "insensitive" as const } },
-                  { code: { contains: text, mode: "insensitive" as const } },
-                  { idd: { equals: text, mode: "insensitive" as const } },
-                  { product: { name: { contains: text, mode: "insensitive" as const } } },
+                  { name: textContains(text) },
+                  { code: textContains(text) },
+                  { idd: textEquals(text) },
+                  { product: { name: textContains(text) } },
                 ],
               },
             ]

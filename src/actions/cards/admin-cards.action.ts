@@ -24,6 +24,7 @@ import { buildCardSlug } from "@/utils/card-slug";
 import type { Prisma } from "@prisma/client";
 import { activeCardWhere } from "./card-status";
 import { assertCardRulesMatchBase, assertCardVariantMatchesBase, publicCardWhere } from "@/lib/card-access";
+import { textContains, textEquals } from "@/utils/text-filter";
 
 const ensureAdmin = async () => {
   const session = await auth();
@@ -121,10 +122,10 @@ const buildAdminWhere = (
   if (text) {
     and.push({
       OR: [
-        { effect: { contains: text, mode: "insensitive" } },
-        { idd: { equals: text, mode: "insensitive" } },
-        { code: { contains: text, mode: "insensitive" } },
-        { name: { contains: text, mode: "insensitive" } },
+        { effect: textContains(text) },
+        { idd: textEquals(text) },
+        { code: textContains(text) },
+        { name: textContains(text) },
       ],
     });
   }

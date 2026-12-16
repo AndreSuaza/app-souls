@@ -25,6 +25,7 @@ import { calculateBattlePassProgress, countBattlePassTournaments, isPhysicalRewa
 import type { AvatarType, Prisma } from "@prisma/client";
 import sharp from "sharp";
 import { z } from "zod";
+import { textContains } from "@/utils/text-filter";
 
 const requireAdmin = async () => {
   const session = await auth();
@@ -784,10 +785,10 @@ const buildPlayerSearchFilter = (query: string): Prisma.UserWhereInput | null =>
 
   return {
     OR: [
-      { nickname: { contains: normalizedQuery, mode: "insensitive" } },
-      { email: { contains: normalizedQuery, mode: "insensitive" } },
-      { name: { contains: normalizedQuery, mode: "insensitive" } },
-      { lastname: { contains: normalizedQuery, mode: "insensitive" } },
+      { nickname: textContains(normalizedQuery) },
+      { email: textContains(normalizedQuery) },
+      { name: textContains(normalizedQuery) },
+      { lastname: textContains(normalizedQuery) },
     ],
   };
 };

@@ -10,6 +10,7 @@ import { auth } from "@/auth";
 import { DeckCreator } from "@/components/cartas/deck-creator/DeckCreator";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { firstSearchParams } from "@/utils/search-params";
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +86,7 @@ export default async function Cards({ searchParams }: Props) {
     rarities,
     limit,
     id = "",
-  } = await searchParams;
+  } = firstSearchParams(await searchParams);
   const page2 = page ? parseInt(page) : 1;
 
   const [propertiesCards, session, deckFilters] = await Promise.all([

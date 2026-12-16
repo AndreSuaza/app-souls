@@ -18,6 +18,7 @@ import {
 import { nanoid } from "nanoid";
 import type { Prisma } from "@prisma/client";
 import { ensureActiveCompetitiveSeason } from "@/lib/competitive-season";
+import { textContains } from "@/utils/text-filter";
 
 type ParsedAdminUsersFilters = ReturnType<typeof AdminUsersFiltersSchema.parse>;
 
@@ -78,10 +79,10 @@ const requireAdminSession = async () => {
 
 const buildSearchFilter = (query: string): Prisma.UserWhereInput => ({
   OR: [
-    { nickname: { contains: query, mode: "insensitive" } },
-    { email: { contains: query, mode: "insensitive" } },
-    { name: { contains: query, mode: "insensitive" } },
-    { lastname: { contains: query, mode: "insensitive" } },
+    { nickname: textContains(query) },
+    { email: textContains(query) },
+    { name: textContains(query) },
+    { lastname: textContains(query) },
   ],
 });
 

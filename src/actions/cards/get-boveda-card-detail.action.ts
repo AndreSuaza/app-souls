@@ -6,6 +6,7 @@ import { normalizeCardSlug } from "@/utils/card-slug";
 import { activeCardWhere } from "./card-status";
 import { publicCardWhere } from "@/lib/card-access";
 import { publicProductCardWhere } from "@/lib/product-visibility";
+import { textStartsWith } from "@/utils/text-filter";
 
 const cardDetailSelect = {
   id: true,
@@ -143,9 +144,7 @@ export async function getBovedaCardDetailAction(input: CardSlugInput) {
             publicCardWhere(),
             publicProductCardWhere(),
             {
-              slug: {
-                startsWith: `${legacyParts.nameSlug}-`,
-              },
+              slug: textStartsWith(`${legacyParts.nameSlug}-`),
             },
           ],
         },

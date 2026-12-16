@@ -10,6 +10,7 @@ import { getProfileBannerUrl } from "@/utils/profile-banner";
 import { getProfileFrameUrl } from "@/utils/profile-frame";
 import { toAssetPath } from "@/utils/asset-path";
 import { resolveCardImageUrl } from "@/utils/card-image";
+import { textEquals } from "@/utils/text-filter";
 
 export const runtime = "nodejs";
 
@@ -78,7 +79,7 @@ async function loadProfile(me: string, nickname: string | undefined, id: string 
     where: id
       ? { id, status: "active" }
       : nickname
-      ? { nickname: { equals: nickname, mode: "insensitive" }, status: "active" }
+      ? { nickname: textEquals(nickname), status: "active" }
       : { id: me, status: "active" },
     select: {
       id: true,

@@ -2,6 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAvatarUrl } from "@/utils/avatar-image";
+import { textEquals } from "@/utils/text-filter";
 import {
   changeFriendship,
   FriendshipError,
@@ -73,7 +74,7 @@ export async function searchPlayers(me: string, query: string) {
     where: {
       status: "active",
       id: { not: me },
-      nickname: { equals: exactNickname, mode: "insensitive" },
+      nickname: textEquals(exactNickname),
     },
     take: 1,
     select: publicFields,

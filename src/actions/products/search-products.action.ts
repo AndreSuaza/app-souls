@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ProductSearchSchema, type ProductSearchInput } from "@/schemas";
 import { publicProductWhere } from "@/lib/product-visibility";
+import { textContains } from "@/utils/text-filter";
 
 export async function searchProductsAction(input: ProductSearchInput = {}) {
   const { text, take = 24, page = 1 } = ProductSearchSchema.parse(input);
@@ -20,16 +21,10 @@ export async function searchProductsAction(input: ProductSearchInput = {}) {
       ? {
           OR: [
             {
-              name: {
-                contains: searchText,
-                mode: "insensitive" as Prisma.QueryMode,
-              },
+              name: textContains(searchText),
             },
             {
-              code: {
-                contains: searchText,
-                mode: "insensitive" as Prisma.QueryMode,
-              },
+              code: textContains(searchText),
             },
           ],
         }

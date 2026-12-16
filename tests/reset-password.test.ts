@@ -7,6 +7,7 @@ import { ModuleKind, ScriptTarget, transpileModule } from "typescript";
 import * as verificationToken from "../src/lib/verification-token";
 import * as schema from "../src/schemas/auth/reset-password.schema";
 import { isObjectId } from "../src/utils/object-id";
+import * as textFilter from "../src/utils/text-filter";
 
 type ResetPassword =
   typeof import("../src/actions/auth/reset-password").resetPassword;
@@ -45,6 +46,7 @@ const fixture = () => {
     "@/lib/prisma": { prisma },
     "@/lib/verification-token": verificationToken,
     "@/schemas/auth/reset-password.schema": schema,
+    "@/utils/text-filter": textFilter,
     bcryptjs: { default: { hash: async (value: string) => `hash:${value}` }, __esModule: true },
   };
   const exports = {} as { resetPassword: ResetPassword };

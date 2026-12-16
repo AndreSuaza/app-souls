@@ -8,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { cardImageBlurDataURL } from "@/models/images.models";
 import { resolveCardImageUrl } from "@/utils/card-image";
+import { firstSearchParams } from "@/utils/search-params";
 
 export const revalidate = 300;
 
@@ -61,7 +62,7 @@ export const metadata: Metadata = {
 };
 
 export default async function BovedaPage({ searchParams }: Props) {
-  const { products, page, rarities, text, order } = await searchParams;
+  const { products, page, rarities, text, order } = firstSearchParams(await searchParams);
   const page2 = page ? parseInt(page) : 1;
 
   const propertiesCards = await getPropertiesCards();
