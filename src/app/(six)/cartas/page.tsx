@@ -2,6 +2,7 @@ import { getPaginatedCards } from "@/actions/cards/cards-pagination";
 import { getPropertiesCards } from "@/actions/cards/cards-properties";
 import { CardFinder } from "@/components/cartas/card-finder/CardFinder";
 import { Metadata } from "next";
+import { firstSearchParams } from "@/utils/search-params";
 
 export const metadata: Metadata = {
   title: "Cartas Souls In Xtinction TCG | Catalogo",
@@ -70,7 +71,7 @@ export default async function Cards({ searchParams }: Props) {
     page,
     rarities,
     limit,
-  } = await searchParams;
+  } = firstSearchParams(await searchParams);
   const page2 = page ? parseInt(page) : 1;
 
   const propertiesCards = await getPropertiesCards();

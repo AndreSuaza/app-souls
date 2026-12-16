@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { activeCardWhere } from "./card-status";
 import { accessibleCardWhere } from "@/lib/card-access";
 import { isObjectId } from "@/utils/object-id";
+import { textContains, textEquals } from "@/utils/text-filter";
 
 interface PaginationOptions {
   page?: number;
@@ -88,9 +89,9 @@ export const getPaginatedCards = async ({
       }
       if (text) {
         where.OR = [
-          { effect: { contains: text, mode: "insensitive" } },
-          { idd: { equals: text, mode: "insensitive" } },
-          { name: { contains: text, mode: "insensitive" } },
+          { effect: textContains(text) },
+          { idd: textEquals(text) },
+          { name: textContains(text) },
         ];
       }
       const raritiesFilter = parseIdFilter(rarities);

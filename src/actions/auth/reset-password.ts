@@ -8,6 +8,7 @@ import {
 } from "@/lib/verification-token";
 import { ResetPasswordSchema } from "@/schemas/auth/reset-password.schema";
 import bcrypt from "bcryptjs";
+import { textEquals } from "@/utils/text-filter";
 
 export async function resetPassword(
   tokenInput: string,
@@ -53,10 +54,7 @@ export async function resetPassword(
     const email = resolveVerificationTokenEmail(storedToken.identifier);
     const user = await prisma.user.findFirst({
       where: {
-        email: {
-          equals: email,
-          mode: "insensitive",
-        },
+        email: textEquals(email),
       },
       select: { id: true },
     });

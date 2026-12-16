@@ -3,6 +3,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { DeckSearchSchema, type DeckSearchInput } from "@/schemas";
+import { textContains } from "@/utils/text-filter";
 
 const isObjectId = (value: string) => /^[0-9a-fA-F]{24}$/.test(value);
 
@@ -30,17 +31,11 @@ export async function searchDecksAction(input: DeckSearchInput = {}) {
 
     orFilters.push(
       {
-        name: {
-          contains: trimmedText,
-          mode: "insensitive" as Prisma.QueryMode,
-        },
+        name: textContains(trimmedText),
       },
       {
         user: {
-          nickname: {
-            contains: trimmedText,
-            mode: "insensitive" as Prisma.QueryMode,
-          },
+          nickname: textContains(trimmedText),
         },
       },
     );

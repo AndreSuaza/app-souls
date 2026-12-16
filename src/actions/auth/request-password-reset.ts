@@ -13,6 +13,7 @@ import {
 import { consumeRateLimit, getClientIp, rateLimitMessage } from "@/lib/rate-limit";
 import { normalizeEmail } from "@/utils/email";
 import { headers } from "next/headers";
+import { textEquals } from "@/utils/text-filter";
 
 const RESEND_COOLDOWN_SECONDS = Math.ceil(
   VERIFICATION_TOKEN_RESEND_COOLDOWN_MS / 1000,
@@ -47,10 +48,7 @@ export async function requestPasswordReset(
 
     const user = await prisma.user.findFirst({
       where: {
-        email: {
-          equals: normalizedEmail,
-          mode: "insensitive",
-        },
+        email: textEquals(normalizedEmail),
       },
       select: { email: true },
     });

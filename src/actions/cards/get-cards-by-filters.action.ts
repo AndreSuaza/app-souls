@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { activeCardWhere } from "./card-status";
 import { publicProductCardWhere } from "@/lib/product-visibility";
+import { textContains, textEquals } from "@/utils/text-filter";
 
 const CardFiltersSchema = z
   .object({
@@ -76,9 +77,9 @@ export const getCardsByFiltersAction = async (input: CardFiltersInput = {}) => {
       }
       if (text) {
         where.OR = [
-          { effect: { contains: text, mode: "insensitive" } },
-          { idd: { equals: text, mode: "insensitive" } },
-          { name: { contains: text, mode: "insensitive" } },
+          { effect: textContains(text) },
+          { idd: textEquals(text) },
+          { name: textContains(text) },
         ];
       }
       if (rarities) {

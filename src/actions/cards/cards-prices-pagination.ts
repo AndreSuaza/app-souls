@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { activeCardWhere } from "./card-status";
 import { publicProductCardWhere } from "@/lib/product-visibility";
+import { textContains, textEquals } from "@/utils/text-filter";
 
 interface PaginationOptions {
   page?: number;
@@ -42,9 +43,9 @@ export const getPaginatedPricesCards = async ({
       }
       if (text) {
         where.OR = [
-          { effect: { contains: text, mode: "insensitive" } },
-          { idd: { equals: text, mode: "insensitive" } },
-          { name: { contains: text, mode: "insensitive" } },
+          { effect: textContains(text) },
+          { idd: textEquals(text) },
+          { name: textContains(text) },
         ];
       }
       return { AND: [activeCardWhere(), publicProductCardWhere(), where] };

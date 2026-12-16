@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { createStarterDecksForUser } from "@/lib/starter-decks";
 import { getAvatarValue } from "@/utils/avatar-image";
 import { normalizeEmail } from "@/utils/email";
+import { textEquals } from "@/utils/text-filter";
 
 export type SimulatorGoogleIdentity = {
   email: string;
@@ -102,7 +103,7 @@ export async function resolveSimulatorGoogleUser(
       })
     : await prisma.user.findFirst({
         where: {
-          email: { equals: normalizeEmail(identity.email), mode: "insensitive" },
+          email: textEquals(normalizeEmail(identity.email)),
         },
         select: selectUser(),
       });

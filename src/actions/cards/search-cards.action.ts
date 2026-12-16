@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { CardSearchSchema, type CardSearchInput } from "@/schemas";
 import { activeCardWhere } from "./card-status";
 import { publicProductCardWhere } from "@/lib/product-visibility";
+import { textContains, textEquals } from "@/utils/text-filter";
 
 export async function searchCardsAction(input: CardSearchInput = {}) {
   const { text, take = 30, page = 1 } = CardSearchSchema.parse(input);
@@ -19,10 +20,7 @@ export async function searchCardsAction(input: CardSearchInput = {}) {
     ? {
         OR: [
           {
-            effect: {
-              contains: searchText,
-              mode: "insensitive" as Prisma.QueryMode,
-            },
+            effect: textContains(searchText),
           },
           ...(isMongoId
             ? [
@@ -34,22 +32,13 @@ export async function searchCardsAction(input: CardSearchInput = {}) {
               ]
             : []),
           {
-            idd: {
-              equals: searchText,
-              mode: "insensitive" as Prisma.QueryMode,
-            },
+            idd: textEquals(searchText),
           },
           {
-            name: {
-              contains: searchText,
-              mode: "insensitive" as Prisma.QueryMode,
-            },
+            name: textContains(searchText),
           },
           {
-            code: {
-              contains: searchText,
-              mode: "insensitive" as Prisma.QueryMode,
-            },
+            code: textContains(searchText),
           },
         ],
       }

@@ -22,6 +22,7 @@ import bcrypt from "bcryptjs";
 import { AuthError } from "next-auth";
 import { headers } from "next/headers";
 import { z } from "zod";
+import { textEquals } from "@/utils/text-filter";
 
 type FormInputs = {
   name: string;
@@ -71,10 +72,7 @@ export async function userRegistration(
 
     const existsEmail = await prisma.user.findFirst({
       where: {
-        email: {
-          equals: normalizedData.email,
-          mode: "insensitive",
-        },
+        email: textEquals(normalizedData.email),
       },
     });
 
@@ -97,10 +95,7 @@ export async function userRegistration(
 
     const existsNick = await prisma.user.findFirst({
       where: {
-        nickname: {
-          equals: normalizedNickname,
-          mode: "insensitive",
-        },
+        nickname: textEquals(normalizedNickname),
       },
       select: { id: true },
     });
@@ -188,10 +183,7 @@ export async function resendEmailVerification(
     const normalizedEmail = normalizeEmail(parsedEmail.data);
     const user = await prisma.user.findFirst({
       where: {
-        email: {
-          equals: normalizedEmail,
-          mode: "insensitive",
-        },
+        email: textEquals(normalizedEmail),
       },
       select: { email: true, emailVerified: true },
     });

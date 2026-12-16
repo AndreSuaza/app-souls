@@ -5,6 +5,7 @@ import {
 } from "@/lib/verification-token";
 import { redirect } from "next/navigation";
 import { type NextRequest } from "next/server";
+import { textEquals } from "@/utils/text-filter";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -45,10 +46,7 @@ export async function GET(request: NextRequest) {
   // verificar si el email ya esta verificado
   const user = await prisma.user.findFirst({
     where: {
-      email: {
-        equals: email,
-        mode: "insensitive",
-      },
+      email: textEquals(email),
     },
     select: { id: true, emailVerified: true },
   });

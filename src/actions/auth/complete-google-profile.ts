@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { CompleteGoogleProfileSchema } from "@/schemas";
 import { validateNickname } from "@/utils/nickname";
 import { Prisma } from "@prisma/client";
+import { textEquals } from "@/utils/text-filter";
 
 type CompleteGoogleProfileResult = {
   success: boolean;
@@ -36,7 +37,7 @@ export async function completeGoogleProfile(
     const existingNickname = await prisma.user.findFirst({
       where: {
         id: { not: userId },
-        nickname: { equals: normalizedNickname, mode: "insensitive" },
+        nickname: textEquals(normalizedNickname),
       },
       select: { id: true },
     });

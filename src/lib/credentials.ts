@@ -8,6 +8,7 @@ import {
   refundRateLimit,
 } from "@/lib/rate-limit";
 import { normalizeEmail } from "@/utils/email";
+import { textEquals } from "@/utils/text-filter";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const INVALID_MESSAGE = "Correo o contraseña incorrectos.";
@@ -53,7 +54,7 @@ export async function verifyCredentials(
   if (retryAfter > 0) return fail("rate-limited", rateLimitMessage(retryAfter));
 
   const user = await prisma.user.findFirst({
-    where: { email: { equals: email, mode: "insensitive" } },
+    where: { email: textEquals(email) },
   });
   const isValid = await bcrypt.compare(
     input.password,

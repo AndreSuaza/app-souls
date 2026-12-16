@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { textContains } from "@/utils/text-filter";
 
 const AdminStoreSalesFiltersSchema = z.object({
   page: z.number().int().min(1).optional().default(1),
@@ -58,11 +59,11 @@ export type AdminStoreSalesResult = {
 
 const buildSearchFilter = (query: string): Prisma.AvatarPurchaseWhereInput => ({
   OR: [
-    { user: { is: { nickname: { contains: query, mode: "insensitive" } } } },
-    { user: { is: { email: { contains: query, mode: "insensitive" } } } },
-    { user: { is: { name: { contains: query, mode: "insensitive" } } } },
-    { user: { is: { lastname: { contains: query, mode: "insensitive" } } } },
-    { avatar: { is: { name: { contains: query, mode: "insensitive" } } } },
+    { user: { is: { nickname: textContains(query) } } },
+    { user: { is: { email: textContains(query) } } },
+    { user: { is: { name: textContains(query) } } },
+    { user: { is: { lastname: textContains(query) } } },
+    { avatar: { is: { name: textContains(query) } } },
   ],
 });
 

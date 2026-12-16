@@ -9,6 +9,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { CompleteGoogleProfileSchema } from "@/schemas";
 import { validateNickname } from "@/utils/nickname";
+import { textEquals } from "@/utils/text-filter";
 
 type CompleteSimulatorGoogleProfileResult = {
   success: boolean;
@@ -61,7 +62,7 @@ export async function completeSimulatorGoogleProfile(
     const existingNickname = await prisma.user.findFirst({
       where: {
         id: { not: transaction.userId },
-        nickname: { equals: normalizedNickname, mode: "insensitive" },
+        nickname: textEquals(normalizedNickname),
       },
       select: { id: true },
     });

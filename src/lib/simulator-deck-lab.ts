@@ -18,6 +18,7 @@ import { activeCardWhere } from "@/actions/cards/card-status";
 import type { Prisma } from "@prisma/client";
 import { accessibleCardWhere } from "@/lib/card-access";
 import { publicProductCardWhere, publicProductWhere } from "@/lib/product-visibility";
+import { textContains, textEquals } from "@/utils/text-filter";
 
 const mongoObjectIdPattern = /^[a-f\d]{24}$/i;
 const trailingMongoObjectIdPattern = /-([a-f\d]{24})$/i;
@@ -193,9 +194,9 @@ const buildCardWhere = (filters: DeckLabFilters): Prisma.CardWhereInput => {
   const text = filters.text?.trim();
   if (text) {
     where.OR = [
-      { effect: { contains: text, mode: "insensitive" } },
-      { idd: { equals: text, mode: "insensitive" } },
-      { name: { contains: text, mode: "insensitive" } },
+      { effect: textContains(text) },
+      { idd: textEquals(text) },
+      { name: textContains(text) },
     ];
   }
 
@@ -270,10 +271,10 @@ export async function loadSimulatorExclusiveCards(
         ? [
             {
               OR: [
-                { effect: { contains: text, mode: "insensitive" as const } },
-                { idd: { equals: text, mode: "insensitive" as const } },
-                { name: { contains: text, mode: "insensitive" as const } },
-                { code: { contains: text, mode: "insensitive" as const } },
+                { effect: textContains(text) },
+                { idd: textEquals(text) },
+                { name: textContains(text) },
+                { code: textContains(text) },
               ],
             },
           ]
