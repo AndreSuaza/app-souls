@@ -20,7 +20,8 @@ const fanCards = [
 ];
 
 // Marco común de las pantallas de acceso: panel de marca con el título
-// y el formulario al lado (debajo en móvil).
+// y el formulario al lado. En móvil no se divide la pantalla: el degradado
+// ocupa todo el fondo y el formulario va encima.
 export const AuthShell = ({
   title,
   tag,
@@ -28,8 +29,8 @@ export const AuthShell = ({
   children,
   wide = false,
 }: Props) => (
-  <div className="grid min-h-[100dvh] bg-six-paper font-display text-six-ink lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-    <aside className="relative isolate flex flex-col gap-8 overflow-hidden bg-six-pulse px-5 pb-8 pt-6 text-white sm:px-10 lg:min-h-screen lg:justify-between lg:p-14">
+  <div className="relative isolate grid min-h-[100dvh] grid-rows-[auto_1fr] overflow-hidden bg-six-pulse font-display text-six-ink lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-1 lg:bg-six-paper lg:bg-none">
+    <aside className="relative flex flex-col gap-8 px-5 pb-2 pt-6 text-white sm:px-10 lg:isolate lg:min-h-screen lg:justify-between lg:overflow-hidden lg:bg-six-pulse lg:p-14">
       <span
         aria-hidden="true"
         className="absolute -left-24 top-1/3 -z-10 h-72 w-72 rounded-full bg-six-pink/50 blur-3xl motion-safe:animate-six-blob"
@@ -91,10 +92,10 @@ export const AuthShell = ({
       </div>
     </aside>
 
-    <main className="flex items-center justify-center px-4 py-10 sm:px-8">
+    <main className="flex items-start justify-center px-4 pb-10 pt-6 sm:px-8 lg:items-center lg:py-10">
       <div
         className={clsx(
-          "w-full rounded-[2rem] bg-six-surface p-6 shadow-six-soft sm:p-9",
+          "w-full rounded-[2rem] bg-six-surface p-6 shadow-six-pop sm:p-9 lg:shadow-six-soft",
           wide ? "max-w-2xl" : "max-w-md",
         )}
       >
