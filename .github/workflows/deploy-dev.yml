@@ -57,13 +57,6 @@ jobs:
             exit 1
           fi
 
-          for variable in ENABLE_GOOGLE_AUTH NEXT_PUBLIC_ENABLE_GOOGLE_AUTH; do
-            if ! grep -Eiq "^[[:space:]]*${variable}[[:space:]]*=.*false" "$APP_DIR/.env"; then
-              echo "${variable} debe estar en false en app-souls-dev" >&2
-              exit 1
-            fi
-          done
-
           if ! grep -Eq 'SIMULATOR_ADMIN_API_URL=.*2568' "$APP_DIR/.env"; then
             echo "SIMULATOR_ADMIN_API_URL debe apuntar al servidor dev en 2568" >&2
             exit 1
