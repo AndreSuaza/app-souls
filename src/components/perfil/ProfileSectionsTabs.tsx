@@ -34,17 +34,17 @@ export const ProfileSectionsTabs = ({
 
   return (
     <div id="perfil-tabs" className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2 dark:border-tournament-dark-border">
+      <div className="flex flex-wrap items-center gap-2 border-b border-six-ink/10 pb-2">
         {visibleTabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
             className={clsx(
-              "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wide transition",
+              "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition",
               activeTab.id === tab.id
-                ? "border-purple-300/60 bg-purple-100 text-purple-700 shadow-sm dark:border-purple-500/60 dark:bg-purple-500/15 dark:text-purple-100"
-                : "border-transparent bg-slate-100 text-slate-600 hover:border-purple-300/40 hover:text-purple-700 dark:bg-tournament-dark-muted dark:text-slate-300 dark:hover:border-purple-500/40 dark:hover:text-purple-200",
+                ? "border-six-vio/40 bg-six-vio/10 text-six-mag shadow-six-soft"
+                : "border-transparent bg-six-paper text-six-mut hover:border-six-vio/40 hover:text-six-mag",
             )}
           >
             {tab.icon}
@@ -58,7 +58,7 @@ export const ProfileSectionsTabs = ({
         )}
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-tournament-dark-border dark:bg-tournament-dark-surface/60">
+      <div className="rounded-2xl border border-six-ink/10 bg-six-surface p-6">
         {activeTab.content}
       </div>
     </div>

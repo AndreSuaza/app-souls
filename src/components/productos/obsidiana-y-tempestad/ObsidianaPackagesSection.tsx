@@ -100,10 +100,10 @@ export function ObsidianaPackagesSection() {
                   : "pointer-events-none scale-[0.995] opacity-0 blur-[1px]",
               )}
             >
-              <p className="text-sm font-black uppercase tracking-[0.24em] text-[#65eadc]">
+              <p className="inline-block -rotate-1 rounded-md bg-[#65eadc] px-2.5 py-1 font-label text-xs text-[#061f2a]">
                 Obsidiana y Tempestad
               </p>
-              <h2 className="text-3xl font-black uppercase tracking-wide sm:text-5xl">
+              <h2 className="text-3xl font-extrabold leading-none tracking-[-0.04em] sm:text-5xl">
                 {item.title}
               </h2>
               <p className="text-sm leading-relaxed text-slate-100 drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] sm:text-base">
@@ -112,7 +112,7 @@ export function ObsidianaPackagesSection() {
               <button
                 type="button"
                 onClick={scrollToCollection}
-                className="inline-flex items-center justify-center rounded-lg bg-[#65eadc] px-6 py-3 text-sm font-black uppercase tracking-wide text-[#061f2a] shadow-lg shadow-[#65eadc]/25 transition hover:bg-[#2452d7] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#65eadc] focus:ring-offset-2 focus:ring-offset-[#061f2a]"
+                className="inline-flex items-center justify-center rounded-full bg-[#65eadc] h-12 px-7 text-sm font-bold text-[#061f2a] shadow-lg shadow-[#65eadc]/25 transition hover:bg-[#2452d7] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#65eadc] focus:ring-offset-2 focus:ring-offset-[#061f2a]"
               >
                 Ver más cartas
               </button>

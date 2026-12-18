@@ -21,16 +21,16 @@ export function FilterGroup({
   children,
 }: FilterGroupProps) {
   return (
-    <div className="border-t border-slate-200 dark:border-tournament-dark-border pt-3">
+    <div className="border-t border-six-ink/10 pt-3">
       <button
         type="button"
         onClick={onToggle}
-        className="w-full text-xs sm:text-base flex items-center justify-between text-left gap-3 text-slate-700 dark:text-slate-200 font-semibold"
+        className="w-full text-xs sm:text-base flex items-center justify-between text-left gap-3 text-six-ink font-semibold"
       >
         <div className="flex items-center gap-2">
-          <span className="text-purple-600 text-xs sm:text-lg">{icon}</span>
+          <span className="text-six-mag text-xs sm:text-lg">{icon}</span>
           <span>{label}</span>
-          {hasSelection && <HiFunnel className="text-purple-500" size={14} />}
+          {hasSelection && <HiFunnel className="text-six-mag" size={14} />}
         </div>
         <HiChevronDown
           className={`transition-transform ${

@@ -78,10 +78,10 @@ export function PublicTournamentsMobileList({
               event.preventDefault();
               handleSelect();
             }}
-            className="rounded-xl border border-tournament-dark-accent bg-white p-4 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
+            className="rounded-xl border border-six-ink/15 bg-six-surface p-4 shadow-six-soft"
           >
             <div className="flex items-start justify-between gap-3">
-              <p className="min-w-0 flex-1 text-base font-semibold text-slate-900 line-clamp-2 dark:text-white">
+              <p className="min-w-0 flex-1 text-base font-semibold text-six-ink line-clamp-2">
                 {tournament.title}
               </p>
               <span
@@ -95,18 +95,18 @@ export function PublicTournamentsMobileList({
             </div>
 
             {showStoreColumn && (
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              <p className="mt-2 text-sm text-six-mut">
                 Tienda: {tournament.storeName ?? "-"}
               </p>
             )}
             {showTierColumn && (
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              <p className="mt-2 text-sm text-six-mut">
                 Tipo: {tournament.tierName ?? "-"}
               </p>
             )}
 
             {showPlayersColumn && (
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              <p className="mt-2 text-sm text-six-mut">
                 Jugadores: {tournament.playersCount ?? "-"}
               </p>
             )}
@@ -117,7 +117,7 @@ export function PublicTournamentsMobileList({
                 <Link
                   href={tournamentUrl}
                   title={`Ver torneo ${tournament.title}`}
-                  className="text-sm font-semibold text-purple-700 hover:text-purple-500 dark:text-purple-300 dark:hover:text-purple-200"
+                  className="text-sm font-semibold text-six-mag hover:text-six-mag"
                 >
                   {actionLabel}
                 </Link>

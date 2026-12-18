@@ -7,10 +7,10 @@ export function PikingosInfoSection() {
   return (
     <>
       {/* Referencia modo light: bg-white text-slate-900, texto text-slate-700 y boton text-purple-600 */}
-      <section className="w-full bg-tournament-dark-surface text-white">
+      <section className="mx-3 my-4 overflow-hidden rounded-[2rem] sm:mx-6 lg:mx-8 bg-tournament-dark-surface text-white">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-6 py-16 lg:grid-cols-[1fr_1.1fr] lg:px-10 lg:py-20">
           <div className="space-y-6 text-center lg:text-left">
-            <h2 className="text-2xl font-black uppercase tracking-wide sm:text-4xl">
+            <h2 className="text-3xl font-extrabold leading-none tracking-[-0.04em] sm:text-5xl">
               ¿Por qué jugar Pikingos?
             </h2>
             <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
@@ -25,7 +25,7 @@ export function PikingosInfoSection() {
               target="_blank"
               rel="noreferrer"
               title="Contactar por WhatsApp"
-              className="inline-flex items-center justify-center rounded-lg border border-purple-500 px-6 py-2 text-sm font-semibold uppercase tracking-wide text-purple-300 transition hover:bg-purple-500 hover:text-white"
+              className="inline-flex items-center justify-center rounded-full bg-[#c4a5ff] h-11 px-6 text-sm font-bold text-[#1a0a2e] transition duration-200 hover:-translate-y-0.5 hover:brightness-110"
             >
               Pídelo ya
             </Link>

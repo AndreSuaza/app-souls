@@ -25,8 +25,8 @@ const formatDateTime = (value: string) => {
 
 export function PublicTournamentsDateBadge({ value }: Props) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600 dark:border-tournament-dark-accent dark:bg-tournament-dark-surface dark:text-slate-200">
-      <MdTimer className="text-purple-600 text-sm" />
+    <span className="inline-flex items-center gap-2 rounded-full border border-six-ink/10 bg-six-paper px-3 py-1 text-xs font-semibold text-six-mut">
+      <MdTimer className="text-six-mag text-sm" />
       {formatDateTime(value)}
     </span>
   );

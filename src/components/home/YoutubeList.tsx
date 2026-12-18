@@ -1,35 +1,25 @@
-import React from 'react';
-
 interface YouTubePlaylistProps {
   name: string;
   playlistId: string;
-  height?: string;
-  width?: string;
 }
 
-export const YoutubeList = ({
-  name,
-  playlistId,
-  height = '280px',
-  width = '100%',
-}: YouTubePlaylistProps) => {
+export const YoutubeList = ({ name, playlistId }: YouTubePlaylistProps) => {
   const embedUrl = `https://www.youtube.com/embed/videoseries?list=${playlistId}`;
 
   return (
-    <div className="w-full justify-center my-4 ">
-      
+    <figure>
+      {/* loading="lazy": el reproductor de YouTube pesa mucho y está lejos del primer pantallazo. */}
       <iframe
-        width={width}
-        height={height}
         src={embedUrl}
-        title="YouTube Playlist"
+        title={`Lista de videos de ${name}`}
+        loading="lazy"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
-        className="rounded-xl shadow-lg border-purple-500 border-2"
+        className="aspect-video w-full rounded-2xl bg-six-night shadow-six-soft"
       />
-      <h3 className='uppercase text-2xl font-bold mt-4 text-center'>{name}</h3>
-    </div>
+      <figcaption className="mt-3 text-xl font-bold tracking-tight">
+        {name}
+      </figcaption>
+    </figure>
   );
 };
-
-

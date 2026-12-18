@@ -132,7 +132,7 @@ export const DeckCard = ({
   };
 
   return (
-    <article className="group relative h-full w-full border-2 border-slate-200 bg-transparent rounded-lg shadow-sm transition-all hover:shadow-md dark:border-tournament-dark-border overflow-hidden duration-300 transform-gpu hover:-translate-y-2">
+    <article className="group relative h-full w-full rounded-3xl bg-six-surface shadow-six-soft transition-all hover:shadow-six-pop overflow-hidden duration-300 transform-gpu hover:-translate-y-2">
       {(showLikeButton || showDeleteButton || !mazo.visible) && (
         <>
           {(showDeleteButton || !mazo.visible) && (
@@ -147,7 +147,7 @@ export const DeckCard = ({
                   }}
                   title="Eliminar mazo"
                   aria-label="Eliminar mazo"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-200/80 text-purple-600 transition hover:border-purple-400 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-six-night shadow-six-soft transition hover:scale-105"
                 >
                   <IoTrash className="h-4 w-4" />
                 </button>
@@ -157,7 +157,7 @@ export const DeckCard = ({
                 <span
                   title="Mazo privado"
                   aria-label="Mazo privado"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white/80 text-purple-600 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-six-night shadow-six-soft"
                 >
                   <IoLockClosed className="h-4 w-4" />
                 </span>
@@ -173,10 +173,10 @@ export const DeckCard = ({
                 title="Marcar como favorito"
                 aria-label="Marcar como favorito"
                 className={clsx(
-                  "inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-200/80 px-2 text-purple-700 transition dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200",
+                  "inline-flex h-9 items-center justify-center gap-1 rounded-full bg-white px-2.5 text-[#ff3040] shadow-six-soft transition",
                   disableLikeButton
                     ? "opacity-80"
-                    : "hover:border-purple-400 hover:text-purple-600",
+                    : "hover:scale-105",
                   isPending && "opacity-70 cursor-not-allowed",
                 )}
                 disabled={isPending || disableLikeButton}
@@ -199,7 +199,7 @@ export const DeckCard = ({
                     )}
                   />
                 </span>
-                <span className="text-[10px] font-semibold leading-none">
+                <span className="text-xs font-bold leading-none text-six-night">
                   {likesCount}
                 </span>
               </button>
@@ -210,7 +210,7 @@ export const DeckCard = ({
 
       <Link
         href={href ?? `/mazos/${mazo.id}`}
-        className="flex h-full flex-col rounded-lg"
+        className="flex h-full flex-col rounded-2xl"
         onClick={(event) => onCardClick?.(mazo, event)}
         title={`Ver mazo ${mazo.name}`}
       >
@@ -230,13 +230,13 @@ export const DeckCard = ({
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
         </div>
 
-        <div className="flex flex-1 flex-col bg-slate-200/80 px-3 py-3 shadow-sm dark:bg-tournament-dark-surface/80">
+        <div className="flex flex-1 flex-col bg-six-surface px-3 py-3">
           <div className="flex items-start justify-between gap-3">
-            <h3 className="line-clamp-2 text-xs font-semibold tracking-[0.12em] text-slate-800 dark:text-slate-100">
+            <h3 className="line-clamp-2 text-base font-extrabold leading-tight tracking-[-0.02em] text-six-ink">
               {mazo.name}
             </h3>
             <div className="flex min-w-[96px] justify-end">
-              <div className="rounded-md border border-purple-300 bg-purple-200/70 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-purple-700 dark:border-purple-300/60 dark:bg-purple-300/15 dark:text-purple-100">
+              <div className="rounded-xl border border-six-vio/40 bg-six-vio/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-six-mag">
                 {hasArchetype ? archetypeName : "Sin arquetipo"}
               </div>
             </div>
@@ -244,7 +244,7 @@ export const DeckCard = ({
 
           <div className="mt-auto flex items-end justify-between gap-3 pt-2">
             <div className="space-y-1">
-              <p className="text-xs text-slate-600 dark:text-slate-300">
+              <p className="text-xs text-six-mut">
                 {mazo.user.nickname ? (
                   <span
                     role="link"
@@ -255,7 +255,7 @@ export const DeckCard = ({
                         handleNicknameClick(event);
                       }
                     }}
-                    className="cursor-pointer underline decoration-transparent transition hover:decoration-purple-400 hover:text-purple-600 dark:hover:text-purple-200"
+                    className="cursor-pointer underline decoration-transparent transition hover:decoration-six-vio hover:text-six-mag"
                     title={`Ver perfil de ${nickname}`}
                   >
                     {nickname}
@@ -264,7 +264,7 @@ export const DeckCard = ({
                   nickname
                 )}
               </p>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
+              <p className="text-xs text-six-mut">
                 {formattedDate}
               </p>
             </div>

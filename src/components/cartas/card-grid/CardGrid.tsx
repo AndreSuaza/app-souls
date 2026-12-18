@@ -122,7 +122,7 @@ export const CardGrid = ({
     <>
       <div className="mt-4">
         {cards.length === 0 ? (
-          <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white/80 py-16 text-center text-sm font-semibold text-slate-600 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/60 dark:text-slate-300">
+          <div className="flex items-center justify-center rounded-2xl border border-six-ink/10 bg-six-surface/80 py-16 text-center text-sm font-semibold text-six-mut">
             No se encontraron resultados.
           </div>
         ) : disableAnimations ? (

@@ -2,44 +2,61 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { signOutOnce } from "@/lib/client-sign-out";
+import { useEffect, useRef, useState } from "react";
+import clsx from "clsx";
 import {
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent as ReactMouseEvent,
-} from "react";
-import {
-  IoCloseOutline,
+  IoChevronDown,
   IoLogInOutline,
-  IoMenuSharp,
+  IoLogOutOutline,
+  IoSettingsOutline,
   IoPersonCircleOutline,
 } from "react-icons/io5";
-import { titleFont } from "@/config/fonts";
+import { SixButton } from "@/components/ui/six/SixButton";
 import { Routes, type Route } from "@/models/routes.models";
 import { useUIStore } from "@/store";
 import { getAvatarUrl } from "@/utils/avatar-image";
 
 const visibleRoutes = Routes.filter((route) => route.name !== "");
 
-const routeItemClassName = (route: Route) =>
-  `relative flex h-full items-center px-3 text-sm font-black uppercase tracking-wide transition xl:px-4 ${
-    route.navTone === "gold"
-      ? "text-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.18)] hover:text-yellow-200 hover:drop-shadow-[0_0_14px_rgba(253,224,71,0.32)]"
-      : "hover:text-yellow-400"
-  }`;
+// Una sección está activa si la ruta actual es la suya o la de alguno de sus hijos.
+const isRouteActive = (route: Route, pathname: string): boolean => {
+  if (route.menu?.length) {
+    return route.menu.some((item) => isRouteActive(item, pathname));
+  }
+  if (!route.path || route.external) return false;
+  return pathname === route.path || pathname.startsWith(`${route.path}/`);
+};
+
+const navItemClassName = (isActive: boolean, isOpen: boolean) =>
+  clsx(
+    "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold tracking-tight transition-colors xl:px-3.5",
+    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio",
+    isActive
+      ? "bg-six-ink text-six-paper"
+      : isOpen
+        ? "bg-six-ink/10"
+        : "hover:bg-six-ink/10",
+  );
+
+const dropdownClassName =
+  "min-w-[220px] rounded-2xl bg-six-surface p-2 shadow-six-pop ring-1 ring-six-ink/10 motion-safe:animate-six-drop";
+
+const dropdownItemClassName =
+  "block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold tracking-tight transition-colors hover:bg-six-ink/10 focus-visible:bg-six-ink/10 focus-visible:outline-none";
 
 export const TopMenu = () => {
   const isSideMenuOpen = useUIStore((state) => state.isSideMenuOpen);
   const openMenu = useUIStore((state) => state.openSideMenu);
-  const closeMenu = useUIStore((state) => state.closeSideMenu);
-  const [openRoute, setOpenRoute] = useState<Route | null>(null);
+  const [openRouteName, setOpenRouteName] = useState<string | null>(null);
   const [pinnedRouteName, setPinnedRouteName] = useState<string | null>(null);
   const [openProfile, setOpenProfile] = useState(false);
-  const [dropdownArrowLeft, setDropdownArrowLeft] = useState(0);
   const closeMenuTimeoutRef = useRef<number | null>(null);
+  const navListRef = useRef<HTMLUListElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
+  const pathname = usePathname();
   const { data: session } = useSession();
 
   const adminShortcut = (() => {
@@ -57,31 +74,54 @@ export const TopMenu = () => {
     }
   };
 
+  const closeRouteMenu = () => {
+    clearCloseMenuTimeout();
+    setOpenRouteName(null);
+    setPinnedRouteName(null);
+  };
+
+  // Al salir con el cursor se espera un instante para no cerrar el submenú
+  // mientras se cruza hacia él. Un submenú fijado con clic no se cierra así.
   const scheduleCloseMenu = () => {
     if (pinnedRouteName) return;
 
     clearCloseMenuTimeout();
     closeMenuTimeoutRef.current = window.setTimeout(() => {
-      setOpenRoute(null);
+      setOpenRouteName(null);
       closeMenuTimeoutRef.current = null;
     }, 140);
   };
 
   useEffect(() => {
-    const handleClickOutsideProfile = (event: MouseEvent) => {
-      if (!profileRef.current?.contains(event.target as Node)) {
-        setOpenProfile(false);
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (!profileRef.current?.contains(target)) setOpenProfile(false);
+      if (!navListRef.current?.contains(target)) {
+        setOpenRouteName(null);
+        setPinnedRouteName(null);
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutsideProfile);
-    return () =>
-      document.removeEventListener("mousedown", handleClickOutsideProfile);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpenProfile(false);
+      setOpenRouteName(null);
+      setPinnedRouteName(null);
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   useEffect(() => {
     return () => {
-      clearCloseMenuTimeout();
+      if (closeMenuTimeoutRef.current !== null) {
+        window.clearTimeout(closeMenuTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -89,121 +129,136 @@ export const TopMenu = () => {
     await signOutOnce();
   };
 
-  const openRouteMenu = (route: Route, trigger: HTMLElement) => {
-    if (!route.menu?.length) {
-      setOpenRoute(null);
-      setPinnedRouteName(null);
-      return;
-    }
-
-    const rect = trigger.getBoundingClientRect();
-    setDropdownArrowLeft(rect.left + rect.width / 2);
-    setOpenRoute(route);
-  };
-
-  const closeRouteMenu = () => {
-    setOpenRoute(null);
-    setPinnedRouteName(null);
-  };
-
-  const handleRouteClick = (route: Route, trigger: HTMLElement) => {
-    const isSameOpenRoute = openRoute?.name === route.name;
-    const isPinnedRoute = pinnedRouteName === route.name;
-
-    if (isSameOpenRoute && isPinnedRoute) {
+  const handleRouteClick = (route: Route) => {
+    if (openRouteName === route.name && pinnedRouteName === route.name) {
       closeRouteMenu();
       return;
     }
 
     clearCloseMenuTimeout();
-    openRouteMenu(route, trigger);
+    setOpenRouteName(route.name);
     setPinnedRouteName(route.name);
   };
 
-  const handleDropdownMouseLeave = (event: ReactMouseEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const isLeavingThroughBottom = event.clientY >= rect.bottom - 1;
-
-    if (isLeavingThroughBottom) {
-      closeRouteMenu();
-      return;
-    }
-
-    scheduleCloseMenu();
-  };
-
   return (
-    <header
-      className="sticky top-0 z-50 bg-[#080a0d] text-white shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
-      onMouseLeave={scheduleCloseMenu}
-    >
-      <nav className="relative flex h-[68px] items-center justify-between px-4 sm:px-6 lg:h-[64px] lg:px-8">
-        <div className="flex h-full min-w-0 items-center gap-8">
+    <header className="sticky top-0 z-50 bg-six-paper shadow-[0_1px_0_rgb(var(--six-ink)/0.1)] font-display text-six-ink">
+      <nav
+        aria-label="Navegación principal"
+        className="flex h-[68px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[64px] lg:px-8"
+      >
+        <div className="flex h-full min-w-0 items-center gap-5 xl:gap-8">
           <Link
             href="/"
             title="Ir al inicio"
-            className="group flex min-w-0 items-center gap-3"
-            onMouseEnter={() => {
-              clearCloseMenuTimeout();
-              closeRouteMenu();
-            }}
+            className="flex min-w-0 items-center gap-2.5 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-six-vio"
+            onMouseEnter={closeRouteMenu}
           >
             <Image
               src="/souls-in-xtinction-logo-sm.png"
               alt="Logo Souls In Xtinction"
               title="Souls In Xtinction | TCG"
-              className="h-10 w-10 shrink-0 drop-shadow-[0_0_12px_rgba(147,51,234,0.35)]"
+              className="h-10 w-10 shrink-0"
               width={40}
               height={40}
               priority
             />
-            <span
-              className={`${titleFont.className} max-w-[210px] truncate text-base font-bold tracking-wide antialiased sm:max-w-[260px] sm:text-xl xl:max-w-none`}
-            >
-              Souls In Xtinction | TCG
+            <span className="truncate text-lg font-extrabold tracking-[-0.03em] lg:hidden xl:inline">
+              Souls In Xtinction
             </span>
           </Link>
 
-          <ul className="hidden h-full items-center lg:flex">
+          <ul ref={navListRef} className="hidden h-full items-center gap-0.5 lg:flex">
             {visibleRoutes.map((route) => {
-              const isOpen = openRoute?.name === route.name;
+              const isOpen = openRouteName === route.name;
+              const isActive = isRouteActive(route, pathname);
 
-              return (
-                <li
-                  key={route.name}
-                  className="flex h-full items-center"
-                  onMouseEnter={(event) => {
-                    clearCloseMenuTimeout();
-                    setPinnedRouteName((current) =>
-                      current === route.name ? current : null,
-                    );
-                    openRouteMenu(route, event.currentTarget);
-                  }}
-                >
-                  {route.menu?.length ? (
-                    <button
-                      type="button"
-                      title={`Abrir menu ${route.name}`}
-                      aria-haspopup="menu"
-                      aria-expanded={isOpen}
-                      onClick={(event) =>
-                        handleRouteClick(route, event.currentTarget)
-                      }
-                      className={routeItemClassName(route)}
-                    >
-                      {route.name}
-                    </button>
-                  ) : (
+              if (!route.menu?.length) {
+                return (
+                  <li key={route.name} onMouseEnter={closeRouteMenu}>
                     <Link
                       href={route.path ?? "/"}
                       title={`Ir a ${route.name}`}
                       target={route.external ? "_blank" : undefined}
                       rel={route.external ? "noopener noreferrer" : undefined}
-                      className={routeItemClassName(route)}
-                      onMouseEnter={() => closeRouteMenu()}
+                      aria-current={isActive ? "page" : undefined}
+                      className={navItemClassName(isActive, false)}
                     >
+                      {route.navTone === "gold" && !isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="h-2 w-2 rounded-full bg-six-pink"
+                        />
+                      )}
                       {route.name}
                     </Link>
+                  </li>
+                );
+              }
+
+              return (
+                <li
+                  key={route.name}
+                  className="relative flex h-full items-center"
+                  onMouseEnter={() => {
+                    clearCloseMenuTimeout();
+                    setPinnedRouteName((current) =>
+                      current === route.name ? current : null,
+                    );
+                    setOpenRouteName(route.name);
+                  }}
+                  onMouseLeave={scheduleCloseMenu}
+                >
+                  <button
+                    type="button"
+                    title={`Abrir menú ${route.name}`}
+                    aria-expanded={isOpen}
+                    onClick={() => handleRouteClick(route)}
+                    className={navItemClassName(isActive, isOpen)}
+                  >
+                    {route.name}
+                    <IoChevronDown
+                      aria-hidden="true"
+                      className={clsx(
+                        "h-3.5 w-3.5 transition-transform duration-200",
+                        isOpen && "rotate-180",
+                      )}
+                    />
+                  </button>
+
+                  {isOpen && (
+                    <div className="absolute left-0 top-full z-10 -mt-2 pt-1">
+                      <ul className={dropdownClassName}>
+                        {route.menu.map((item) =>
+                          item.path ? (
+                            <li key={item.name}>
+                              <Link
+                                href={item.path}
+                                title={`Ir a ${item.name}`}
+                                target={item.external ? "_blank" : undefined}
+                                rel={
+                                  item.external
+                                    ? "noopener noreferrer"
+                                    : undefined
+                                }
+                                onClick={closeRouteMenu}
+                                aria-current={
+                                  isRouteActive(item, pathname)
+                                    ? "page"
+                                    : undefined
+                                }
+                                className={clsx(
+                                  dropdownItemClassName,
+                                  isRouteActive(item, pathname) &&
+                                    "bg-six-ink/10",
+                                )}
+                              >
+                                {item.name}
+                              </Link>
+                            </li>
+                          ) : null,
+                        )}
+                      </ul>
+                    </div>
                   )}
                 </li>
               );
@@ -217,10 +272,9 @@ export const TopMenu = () => {
               <button
                 type="button"
                 onClick={() => setOpenProfile((current) => !current)}
-                onMouseEnter={() => closeRouteMenu()}
-                className="flex items-center gap-2 rounded-full border border-purple-500/40 bg-purple-950/40 px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition hover:border-yellow-400 hover:text-yellow-400"
-                title="Abrir menu de cuenta"
-                aria-haspopup="menu"
+                onMouseEnter={closeRouteMenu}
+                className="flex h-10 items-center gap-2 rounded-full bg-six-surface pl-1.5 pr-3.5 text-sm font-bold tracking-tight ring-1 ring-six-ink/15 transition hover:ring-six-ink/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
+                title="Abrir menú de cuenta"
                 aria-expanded={openProfile}
               >
                 {session.user.image ? (
@@ -228,12 +282,12 @@ export const TopMenu = () => {
                     src={getAvatarUrl(session.user.image)}
                     alt="Imagen de perfil"
                     title={`Avatar de ${session.user.nickname ?? "usuario"}`}
-                    className="h-7 w-7 rounded-full border border-purple-400/50 object-cover"
+                    className="h-7 w-7 rounded-full object-cover"
                     width={56}
                     height={56}
                   />
                 ) : (
-                  <IoPersonCircleOutline className="h-6 w-6" />
+                  <IoPersonCircleOutline className="h-7 w-7" />
                 )}
                 <span className="max-w-[120px] truncate">
                   {session.user.nickname ?? "Cuenta"}
@@ -241,14 +295,20 @@ export const TopMenu = () => {
               </button>
 
               {openProfile && (
-                <ul className="absolute right-0 top-full mt-3 w-48 overflow-hidden rounded-xl border border-purple-700/60 bg-[#050507] py-2 shadow-2xl shadow-black/50">
+                <ul
+                  className={clsx(
+                    dropdownClassName,
+                    "absolute right-0 top-full mt-2",
+                  )}
+                >
                   <li>
                     <Link
                       href="/perfil"
                       title="Ir a tu perfil"
                       onClick={() => setOpenProfile(false)}
-                      className="block px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-purple-950/60 hover:text-yellow-400"
+                      className={clsx(dropdownItemClassName, "flex items-center gap-2.5")}
                     >
+                      <IoPersonCircleOutline className="h-5 w-5 shrink-0" />
                       Tu perfil
                     </Link>
                   </li>
@@ -258,8 +318,9 @@ export const TopMenu = () => {
                         href={adminShortcut.href}
                         title={`Ir a ${adminShortcut.label}`}
                         onClick={() => setOpenProfile(false)}
-                        className="block px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-purple-950/60 hover:text-yellow-400"
+                        className={clsx(dropdownItemClassName, "flex items-center gap-2.5")}
                       >
+                        <IoSettingsOutline className="h-5 w-5 shrink-0" />
                         {adminShortcut.label}
                       </Link>
                     </li>
@@ -269,8 +330,12 @@ export const TopMenu = () => {
                       type="button"
                       onClick={handleSignOut}
                       title="Cerrar sesión"
-                      className="block w-full px-4 py-2 text-left text-sm font-semibold text-slate-200 transition hover:bg-purple-950/60 hover:text-yellow-400"
+                      className={clsx(
+                        dropdownItemClassName,
+                        "flex items-center gap-2.5 text-red-600 dark:text-red-300",
+                      )}
                     >
+                      <IoLogOutOutline className="h-5 w-5 shrink-0" />
                       Cerrar sesión
                     </button>
                   </li>
@@ -278,87 +343,33 @@ export const TopMenu = () => {
               )}
             </div>
           ) : (
-            <Link
+            <SixButton
               href="/auth/login"
               title="Iniciar sesión"
-              className="inline-flex items-center gap-2 rounded-full border border-yellow-400/70 bg-yellow-400 px-4 py-2 text-xs font-black uppercase tracking-wide text-black transition hover:bg-yellow-300"
-              onMouseEnter={() => closeRouteMenu()}
+              size="sm"
+              icon={<IoLogInOutline />}
+              onClick={closeRouteMenu}
             >
-              <IoLogInOutline className="h-4 w-4" />
               Iniciar sesión
-            </Link>
+            </SixButton>
           )}
         </div>
 
         <button
           type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-purple-800/70 text-white transition hover:border-yellow-400 hover:text-yellow-400 lg:hidden"
-          onClick={isSideMenuOpen ? closeMenu : openMenu}
-          title={isSideMenuOpen ? "Cerrar menu" : "Abrir menu"}
-          aria-label={isSideMenuOpen ? "Cerrar menu" : "Abrir menu"}
+          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-six-surface pl-1.5 pr-3.5 text-sm font-bold tracking-tight ring-1 ring-six-ink/15 transition hover:ring-six-ink/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio lg:hidden"
+          onClick={openMenu}
+          title="Abrir menú"
+          aria-haspopup="dialog"
           aria-expanded={isSideMenuOpen}
         >
-          <span className="relative flex h-7 w-7 items-center justify-center">
-            <IoMenuSharp
-              className={`absolute h-7 w-7 transition duration-200 ${
-                isSideMenuOpen
-                  ? "rotate-90 scale-75 opacity-0"
-                  : "rotate-0 scale-100 opacity-100"
-              }`}
-            />
-            <IoCloseOutline
-              className={`absolute h-7 w-7 transition duration-200 ${
-                isSideMenuOpen
-                  ? "rotate-0 scale-100 opacity-100"
-                  : "-rotate-90 scale-75 opacity-0"
-              }`}
-            />
-          </span>
+          <span
+            aria-hidden="true"
+            className="h-7 w-7 rounded-full bg-six-pink"
+          />
+          Menú
         </button>
       </nav>
-
-      {openRoute?.menu?.length && (
-        <span className="absolute inset-x-0 bottom-0 hidden h-0.5 bg-yellow-400 lg:block" />
-      )}
-
-      {openRoute?.menu?.length && (
-        <div
-          role="menu"
-          onMouseEnter={clearCloseMenuTimeout}
-          onMouseLeave={handleDropdownMouseLeave}
-          className="absolute inset-x-0 top-full hidden bg-black px-8 py-8 shadow-2xl shadow-black/60 lg:block"
-        >
-          <span
-            className="absolute top-0 h-0 w-0 -translate-x-1/2 -translate-y-full border-x-[12px] border-b-[12px] border-x-transparent border-b-yellow-400"
-            style={{ left: `${dropdownArrowLeft}px` }}
-          />
-          <div className="mx-auto max-w-6xl">
-            <div className="mb-4 inline-block">
-              <p className="text-base uppercase tracking-wide text-white">
-                {openRoute.name}
-              </p>
-              <span className="mt-1 block h-0.5 w-8 bg-yellow-400" />
-            </div>
-
-            <ul className="flex max-w-xs flex-col gap-3">
-              {openRoute.menu.map((item) =>
-                item.path ? (
-                  <li key={item.name}>
-                    <Link
-                      href={item.path}
-                      title={`Ir a ${item.name}`}
-                      onClick={() => closeRouteMenu()}
-                      className="text-base font-semibold text-slate-300 transition hover:text-yellow-400"
-                    >
-                      {item.name}
-                    </Link>
-                  </li>
-                ) : null,
-              )}
-            </ul>
-          </div>
-        </div>
-      )}
     </header>
   );
 };

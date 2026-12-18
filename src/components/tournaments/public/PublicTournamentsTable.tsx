@@ -50,9 +50,9 @@ export function PublicTournamentsTable({
   const router = useRouter();
 
   return (
-    <div className="hidden overflow-hidden rounded-xl border border-tournament-dark-accent bg-white shadow-sm dark:border-tournament-dark-accent dark:bg-tournament-dark-surface md:block">
+    <div className="hidden overflow-hidden rounded-xl border border-six-ink/15 bg-six-surface shadow-six-soft md:block">
       <table className="w-full text-left text-xs">
-        <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 dark:bg-tournament-dark-header dark:text-slate-400">
+        <thead className="bg-six-paper text-xs font-label text-six-mut">
           <tr className="text-xs">
             <th className="px-3 py-4">Evento</th>
             {showTierColumn && <th className="px-3 py-4">Tipo</th>}
@@ -65,7 +65,7 @@ export function PublicTournamentsTable({
             )}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200 dark:divide-tournament-dark-accent">
+        <tbody className="divide-y divide-six-ink/10">
           {tournaments.map((tournament) => {
             const status = statusConfig[tournament.status];
             const tournamentUrl = `/torneos/${tournament.id}`;
@@ -92,14 +92,14 @@ export function PublicTournamentsTable({
                   event.preventDefault();
                   handleSelect();
                 }}
-                className="cursor-pointer transition-colors hover:bg-slate-50 focus-within:bg-slate-50 dark:hover:bg-tournament-dark-muted dark:focus-within:bg-tournament-dark-muted"
+                className="cursor-pointer transition-colors hover:bg-six-ink/10 focus-within:bg-six-ink/10"
               >
-                <td className="px-3 py-4 text-base font-semibold text-slate-900 dark:text-white">
+                <td className="px-3 py-4 text-base font-semibold text-six-ink">
                   {isPublicView ? (
                     <Link
                       href={tournamentUrl}
                       title={`Ver torneo ${tournament.title}`}
-                      className="hover:text-purple-600 dark:hover:text-purple-300"
+                      className="hover:text-six-mag"
                     >
                       {tournament.title}
                     </Link>
@@ -108,12 +108,12 @@ export function PublicTournamentsTable({
                   )}
                 </td>
                 {showTierColumn && (
-                  <td className="px-3 py-4 text-sm text-slate-600 dark:text-slate-300">
+                  <td className="px-3 py-4 text-sm text-six-mut">
                     {tournament.tierName ?? "-"}
                   </td>
                 )}
                 {showStoreColumn && (
-                  <td className="px-3 py-4 text-sm text-slate-600 dark:text-slate-300">
+                  <td className="px-3 py-4 text-sm text-six-mut">
                     {tournament.storeName ?? "-"}
                   </td>
                 )}
@@ -131,7 +131,7 @@ export function PublicTournamentsTable({
                   </span>
                 </td>
                 {showPlayersColumn && (
-                  <td className="px-3 py-4 text-sm text-slate-600 dark:text-slate-300">
+                  <td className="px-3 py-4 text-sm text-six-mut">
                     {tournament.playersCount ?? "-"}
                   </td>
                 )}
@@ -140,7 +140,7 @@ export function PublicTournamentsTable({
                     <Link
                       href={tournamentUrl}
                       title={`Ver torneo ${tournament.title}`}
-                      className="text-purple-700 font-semibold hover:text-purple-500 dark:text-purple-300 dark:hover:text-purple-200"
+                      className="text-six-mag font-semibold hover:text-six-mag"
                     >
                       {actionLabel}
                     </Link>

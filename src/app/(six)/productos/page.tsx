@@ -1,5 +1,6 @@
 import { getProductsPagination } from "@/actions";
 import { ProductGrid } from "@/components/productos/product-grid/ProductGrid";
+import { SixPageHeader } from "@/components/ui/six/SixPageHeader";
 import { Metadata } from "next";
 
 export const revalidate = 300;
@@ -40,11 +41,16 @@ export const metadata: Metadata = {
 
 export default async function ProductosPage() {
   const products = await getProductsPagination();
+  const visibleCount = products.filter((product) => product.show).length;
 
   return (
-    <>
-      <h1 className="sr-only">Catalogo de productos</h1>
+    <div className="bg-six-paper font-display text-six-ink">
+      <SixPageHeader
+        title="Productos"
+        tag={`${visibleCount} ${visibleCount === 1 ? "producto" : "productos"}`}
+        description="Expansiones y mazos listos para jugar. Consíguelos en los hobby centers oficiales."
+      />
       <ProductGrid products={products} />
-    </>
+    </div>
   );
 }

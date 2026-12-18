@@ -3,6 +3,8 @@ import { FaFacebookF, FaWhatsapp } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import type { PublicNewsCard, PublicNewsDetail } from "@/interfaces";
 import { MarkdownContent } from "@/components/ui/markdown/MarkdownContent";
+import { SixSectionHeading } from "@/components/ui/six/SixSectionHeading";
+import { SixTag } from "@/components/ui/six/SixTag";
 import { NewsCarousel } from "./NewsCarousel";
 import { newsImageFallbacks } from "@/models/media-fallbacks.models";
 import { FallbackImage } from "@/components/ui/image/FallbackImage";
@@ -41,96 +43,100 @@ export const PublicNewsDetailView = ({ news, recommended }: Props) => {
     shareUrl,
   )}`;
   const shareButtonClass =
-    "inline-flex h-8 w-8 items-center justify-center rounded-md border border-purple-300/70 bg-purple-100/70 text-purple-700 shadow-sm transition hover:border-purple-400 hover:text-purple-800 dark:border-purple-300/60 dark:bg-purple-300/15 dark:text-purple-100";
+    "grid h-10 w-10 place-items-center rounded-full shadow-six-soft transition duration-200 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio";
 
   return (
-    <div className="bg-slate-50 text-slate-900 dark:bg-tournament-dark-bg dark:text-white">
-      <div className="relative w-full overflow-hidden h-[calc(100vh-4.5rem)]">
-        <FallbackImage
-          src={news.featuredImage}
-          fallbackSrc={newsImageFallbacks.banners}
-          alt={news.title}
-          title={news.title}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-transparent to-transparent dark:from-tournament-dark-bg/90" />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/10 to-transparent dark:from-tournament-dark-bg/95" />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-            <div className="flex flex-col items-center gap-3 text-center text-white">
-              <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-100/90">
-                <span className="inline-flex cursor-default items-center rounded-full border border-purple-300/60 bg-purple-600/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white shadow-sm">
-                  {categoryLabel}
-                </span>
-                <span>{formattedDate}</span>
-              </div>
-              <h1 className="text-3xl font-extrabold uppercase tracking-wide md:text-5xl">
-                {news.title}
-              </h1>
-            </div>
+    <article className="bg-six-paper font-display text-six-ink">
+      <header className="mx-auto w-full max-w-5xl px-4 pt-10 sm:px-6 lg:px-8 lg:pt-14">
+        <Link
+          href="/noticias"
+          title="Volver a noticias"
+          className="font-label text-xs underline decoration-six-pink decoration-2 underline-offset-4 hover:text-six-mag"
+        >
+          Todas las noticias
+        </Link>
+        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+          <SixTag>{categoryLabel}</SixTag>
+          <span className="font-label text-xs text-six-mut">
+            {formattedDate}
+          </span>
+        </div>
+        <h1 className="mt-3 text-[clamp(2.25rem,6vw,4.5rem)] font-extrabold leading-[1] tracking-[-0.05em] motion-safe:animate-six-wipe">
+          {news.title}
+        </h1>
+        <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          {news.subtitle ? (
+            <p className="max-w-2xl text-xl text-six-mut md:text-2xl">
+              {news.subtitle}
+            </p>
+          ) : (
+            <span />
+          )}
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href={whatsappShareLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Compartir en WhatsApp"
+              aria-label="Compartir en WhatsApp"
+              className={`${shareButtonClass} bg-[#25d366] text-white`}
+            >
+              <FaWhatsapp className="h-4 w-4" />
+            </Link>
+            <Link
+              href={facebookShareLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Compartir en Facebook"
+              aria-label="Compartir en Facebook"
+              className={`${shareButtonClass} bg-[#1877f2] text-white`}
+            >
+              <FaFacebookF className="h-4 w-4" />
+            </Link>
+            <Link
+              href={xShareLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Compartir en X"
+              aria-label="Compartir en X"
+              className={`${shareButtonClass} bg-black text-white`}
+            >
+              <FaXTwitter className="h-4 w-4" />
+            </Link>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-10 sm:px-6 lg:px-8">
-        <div className="space-y-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <h2 className="text-xl font-medium text-slate-900 dark:text-white md:text-2xl">
-              {news.subtitle}
-            </h2>
-            <div className="flex items-center gap-2">
-              <Link
-                href={whatsappShareLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Compartir en WhatsApp"
-                aria-label="Compartir en WhatsApp"
-                className={shareButtonClass}
-              >
-                <FaWhatsapp className="h-4 w-4" />
-              </Link>
-              <Link
-                href={facebookShareLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Compartir en Facebook"
-                aria-label="Compartir en Facebook"
-                className={shareButtonClass}
-              >
-                <FaFacebookF className="h-4 w-4" />
-              </Link>
-              <Link
-                href={xShareLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Compartir en X"
-                aria-label="Compartir en X"
-                className={shareButtonClass}
-              >
-                <FaXTwitter className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-
-          <hr className="border-slate-200 dark:border-tournament-dark-border" />
-
-          <MarkdownContent
-            content={news.content}
-            className="text-base md:text-lg"
+      <div className="mx-auto mt-8 w-full max-w-6xl px-3 sm:px-6 lg:px-8">
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[2rem] bg-six-ink/5 shadow-six-pop lg:rounded-[3rem]">
+          <FallbackImage
+            src={news.featuredImage}
+            fallbackSrc={newsImageFallbacks.banners}
+            alt={news.title}
+            title={news.title}
+            fill
+            priority
+            sizes="(min-width: 1152px) 1152px, 100vw"
+            className="object-cover"
           />
         </div>
-
-        <div className="mt-16 space-y-8">
-          <hr className="border-slate-200 dark:border-tournament-dark-border" />
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
-            Otras noticias
-          </h2>
-          <NewsCarousel items={recommended} />
-        </div>
       </div>
-    </div>
+
+      <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:py-14">
+        <MarkdownContent
+          content={news.content}
+          className="text-base md:text-lg"
+        />
+      </div>
+
+      <section className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <SixSectionHeading
+          title="Otras noticias"
+          linkLabel="Ver todas las noticias"
+          linkHref="/noticias"
+        />
+        <NewsCarousel items={recommended} />
+      </section>
+    </article>
   );
 };

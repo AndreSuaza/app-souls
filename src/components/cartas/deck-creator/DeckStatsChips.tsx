@@ -16,13 +16,13 @@ interface DeckStatsChipsProps {
 
 export const DeckStatsChips = ({ stats }: DeckStatsChipsProps) => {
   const statItemBaseClass =
-    "flex items-center gap-1 rounded-md border border-l-4 border-slate-200 bg-white/80 px-2 py-1 text-[11px] sm:text-xs font-semibold text-slate-700 dark:border-slate-700/70 dark:bg-slate-950/80 dark:text-slate-100";
+    "flex items-center gap-1 rounded-md border border-l-4 border-six-ink/10 bg-six-surface/80 px-2 py-1 text-[11px] sm:text-xs font-semibold text-six-ink";
   const statItems = [
     {
       key: "T",
       value: stats.total,
       borderClass: "border-l-slate-300 dark:border-l-slate-100",
-      textClass: "text-slate-700 dark:text-slate-100",
+      textClass: "text-six-ink",
     },
     {
       key: "U",
@@ -34,7 +34,7 @@ export const DeckStatsChips = ({ stats }: DeckStatsChipsProps) => {
       key: "C",
       value: stats.con,
       borderClass: "border-l-purple-500 dark:border-l-purple-400",
-      textClass: "text-purple-600 dark:text-purple-300",
+      textClass: "text-six-mag",
     },
     {
       key: "A",

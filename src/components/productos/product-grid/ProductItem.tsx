@@ -1,85 +1,149 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { Product } from "../../../interfaces/products.interface";
-import { toProductImageUrl } from "@/utils/asset-path";
+import clsx from "clsx";
+import type { Product } from "@/interfaces/products.interface";
+import { resolveProductImage } from "@/utils/product-image";
 
 interface Props {
   product: Product;
+  // Posición en la lista: decide el color del fondo de la imagen.
+  index?: number;
+  // La tarjeta destacada ocupa más espacio y muestra la descripción.
+  featured?: boolean;
 }
 
-const resolveProductImage = (value?: string | null) => {
-  if (!value) return null;
-  if (value.startsWith("http") || value.startsWith("/")) return value;
-  const assetCandidate = value.includes("/")
-    ? value
-    : `products/${value}.webp`;
-  const resolved = toProductImageUrl(assetCandidate);
-  if (resolved.startsWith("http") || resolved.startsWith("/")) return resolved;
-  return `/products/${value}.webp`;
-};
+// Las fotos de producto traen fondo gris propio. Un velo de color en modo
+// multiplicar lo tiñe sin tapar la caja, y al alternarlo la cuadrícula
+// deja de ser una pared uniforme.
+const tintClassNames = [
+  "from-six-vio/45 to-six-pink/35",
+  "from-six-grn/50 to-six-vio/30",
+  "from-six-yel/60 to-six-pink/35",
+  "from-six-pink/45 to-six-yel/45",
+];
 
-export const ProductItem = ({ product }: Props) => {
+const formatPrice = (price?: number | null) =>
+  typeof price === "number" && price > 0
+    ? `$${price.toLocaleString("es-CO")}`
+    : null;
+
+export const ProductItem = ({
+  product,
+  index = 0,
+  featured = false,
+}: Props) => {
   const imageUrl = resolveProductImage(product.ProductImage[0]?.url ?? null);
-  const priceText =
-    typeof product.price === "number"
-      ? `$${product.price.toLocaleString("es-CO")}`
-      : "Sin precio";
-  const releaseText = product.releaseDate
-    ? product.releaseDate.toUpperCase()
-    : "SIN FECHA";
+  const priceText = formatPrice(product.price);
 
-  return (
-    <Link
-      href={`/productos/${product.url}`}
-      className="group block h-full"
-      aria-label={`Ver producto ${product.name}`}
-      title={`Ver producto ${product.name}`}
-    >
-      <article className="flex max-w-72 h-full flex-col overflow-hidden rounded-lg border border-tournament-dark-accent bg-white shadow-md transition duration-300 hover:-translate-y-1 hover:border-purple-400 hover:shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-        <div className="relative flex h-64 items-center justify-center bg-slate-100 dark:bg-tournament-dark-muted">
+  if (featured) {
+    return (
+      <Link
+        href={`/productos/${product.url}`}
+        title={`Ver producto ${product.name}`}
+        className="group relative isolate grid h-full overflow-hidden rounded-[2rem] bg-six-pulse text-white shadow-six-pop transition duration-300 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-ink md:grid-cols-2"
+      >
+        <span
+          aria-hidden="true"
+          className="absolute -left-16 -top-16 -z-10 h-64 w-64 rounded-full bg-six-night opacity-60 blur-[50px]"
+        />
+        <span className="flex flex-col justify-end gap-3 p-6 md:p-8">
+          <span className="w-fit -rotate-2 rounded-md bg-six-yel px-2 py-1 font-label text-[11px] leading-none text-six-night">
+            Lo más nuevo
+          </span>
+          <span className="block text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] md:text-5xl">
+            {product.name}
+          </span>
+          {product.description ? (
+            <span className="line-clamp-3 text-base text-white/85">
+              {product.description}
+            </span>
+          ) : null}
+          <span className="mt-1 flex flex-wrap items-center gap-2 font-label text-xs">
+            {priceText ? (
+              <span className="rounded-full bg-six-yel px-3 py-1.5 text-sm font-bold text-six-night">
+                {priceText}
+              </span>
+            ) : null}
+            <span className="rounded-full bg-six-night/40 px-3 py-1.5">
+              {product.releaseDate}
+            </span>
+            {product.numberCards > 0 ? (
+              <span className="rounded-full bg-six-night/40 px-3 py-1.5">
+                {product.numberCards} cartas
+              </span>
+            ) : null}
+          </span>
+        </span>
+        <span className="relative order-first m-3 block min-h-[240px] overflow-hidden rounded-[1.5rem] md:order-none md:min-h-[340px]">
           {imageUrl ? (
             <Image
               src={imageUrl}
               alt={product.name}
               title={product.name}
-              className="object-contain"
               fill
-              sizes="(min-width: 1280px) 288px, (min-width: 768px) 30vw, (min-width: 640px) 45vw, 90vw"
+              priority
+              sizes="(min-width: 768px) 40vw, 90vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
+              unoptimized
+            />
+          ) : null}
+        </span>
+      </Link>
+    );
+  }
+
+  return (
+    <Link
+      href={`/productos/${product.url}`}
+      title={`Ver producto ${product.name}`}
+      className="group flex h-full flex-col rounded-[1.75rem] bg-six-surface p-2.5 shadow-six-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-six-pop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
+    >
+      <span className="relative block">
+        <span className="relative block aspect-square overflow-hidden rounded-[1.25rem] bg-six-ink/5">
+          {imageUrl ? (
+            <Image
+              src={imageUrl}
+              alt={product.name}
+              title={product.name}
+              fill
+              sizes="(min-width: 1280px) 300px, (min-width: 768px) 30vw, (min-width: 640px) 45vw, 90vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-110"
               unoptimized
             />
           ) : (
-            <span className="text-xs text-slate-400 dark:text-slate-500">
+            <span className="absolute inset-0 grid place-items-center font-label text-xs text-six-mut">
               Sin imagen
             </span>
           )}
-        </div>
-
-        <div className="flex flex-1 flex-col gap-3 bg-gradient-to-b from-white to-slate-50 p-4 text-center dark:from-tournament-dark-surface dark:to-tournament-dark-muted-strong space-y-4">
-          <h3 className="min-h-[56px] text-sm font-semibold uppercase tracking-[0.2em] text-slate-800 dark:text-slate-100 md:text-base">
-            {product.name}
-          </h3>
-
-          <div className="border-t border-slate-200/80 pt-4 text-xs uppercase tracking-[0.2em] text-slate-500 dark:border-tournament-dark-border dark:text-slate-400">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-4">
-              <div className="flex flex-col text-left gap-1">
-                <span>Precio</span>
-                <span className="text-base font-bold text-purple-600 dark:text-purple-300">
-                  {priceText}
-                </span>
-              </div>
-              <span className="h-10 w-px bg-slate-200 dark:bg-tournament-dark-border" />
-              <div className="flex flex-col text-right gap-1">
-                <span>Lanzamiento</span>
-                <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                  {releaseText}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </article>
+          <span
+            aria-hidden="true"
+            className={clsx(
+              "absolute inset-0 bg-gradient-to-br mix-blend-multiply transition-opacity duration-500 group-hover:opacity-40",
+              tintClassNames[index % tintClassNames.length],
+            )}
+          />
+        </span>
+        {priceText ? (
+          <span className="absolute -bottom-3 right-3 rotate-3 rounded-full bg-six-yel px-3 py-1.5 font-label text-sm font-bold text-six-night shadow-six-btn transition-transform duration-200 ease-[cubic-bezier(.3,1.6,.5,1)] group-hover:-rotate-6 group-hover:scale-110">
+            {priceText}
+          </span>
+        ) : null}
+      </span>
+      <span className="flex flex-1 flex-col gap-2 px-2 pb-2 pt-5">
+        <span className="block text-xl font-extrabold leading-tight tracking-[-0.03em]">
+          {product.name}
+        </span>
+        <span className="mt-auto flex flex-wrap gap-1.5 font-label text-[11px] text-six-mut">
+          <span className="rounded-full bg-six-ink/5 px-2.5 py-1">
+            {product.releaseDate || "Sin fecha"}
+          </span>
+          {product.numberCards > 0 ? (
+            <span className="rounded-full bg-six-ink/5 px-2.5 py-1">
+              {product.numberCards} cartas
+            </span>
+          ) : null}
+        </span>
+      </span>
     </Link>
   );
 };

@@ -221,8 +221,8 @@ const BracketPlayerSlot = ({
           : hasWon && winnerVariant === "p2"
             ? "bg-rose-50 text-rose-900 dark:bg-rose-500/15 dark:text-rose-100"
             : player.isPlaceholder
-              ? "bg-slate-100 text-slate-500 dark:bg-tournament-dark-muted/70 dark:text-slate-400"
-              : "bg-slate-50 text-slate-800 dark:bg-tournament-dark-muted/60 dark:text-slate-200",
+              ? "bg-six-paper text-six-mut"
+              : "bg-six-paper text-six-ink",
         editable && !player.isPlaceholder && "touch-none cursor-grab active:cursor-grabbing",
         isOver && editable && "ring-2 ring-inset ring-amber-400",
         isDragging && "z-20 opacity-40",
@@ -257,7 +257,7 @@ const BracketPlayerSlot = ({
           target="_blank"
           rel="noopener noreferrer"
           title={`Ver perfil de ${player.nickname}`}
-          className="block min-w-0 flex-1 truncate transition hover:text-purple-600 dark:hover:text-purple-200"
+          className="block min-w-0 flex-1 truncate transition hover:text-six-mag"
         >
           {player.nickname}
         </Link>
@@ -333,10 +333,10 @@ const TopCutMatch = ({
   return (
     <div
       className={clsx(
-        "relative w-full overflow-hidden rounded-lg border shadow-sm",
+        "relative w-full overflow-hidden rounded-2xl border shadow-six-soft",
         isPending
-          ? "border-dashed border-slate-300 bg-slate-100/70 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/40"
-          : "border-purple-200 bg-purple-50/70 dark:border-purple-500/25 dark:bg-purple-500/10",
+          ? "border-dashed border-six-ink/10 bg-six-paper"
+          : "border-six-vio/40 bg-six-vio/10",
       )}
     >
       <div
@@ -349,7 +349,7 @@ const TopCutMatch = ({
               : "min-h-[92px]",
         )}
       >
-        <div className="divide-y divide-slate-200 dark:divide-tournament-dark-border">
+        <div className="divide-y divide-six-ink/10">
           <BracketPlayerSlot
             matchId={match?.id}
             slot="player1"
@@ -368,7 +368,7 @@ const TopCutMatch = ({
           />
         </div>
 
-        <div className="flex w-[44px] min-w-[44px] max-w-[44px] flex-col divide-y divide-slate-800 bg-slate-950 text-center text-sm font-bold text-white">
+        <div className="flex w-[44px] min-w-[44px] max-w-[44px] flex-col divide-y divide-six-ink/25 bg-six-night text-center text-sm font-bold text-white">
           <div className="flex h-1/2 items-center justify-center">
             {match?.result ? (player1Won ? "1" : "0") : "-"}
           </div>
@@ -547,7 +547,7 @@ export const TopCutBracket = ({
 
   if (!hasBracket) {
     return (
-      <section className="min-w-0 max-w-full rounded-xl border border-dashed border-tournament-dark-accent bg-white p-5 text-sm text-slate-500 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-300">
+      <section className="min-w-0 max-w-full rounded-xl border border-dashed border-six-ink/15 bg-six-surface p-5 text-sm text-six-mut">
         {bracketType === "elimination"
           ? "El bracket de eliminación se habilitará cuando el admin lo genere."
           : "El bracket Top 8 se habilitara cuando finalice la última ronda suiza."}
@@ -558,7 +558,7 @@ export const TopCutBracket = ({
   const bracketContent = (fullscreen = false) => (
     <section
       className={clsx(
-        "w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-tournament-dark-accent bg-white p-4 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface sm:p-5",
+        "w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-six-ink/15 bg-six-surface p-4 shadow-six-soft sm:p-5",
         fullscreen && "flex h-full flex-col",
       )}
     >
@@ -569,10 +569,10 @@ export const TopCutBracket = ({
         )}
       >
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-amber-600 dark:text-amber-300">
+          <p className="text-xs font-label text-amber-600 dark:text-amber-300">
             {bracketType === "elimination" ? "Eliminación directa" : "Top 8"}
           </p>
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+          <h3 className="text-lg font-bold text-six-ink">
             {bracketType === "elimination"
               ? "Bracket de eliminación"
               : "Bracket eliminatorio"}
@@ -580,21 +580,21 @@ export const TopCutBracket = ({
         </div>
         {canEdit && saveStatus !== "idle" && (
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            <span className="text-slate-500 dark:text-slate-300">
+            <span className="text-six-mut">
               {saveStatus === "saving" && "Guardando bracket..."}
               {saveStatus === "saved" && "Bracket guardado"}
               {saveStatus === "error" && "No se pudo guardar; revisa el bracket"}
             </span>
           </div>
         )}
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 text-xs font-semibold text-slate-500 dark:text-slate-300">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 text-xs font-semibold text-six-mut">
           {champion && (
             <Link
               href={`/perfil/${encodeURIComponent(champion.playerNickname)}`}
               target="_blank"
               rel="noopener noreferrer"
               title={`Ver perfil de ${champion.playerNickname}`}
-              className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-emerald-700 transition hover:border-purple-300 hover:text-purple-700 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:border-purple-300 dark:hover:text-purple-200"
+              className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-emerald-700 transition hover:border-six-vio/40 hover:text-six-mag dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-200"
             >
               Campeón: {champion.playerNickname}
             </Link>
@@ -605,7 +605,7 @@ export const TopCutBracket = ({
               onClick={() => setIsFullscreen(true)}
               title="Ver bracket en pantalla completa"
               aria-label="Ver bracket en pantalla completa"
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-purple-300 bg-purple-50 px-3 text-purple-700 transition hover:border-purple-500 hover:bg-purple-100 dark:border-purple-400/40 dark:bg-purple-500/10 dark:text-purple-100 dark:hover:bg-purple-500/20"
+              className="inline-flex h-9 items-center gap-2 rounded-2xl border border-six-vio/40 bg-six-vio/10 px-3 text-six-mag transition hover:border-six-vio hover:bg-six-vio/10"
             >
               <FiMaximize2 className="h-4 w-4" />
             </button>
@@ -652,7 +652,7 @@ export const TopCutBracket = ({
                     "truncate text-center text-sm font-semibold",
                     round?.id === rounds[rounds.length - 1]?.id
                       ? "text-amber-500 dark:text-amber-300"
-                      : "text-purple-700 dark:text-purple-200",
+                      : "text-six-mag",
                   )}
                 >
                   {round && isEliminationStage(round.stage)
@@ -694,7 +694,7 @@ export const TopCutBracket = ({
                         <span
                           aria-hidden="true"
                           className={clsx(
-                            "absolute top-1/2 h-px w-4 bg-purple-300/80 dark:bg-purple-300/70",
+                            "absolute top-1/2 h-px w-4 bg-six-vio/10",
                             side === "left" ? "-right-4" : "-left-4",
                           )}
                         />
@@ -704,7 +704,7 @@ export const TopCutBracket = ({
                         <span
                           aria-hidden="true"
                           className={clsx(
-                            "absolute top-1/2 h-[calc(100%+12px)] w-px bg-purple-300/80 dark:bg-purple-300/70",
+                            "absolute top-1/2 h-[calc(100%+12px)] w-px bg-six-vio/10",
                             side === "left" ? "-right-4" : "-left-4",
                           )}
                         />
@@ -729,7 +729,7 @@ export const TopCutBracket = ({
       {isFullscreen && (
         <Modal
           close={() => setIsFullscreen(false)}
-          className="inset-3 flex h-[calc(100vh-1.5rem)] w-[calc(100vw-1.5rem)] items-center justify-center overflow-hidden rounded-xl bg-slate-950/95 sm:inset-6 sm:h-[calc(100vh-3rem)] sm:w-[calc(100vw-3rem)]"
+          className="inset-3 flex h-[calc(100vh-1.5rem)] w-[calc(100vw-1.5rem)] items-center justify-center overflow-hidden rounded-xl bg-six-night/95 sm:inset-6 sm:h-[calc(100vh-3rem)] sm:w-[calc(100vw-3rem)]"
         >
           {bracketContent(true)}
         </Modal>

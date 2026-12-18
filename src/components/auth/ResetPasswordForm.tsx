@@ -57,19 +57,16 @@ export const ResetPasswordForm = ({ token }: Props) => {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-center text-slate-900">
-        Cambiar contraseña
-      </h2>
 
       {successMsg && (
-        <div className="flex items-center gap-2 text-green-600 text-xs my-2 px-2 py-2 bg-green-50 border border-green-200 rounded">
+        <div className="flex items-center gap-2 text-green-600 text-xs my-2 px-2 py-2 bg-emerald-500/10 border border-emerald-500/30 rounded-xl">
           <MdCheckCircle size={18} />
           <span>{successMsg}</span>
         </div>
       )}
 
       {!successMsg && errorMsg && (
-        <div className="flex items-center gap-2 text-red-500 text-xs my-2 px-2 py-2 bg-red-50 border border-red-200 rounded">
+        <div className="flex items-center gap-2 text-red-500 text-xs my-2 px-2 py-2 bg-red-500/10 border border-red-500/30 rounded-xl">
           <MdError size={18} />
           <span>{errorMsg}</span>
         </div>
@@ -78,7 +75,7 @@ export const ResetPasswordForm = ({ token }: Props) => {
       <div className="flex flex-col">
         <label
           htmlFor="password"
-          className="text-sm font-semibold tracking-[0.12em] text-slate-600"
+          className="text-sm font-semibold text-six-mut"
         >
           Nueva contraseña
         </label>
@@ -88,10 +85,10 @@ export const ResetPasswordForm = ({ token }: Props) => {
             placeholder={String.fromCharCode(8226).repeat(8)}
             disabled={isPending}
             className={clsx(
-              "w-full px-4 py-2 border rounded-lg bg-slate-100/80 text-slate-900 placeholder-slate-400 pr-12 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
+              "w-full px-4 py-3 border rounded-2xl bg-six-paper text-six-ink placeholder:text-six-mut/70 pr-12 outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/40",
               {
                 "border-red-500": errors.password,
-                "border-slate-200": !errors.password,
+                "border-six-ink/15": !errors.password,
               }
             )}
             {...register("password", {
@@ -115,8 +112,8 @@ export const ResetPasswordForm = ({ token }: Props) => {
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-3 inset-y-0 flex items-center text-slate-500"
-            tabIndex={-1}
+            className="absolute right-3 inset-y-0 flex items-center text-six-mut"
+            aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
           >
             {showPassword ? (
               <AiOutlineEyeInvisible size={22} />
@@ -137,7 +134,7 @@ export const ResetPasswordForm = ({ token }: Props) => {
       <div className="flex flex-col">
         <label
           htmlFor="confirm"
-          className="text-sm font-semibold tracking-[0.12em] text-slate-600"
+          className="text-sm font-semibold text-six-mut"
         >
           Confirmar contraseña
         </label>
@@ -147,10 +144,10 @@ export const ResetPasswordForm = ({ token }: Props) => {
             placeholder={String.fromCharCode(8226).repeat(8)}
             disabled={isPending}
             className={clsx(
-              "w-full px-4 py-2 border rounded-lg bg-slate-100/80 text-slate-900 placeholder-slate-400 pr-12 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
+              "w-full px-4 py-3 border rounded-2xl bg-six-paper text-six-ink placeholder:text-six-mut/70 pr-12 outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/40",
               {
                 "border-red-500": errors.confirm,
-                "border-slate-200": !errors.confirm,
+                "border-six-ink/15": !errors.confirm,
               }
             )}
             {...register("confirm", {
@@ -161,8 +158,8 @@ export const ResetPasswordForm = ({ token }: Props) => {
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-3 inset-y-0 flex items-center text-slate-500"
-            tabIndex={-1}
+            className="absolute right-3 inset-y-0 flex items-center text-six-mut"
+            aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
           >
             {showPassword ? (
               <AiOutlineEyeInvisible size={22} />
@@ -183,24 +180,24 @@ export const ResetPasswordForm = ({ token }: Props) => {
       <button
         disabled={isPending || !!successMsg}
         className={clsx(
-          "mt-3 py-3 rounded-lg text-sm font-semibold tracking-wide transition inline-flex items-center justify-center gap-2",
+          "mt-3 h-12 rounded-full text-base font-bold tracking-tight transition duration-200 inline-flex items-center justify-center gap-2",
           {
-            "bg-indigo-600 text-white hover:bg-indigo-700 shadow-[0_12px_30px_rgba(79,70,229,0.35)]":
+            "bg-six-yel text-six-night shadow-six-btn hover:-translate-y-0.5 active:translate-y-1 active:shadow-none":
               !successMsg && !isPending,
-            "bg-gray-300 text-gray-500": isPending || successMsg,
+            "bg-six-ink/10 text-six-mut": isPending || successMsg,
           }
         )}
         aria-busy={isPending}
       >
         {isPending && (
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-six-night border-t-transparent" />
         )}
         {isPending ? "Guardando..." : "Restablecer contraseña"}
       </button>
 
       <Link
         href="/auth/login"
-        className="mt-0.5 text-center text-sm font-semibold text-slate-500"
+        className="mt-0.5 text-center text-sm font-semibold text-six-mut"
       >
         Volver al inicio de sesión
       </Link>

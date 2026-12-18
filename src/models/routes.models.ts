@@ -8,63 +8,58 @@ export interface Route {
 
 export const Routes: Route[] = [
   {
-    path: "/productos",
-    name: "Productos",
-  },
-  {
-    name: "Juega Souls",
+    name: "Juega",
     menu: [
       {
         path: "/como-jugar",
         name: "Aprende a jugar",
       },
       {
-        path: "/torneos",
-        name: "Torneos",
+        path: "/eventos",
+        name: "Eventos",
       },
       {
-        path: "/jugadores",
-        name: "Jugadores",
-      },
-    ],
-  },
-  {
-    name: "Cartas",
-    menu: [
-      {
-        path: "/cartas",
-        name: "Biblioteca",
+        path: "https://simulador.soulsinxtinction.com",
+        name: "Simulador",
+        external: true,
       },
       {
         path: "/laboratorio",
         name: "Crea tu mazo",
       },
-      {
-        path: "/mazos",
-        name: "Mazo de la comunidad",
-      },
-      {
-        path: "/boveda",
-        name: "Boveda",
-      },
     ],
   },
   {
-    path: "/tiendas",
-    name: "Tiendas",
+    name: "Comunidad",
+    menu: [
+      {
+        path: "/torneos",
+        name: "Torneos",
+      },
+      {
+        path: "/mazos",
+        name: "Mazos",
+      },
+      {
+        path: "/boveda",
+        name: "Bóveda",
+      },
+      {
+        path: "/tiendas",
+        name: "Hobby Center",
+      },
+    ],
   },
   {
     path: "/noticias",
     name: "Noticias",
   },
   {
-    path: "https://simulador.soulsinxtinction.com",
-    name: "Simulador",
-    external: true,
+    path: "/productos",
+    name: "Productos",
   },
   {
-    path: "/eventos",
-    name: "Eventos",
-    navTone: "gold",
+    path: "/cartas",
+    name: "Cartas",
   },
 ];

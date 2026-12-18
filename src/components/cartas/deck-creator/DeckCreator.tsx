@@ -819,7 +819,7 @@ export const DeckCreator = ({
       </section>
 
       <div className="relative flex shrink-0 items-center justify-center w-0">
-        <div className="absolute w-px inset-y-0 left-1/2 -translate-x-1/2 bg-slate-200 dark:bg-tournament-dark-border" />
+        <div className="absolute w-px inset-y-0 left-1/2 -translate-x-1/2 bg-six-ink/10" />
       </div>
 
       <section

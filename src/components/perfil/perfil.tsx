@@ -26,7 +26,7 @@ import {
   PLAYER_COSMETIC_STORE_ENABLED,
   PLAYER_PROFILE_FRAMES_ENABLED,
 } from "@/config/features";
-import { getAvatarValue } from "@/utils/avatar-image";
+import { getAvatarUrl, getAvatarValue } from "@/utils/avatar-image";
 import {
   DEFAULT_PROFILE_BANNER,
   getProfileBannerValue,
@@ -34,9 +34,8 @@ import {
 import { getProfileFrameValue } from "@/utils/profile-frame";
 import { updateUserBanner, updateUserFrame } from "@/actions";
 import { ProfileGeneralSection } from "./ProfileGeneralSection";
-import { ProfileAvatarSection } from "./ProfileAvatarSection";
+import { ProfileCustomizeSection } from "./ProfileCustomizeSection";
 import { ProfileActiveTournamentHeader } from "./ProfileActiveTournamentHeader";
-import { ProfileBannerSection } from "./ProfileBannerSection";
 import { ProfileSectionHeader } from "./ProfileSectionHeader";
 import { ProfileSecuritySection } from "./ProfileSecuritySection";
 import { ProfileRedeemCodeSection } from "./ProfileRedeemCodeSection";
@@ -121,8 +120,8 @@ interface Props {
 const sectionTitles: Record<ProfileDashboardSection, string> = {
   general: "Vista general",
   "battle-pass": "Pase de batalla",
-  avatar: "Avatar",
-  banner: "Fondo del perfil",
+  avatar: "Personalizar",
+  banner: "Personalizar",
   store: "Tienda",
   redeem: "Canjear código",
   decks: "Mazos",
@@ -132,8 +131,8 @@ const sectionTitles: Record<ProfileDashboardSection, string> = {
 const sectionDescriptions: Record<ProfileDashboardSection, string> = {
   general: "Resumen público y estadísticas principales del jugador.",
   "battle-pass": "Avanza jugando torneos y reclama recompensas gratuitas.",
-  avatar: "Gestiona el avatar visible en tu perfil.",
-  banner: "Selecciona el fondo principal que acompana tu perfil.",
+  avatar: "Cambia tu avatar y el fondo de tu perfil desde un solo lugar.",
+  banner: "Cambia tu avatar y el fondo de tu perfil desde un solo lugar.",
   store: "Consulta tu saldo y accede a cosméticos canjeables.",
   redeem: "Desbloquea un cosmético con un código promocional.",
   decks: "Administra tus mazos guardados y competitivos.",
@@ -403,6 +402,17 @@ export const Pefil = ({
     }
   };
 
+  const cancelCustomization = () => {
+    cancelAvatarChanges();
+    cancelBannerChanges();
+  };
+
+  // Un solo botón guarda lo que haya cambiado: avatar, marco y fondo.
+  const handleSaveCustomization = async () => {
+    if (hasAvatarChanges) await handleSaveAvatarCosmetics();
+    if (hasBannerChanges) await handleSaveBanner();
+  };
+
   const isPlayer = isPlayerRole(user.role);
 
   const handleCosmeticPurchase = (
@@ -478,9 +488,18 @@ export const Pefil = ({
 
   const scrollToContent = () => {
     const target = document.getElementById("perfil-content");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    if (!target) return;
+
+    // Solo se mueve la página si el inicio del contenido quedó fuera de la
+    // vista; si ya se ve, cambiar de sección no debe desplazar nada.
+    const top = target.getBoundingClientRect().top;
+    const headerOffset = 96;
+    if (top >= 0 && top <= window.innerHeight * 0.5) return;
+
+    window.scrollTo({
+      top: Math.max(0, window.scrollY + top - headerOffset),
+      behavior: "smooth",
+    });
   };
 
   const handleSectionChange = (section: ProfileDashboardSection) => {
@@ -525,48 +544,44 @@ export const Pefil = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-tournament-dark-bg dark:text-white">
-      <div className="mx-auto grid w-full max-w-[1500px] gap-6 px-2 sm:px-4 pb-10 pt-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:px-6">
+    <div className="min-h-screen bg-six-paper font-display text-six-ink">
+      <div className="mx-auto grid w-full max-w-[1500px] gap-6 px-3 pb-10 pt-6 sm:px-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:px-8">
         <ProfileDashboardSidebar
-          activeSection={activeSection}
+          activeSection={activeSection === "banner" ? "avatar" : activeSection}
           onChange={handleSectionChange}
+          avatarSrc={getAvatarUrl(baseAvatar || user.image)}
           nickname={user.nickname}
           fullName={fullName}
           hasActiveBattlePass={Boolean(battlePassData)}
         />
 
-        <main id="perfil-content" className="min-w-0 space-y-6">
+        <main id="perfil-content" className="min-w-0 space-y-5">
           {activeSection === "general" && activeCompetitiveTournament ? (
             <ProfileActiveTournamentHeader
               tournamentSnapshot={activeCompetitiveTournament}
               currentUserId={activeTournamentState?.currentUserId ?? ""}
               hasSession={hasSession}
             />
-          ) : (
+          ) : activeSection === "general" ? null : (
             <ProfileSectionHeader
-              eyebrow={activeSection === "general" ? fullName || user.nickname || "Jugador" : undefined}
-              title={
-                activeSection === "general"
-                  ? user.nickname || fullName || "Jugador"
-                  : sectionTitles[activeSection]
-              }
+              title={sectionTitles[activeSection]}
               description={sectionDescriptions[activeSection]}
               rightSlot={
                 shouldShowStore && activeSection === "store" ? (
                   <div className="grid gap-3 sm:grid-cols-2 xl:w-[360px]">
-                    <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 shadow-sm dark:border-amber-400/30 dark:bg-amber-500/10">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200/80">
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 shadow-six-soft dark:border-amber-400/30 dark:bg-amber-500/10">
+                      <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-200/80">
                         PV disponibles
                       </p>
                       <p className="mt-2 text-3xl font-bold text-amber-700 dark:text-amber-100">
                         {formatProfilePv(victoryPoints)} PV
                       </p>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
+                    <div className="rounded-2xl border border-six-ink/10 bg-six-paper px-4 py-3 text-sm shadow-six-soft">
+                      <p className="text-[11px] font-semibold text-six-mut">
                         Temporada actual
                       </p>
-                      <p className="mt-2 text-3xl font-bold text-purple-700 dark:text-purple-100">
+                      <p className="mt-2 text-3xl font-bold text-six-mag">
                         {storeData.currentSeasonNumber}
                       </p>
                     </div>
@@ -593,29 +608,25 @@ export const Pefil = ({
             />
           )}
 
-          {activeSection === "avatar" && (
-            <ProfileAvatarSection
+          {(activeSection === "avatar" || activeSection === "banner") && (
+            <ProfileCustomizeSection
+              key={activeSection}
+              nickname={user.nickname}
+              fullName={fullName}
               userImage={user.image}
               selectedAvatar={selectedAvatar}
               selectedFrame={selectedFrame}
+              selectedBanner={selectedBanner}
               avatarItems={avatarItems}
               frameItems={frameItems}
-              hasChanges={hasAvatarChanges}
+              bannerItems={bannerItems}
+              hasChanges={hasAvatarChanges || hasBannerChanges}
+              initialTab={activeSection === "banner" ? "banner" : "avatar"}
               onSelectAvatar={handleSelectAvatar}
               onSelectFrame={handleSelectFrame}
-              onCancel={cancelAvatarChanges}
-              onSave={handleSaveAvatarCosmetics}
-            />
-          )}
-
-          {activeSection === "banner" && (
-            <ProfileBannerSection
-              selectedBanner={selectedBanner}
-              bannerItems={bannerItems}
-              hasChanges={hasBannerChanges}
               onSelectBanner={handleSelectBanner}
-              onCancel={cancelBannerChanges}
-              onSave={handleSaveBanner}
+              onCancel={cancelCustomization}
+              onSave={handleSaveCustomization}
             />
           )}
 

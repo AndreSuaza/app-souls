@@ -23,8 +23,8 @@ export const ProfileDecksSection = ({ hasSession }: Props) => {
   );
 
   return (
-    <section className="w-full rounded-3xl border border-slate-200 bg-white p-4 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface/70 sm:p-6">
-      <h2 className="mb-4 text-2xl font-semibold text-purple-700 dark:text-purple-200">
+    <section className="w-full rounded-3xl border border-six-ink/10 bg-six-surface p-4 shadow-six-soft sm:p-6">
+      <h2 className="mb-4 text-2xl font-semibold text-six-mag">
         Mis mazos
       </h2>
       <UserDeckLibrary
@@ -45,7 +45,7 @@ export const ProfileDecksSection = ({ hasSession }: Props) => {
                         <button
                           type="button"
                           disabled
-                          className="inline-flex h-10 items-center justify-center gap-0.5 rounded-lg border border-emerald-200 bg-emerald-600 px-1 text-xs font-semibold leading-none text-white shadow-sm opacity-60 sm:gap-2 sm:px-3 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-200"
+                          className="inline-flex h-10 items-center justify-center gap-0.5 rounded-2xl border border-emerald-200 bg-emerald-600 px-1 text-xs font-semibold leading-none text-white shadow-six-soft opacity-60 sm:gap-2 sm:px-3 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-200"
                         >
                           <IoAddOutline className="h-4 w-4" />
                           Crear mazo
@@ -59,7 +59,7 @@ export const ProfileDecksSection = ({ hasSession }: Props) => {
                       <Link
                         href="/laboratorio"
                         title="Crear un mazo en el laboratorio"
-                        className="inline-flex h-10 items-center justify-center gap-0.5 rounded-lg border border-emerald-200 bg-emerald-600 px-1 text-xs font-semibold leading-none text-white shadow-sm transition hover:bg-emerald-500 sm:gap-2 sm:px-3 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-200"
+                        className="inline-flex h-10 items-center justify-center gap-0.5 rounded-2xl border border-emerald-200 bg-emerald-600 px-1 text-xs font-semibold leading-none text-white shadow-six-soft transition hover:bg-emerald-500 sm:gap-2 sm:px-3 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-200"
                       >
                         <IoAddOutline className="h-4 w-4" />
                         Crear mazo
@@ -97,10 +97,10 @@ export const ProfileDecksSection = ({ hasSession }: Props) => {
                       });
                     }}
                     className={clsx(
-                      "inline-flex items-center rounded-lg border px-3 sm:px-5 py-2 text-xs font-semibold uppercase tracking-wide transition",
+                      "inline-flex items-center rounded-2xl border px-3 sm:px-5 py-2 text-xs font-semibold transition",
                       isActive
-                        ? "border-purple-600 bg-purple-600 text-white shadow-sm"
-                        : "border-transparent bg-white text-slate-500 hover:text-purple-600 dark:bg-tournament-dark-muted dark:text-slate-300",
+                        ? "border-six-vio bg-six-yel text-six-night shadow-six-soft"
+                        : "border-transparent bg-six-surface text-six-mut hover:text-six-mag",
                     )}
                   >
                     {filter.label}

@@ -90,14 +90,14 @@ export const RegisterForm = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       {error && (
-        <div className="flex items-center gap-2 text-red-500 text-sm my-2 px-2 py-2 bg-red-50 border border-red-200 rounded">
+        <div className="flex items-center gap-2 text-red-500 text-sm my-2 px-2 py-2 bg-red-500/10 border border-red-500/30 rounded-xl">
           <MdError size={18} />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div className="flex items-center gap-2 text-green-600 text-sm my-2 px-2 py-2 bg-green-50 border border-green-200 rounded">
+        <div className="flex items-center gap-2 text-green-600 text-sm my-2 px-2 py-2 bg-emerald-500/10 border border-emerald-500/30 rounded-xl">
           <MdCheckCircle size={18} />
           <span>
             Por favor verifica tu correo electronico para completar tu registro.
@@ -109,16 +109,16 @@ export const RegisterForm = () => {
         <div className="flex flex-col">
           <label
             htmlFor="name"
-            className="text-xs font-semibold tracking-[0.12em] text-slate-600"
+            className="text-xs font-semibold text-six-mut"
           >
             Nombre
           </label>
           <input
             className={clsx(
-              "mt-2 px-4 py-2 border rounded-lg bg-slate-100/80 text-slate-900 placeholder-slate-400 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
+              "mt-2 px-4 py-3 border rounded-2xl bg-six-paper text-six-ink placeholder:text-six-mut/70 outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/40",
               {
                 "border-red-500": errors.name,
-                "border-slate-200": !errors.name,
+                "border-six-ink/15": !errors.name,
               },
             )}
             type="name"
@@ -163,16 +163,16 @@ export const RegisterForm = () => {
         <div className="flex flex-col">
           <label
             htmlFor="text"
-            className="text-xs font-semibold tracking-[0.12em] text-slate-600"
+            className="text-xs font-semibold text-six-mut"
           >
             Apellido
           </label>
           <input
             className={clsx(
-              "mt-2 px-4 py-2 border rounded-lg bg-slate-100/80 text-slate-900 placeholder-slate-400 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
+              "mt-2 px-4 py-3 border rounded-2xl bg-six-paper text-six-ink placeholder:text-six-mut/70 outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/40",
               {
                 "border-red-500": errors.name,
-                "border-slate-200": !errors.name,
+                "border-six-ink/15": !errors.name,
               },
             )}
             type="text"
@@ -217,16 +217,16 @@ export const RegisterForm = () => {
         <div className="flex flex-col">
           <label
             htmlFor="text"
-            className="text-xs font-semibold tracking-[0.12em] text-slate-600"
+            className="text-xs font-semibold text-six-mut"
           >
             Nickname
           </label>
           <input
             className={clsx(
-              "mt-2 px-4 py-2 border rounded-lg bg-slate-100/80 text-slate-900 placeholder-slate-400 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
+              "mt-2 px-4 py-3 border rounded-2xl bg-six-paper text-six-ink placeholder:text-six-mut/70 outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/40",
               {
                 "border-red-500": errors.nickname,
-                "border-slate-200": !errors.nickname,
+                "border-six-ink/15": !errors.nickname,
               },
             )}
             type="text"
@@ -277,16 +277,16 @@ export const RegisterForm = () => {
         <div className="flex flex-col">
           <label
             htmlFor="email"
-            className="text-xs font-semibold tracking-[0.12em] text-slate-600"
+            className="text-xs font-semibold text-six-mut"
           >
             Email
           </label>
           <input
             className={clsx(
-              "mt-2 px-4 py-2 border rounded-lg bg-slate-100/80 text-slate-900 placeholder-slate-400 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
+              "mt-2 px-4 py-3 border rounded-2xl bg-six-paper text-six-ink placeholder:text-six-mut/70 outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/40",
               {
                 "border-red-500": errors.email,
-                "border-slate-200": !errors.email,
+                "border-six-ink/15": !errors.email,
               },
             )}
             type="email"
@@ -315,7 +315,7 @@ export const RegisterForm = () => {
         <div className="flex flex-col">
           <label
             htmlFor="password"
-            className="text-xs font-semibold tracking-[0.12em] text-slate-600"
+            className="text-xs font-semibold text-six-mut"
           >
             Contraseña
           </label>
@@ -324,10 +324,10 @@ export const RegisterForm = () => {
               type={showPassword ? "text" : "password"}
               placeholder="••••••••"
               className={clsx(
-                "w-full px-4 py-2 border rounded-lg bg-slate-100/80 text-slate-900 placeholder-slate-400 pr-12 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
+                "w-full px-4 py-3 border rounded-2xl bg-six-paper text-six-ink placeholder:text-six-mut/70 pr-12 outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/40",
                 {
                   "border-red-500": errors.password,
-                  "border-slate-200": !errors.password,
+                  "border-six-ink/15": !errors.password,
                 },
               )}
               {...register("password", {
@@ -350,8 +350,8 @@ export const RegisterForm = () => {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-3 inset-y-0 flex items-center text-slate-500"
-              tabIndex={-1}
+              className="absolute right-3 inset-y-0 flex items-center text-six-mut"
+              aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
             >
               {showPassword ? (
                 <AiOutlineEyeInvisible size={22} />
@@ -372,7 +372,7 @@ export const RegisterForm = () => {
         <div className="flex flex-col">
           <label
             htmlFor="confirmPassword"
-            className="text-xs font-semibold tracking-[0.12em] text-slate-600"
+            className="text-xs font-semibold text-six-mut"
           >
             Confirmar contraseña
           </label>
@@ -381,10 +381,10 @@ export const RegisterForm = () => {
               type={showPassword ? "text" : "password"}
               placeholder="••••••••"
               className={clsx(
-                "w-full px-4 py-2 border rounded-lg bg-slate-100/80 text-slate-900 placeholder-slate-400 pr-12 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
+                "w-full px-4 py-3 border rounded-2xl bg-six-paper text-six-ink placeholder:text-six-mut/70 pr-12 outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/40",
                 {
                   "border-red-500": errors.confirmPassword,
-                  "border-slate-200": !errors.confirmPassword,
+                  "border-six-ink/15": !errors.confirmPassword,
                 },
               )}
               {...register("confirmPassword", {
@@ -399,8 +399,8 @@ export const RegisterForm = () => {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-3 inset-y-0 flex items-center text-slate-500"
-              tabIndex={-1}
+              className="absolute right-3 inset-y-0 flex items-center text-six-mut"
+              aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
             >
               {showPassword ? (
                 <AiOutlineEyeInvisible size={22} />
@@ -421,18 +421,18 @@ export const RegisterForm = () => {
 
       <button
         className={clsx(
-          "mt-3 py-3 rounded-lg text-sm font-semibold tracking-wide transition inline-flex items-center justify-center gap-2",
+          "mt-3 h-12 rounded-full text-base font-bold tracking-tight transition duration-200 inline-flex items-center justify-center gap-2",
           {
-            "bg-indigo-600 text-white hover:bg-indigo-700 shadow-[0_12px_30px_rgba(79,70,229,0.35)]":
+            "bg-six-yel text-six-night shadow-six-btn hover:-translate-y-0.5 active:translate-y-1 active:shadow-none":
               !success && !isPending,
-            "bg-gray-300 text-gray-500": success || isPending,
+            "bg-six-ink/10 text-six-mut": success || isPending,
           },
         )}
         disabled={success || isPending}
         aria-busy={isPending}
       >
         {isPending && (
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-six-night border-t-transparent" />
         )}
         {isPending ? "Registrando..." : "Registrarse"}
       </button>
@@ -440,13 +440,13 @@ export const RegisterForm = () => {
       {googleAuthEnabled && (
         <>
           <div className="flex items-center">
-            <div className="flex-1 border-t border-slate-300"></div>
-            <div className="px-2 text-sm font-semibold text-slate-500">O</div>
-            <div className="flex-1 border-t border-slate-300"></div>
+            <div className="flex-1 border-t border-six-ink/10"></div>
+            <div className="px-2 text-sm font-semibold text-six-mut">O</div>
+            <div className="flex-1 border-t border-six-ink/10"></div>
           </div>
 
           <ButtonSocial
-            className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            className="flex h-12 items-center justify-center gap-2 rounded-full bg-six-surface text-sm font-bold text-six-ink ring-1 ring-six-ink/15 transition hover:ring-six-ink/40"
             provider="google"
           >
             Continuar con Google
@@ -462,8 +462,8 @@ export const RegisterForm = () => {
           className={clsx(
             "py-2 text-sm font-semibold transition",
             cooldownSeconds > 0 || isPending
-              ? "text-slate-400 cursor-not-allowed"
-              : "text-indigo-600 hover:text-indigo-700",
+              ? "text-six-mut cursor-not-allowed"
+              : "text-six-mag hover:text-six-mag",
           )}
         >
           {cooldownSeconds > 0
@@ -473,7 +473,7 @@ export const RegisterForm = () => {
       )}
 
       <Link
-        className="mt-0.5 text-center text-sm font-semibold text-slate-500"
+        className="mt-0.5 text-center text-sm font-semibold text-six-mut"
         href={"/auth/login"}
       >
         {" "}

@@ -6,7 +6,7 @@ export const MatchStatusIcon = ({ resolved }: { resolved: boolean }) => {
       {resolved ? (
         <FaCheckCircle className="text-emerald-500 dark:text-emerald-400" size={18} />
       ) : (
-        <FaClock className="text-slate-400 dark:text-slate-500" size={18} />
+        <FaClock className="text-six-mut" size={18} />
       )}
     </div>
   );

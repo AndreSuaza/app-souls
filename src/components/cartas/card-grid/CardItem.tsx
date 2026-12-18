@@ -40,13 +40,13 @@ export const CardItem = ({
   };
 
   const actionButtonClass =
-    "flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white/30 text-purple-600 shadow-sm backdrop-blur-sm transition hover:border-purple-400 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/80 dark:text-purple-200";
+    "flex h-8 w-8 items-center justify-center rounded-full bg-white text-six-vio shadow-six-soft ring-1 ring-six-night/15 transition hover:scale-110";
   const removeButtonClass =
-    "flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white/40 text-amber-600 shadow-sm backdrop-blur transition hover:border-purple-400 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/80 dark:text-amber-200";
+    "flex h-8 w-8 items-center justify-center rounded-full bg-white text-amber-600 shadow-six-soft ring-1 ring-six-night/15 transition hover:scale-110";
   const countBadgeClass =
-    "flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white/30 text-emerald-700 text-xs font-semibold shadow-sm backdrop-blur-sm dark:border-tournament-dark-border dark:bg-tournament-dark-muted/80 dark:text-emerald-200";
+    "flex h-8 w-8 items-center justify-center rounded-full bg-six-night text-white text-sm font-extrabold shadow-six-soft ring-2 ring-white";
   const legendaryCountBadgeClass =
-    "flex h-8 w-8 items-center justify-center rounded-lg border border-amber-300 bg-amber-200/90 text-amber-900 text-xs font-semibold shadow-sm backdrop-blur-sm dark:border-amber-400 dark:bg-amber-900/50 dark:text-amber-100";
+    "flex h-8 w-8 items-center justify-center rounded-full bg-six-yel text-six-night text-sm font-extrabold shadow-six-soft ring-2 ring-white";
   const shouldHighlightLegendary =
     highlightLegendaryCount && card.limit === "1";
   const legendaryBadgeValue =
@@ -66,8 +66,8 @@ export const CardItem = ({
       key={card.id}
       className="flex flex-col transform-gpu transition-transform hover:-translate-y-2"
     >
-      <div className="relative rounded-lg bg-slate-950/70 fade-in dark:bg-tournament-dark-muted-strong/40">
-        <div className="content-visibility-auto overflow-hidden rounded-lg">
+      <div className="relative rounded-2xl bg-six-night/70 fade-in">
+        <div className="content-visibility-auto overflow-hidden rounded-2xl">
           <button
             type="button"
             className="block w-full cursor-pointer"
@@ -144,7 +144,7 @@ export const CardItem = ({
                   {addCardSidedeck && !isTokenCard && (
                     <button
                       type="button"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white/40 text-sky-600 shadow-sm backdrop-blur transition hover:border-purple-400 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/80 dark:text-sky-200"
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-sky-600 shadow-six-soft ring-1 ring-six-night/15 transition hover:scale-110"
                       title="Anadir carta mazo apoyo"
                       onClick={() => addCardSidedeck(card)}
                     >

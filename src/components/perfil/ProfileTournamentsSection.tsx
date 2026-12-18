@@ -74,7 +74,7 @@ export const ProfileTournamentsSection = ({
             icon: <IoTrophyOutline className="h-4 w-4" />,
             content: selectedTournament ? (
               <section className="w-full space-y-4">
-                <h2 className="text-2xl font-semibold text-slate-800 dark:text-purple-200">
+                <h2 className="text-2xl font-semibold text-six-ink">
                   Torneo seleccionado
                 </h2>
                 <ProfileCurrentTournament
@@ -90,7 +90,7 @@ export const ProfileTournamentsSection = ({
         ]}
       />
       {!hasTournamentTab && !showHistoryTab && !selectedTournament && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-tournament-dark-border dark:bg-tournament-dark-surface/70 dark:text-slate-300">
+        <div className="rounded-3xl border border-six-ink/10 bg-six-surface p-8 text-center text-sm text-six-mut">
           No hay torneos disponibles para mostrar.
         </div>
       )}

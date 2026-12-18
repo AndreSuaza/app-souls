@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { readValidationMessage } from "@/utils/error-message";
 
 export type ToastType = "success" | "error" | "warning" | "info";
 
@@ -34,7 +35,8 @@ const TECHNICAL_ERROR_PATTERNS = [
 ];
 
 const sanitizeToastMessage = (message: string, type: ToastType) => {
-  const trimmed = message.trim();
+  // Un fallo de validación llega como JSON: se muestra su texto legible.
+  const trimmed = (readValidationMessage(message) ?? message).trim();
   if (!trimmed) return fallbackMessages[type];
 
   const isTechnicalMessage =

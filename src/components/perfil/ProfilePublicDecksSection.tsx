@@ -29,7 +29,7 @@ export const ProfilePublicDecksSection = ({
 }: Props) => {
   return (
     <section id="public-decks" className="w-full space-y-4">
-      <h2 className="text-2xl font-semibold text-slate-800 dark:text-purple-200">
+      <h2 className="text-2xl font-semibold text-six-ink">
         Mazos públicos
       </h2>
       <DeckLibrary

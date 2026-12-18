@@ -76,14 +76,14 @@ export function StoreTournamentCard({ tournament }: Props) {
   }, [expanded, tournament.id]);
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white/90 p-4 pb-8 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface/90">
+    <div className="flex flex-col gap-4 rounded-[1.5rem] bg-six-surface p-4 pb-8 shadow-six-soft">
       <div className="flex flex-wrap items-stretch justify-between gap-4">
         <div className="flex min-h-full flex-col items-start justify-between gap-4">
           <div className="space-y-1">
-            <h3 className="text-xl font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-2xl font-extrabold leading-tight tracking-[-0.03em]">
               {tournament.title}
             </h3>
-            <p className="text-sm text-slate-500 dark:text-slate-300">
+            <p className="font-label text-xs text-six-mut">
               {time}
             </p>
           </div>
@@ -91,18 +91,18 @@ export function StoreTournamentCard({ tournament }: Props) {
           <Link
             href={`/torneos/${tournament.id}`}
             title={`Ir al torneo ${tournament.title}`}
-            className="inline-flex items-center justify-center rounded-lg border border-purple-600 px-4 py-2 text-xs font-semibold text-purple-600 transition hover:bg-purple-600 hover:text-white dark:border-purple-400 dark:text-purple-300 dark:hover:bg-purple-500 dark:hover:text-white"
+            className="inline-flex h-10 items-center justify-center rounded-full bg-six-night px-5 text-sm font-bold tracking-tight text-white ring-1 ring-white/15 transition hover:-translate-y-0.5"
           >
             Ir al torneo
           </Link>
         </div>
 
-        <div className="flex w-28 flex-col items-center rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 text-center text-slate-600 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200">
-          <span className="text-[11px] font-semibold uppercase tracking-wide">
+        <div className="flex w-28 flex-col items-center rounded-2xl bg-six-pink px-2 py-2 text-center text-white">
+          <span className="font-label text-[11px]">
             {weekday}
           </span>
           <span className="text-sm font-medium">{month}</span>
-          <span className="text-3xl font-bold text-slate-900 dark:text-white">
+          <span className="text-3xl font-extrabold leading-none tracking-tight">
             {day}
           </span>
         </div>
@@ -122,12 +122,12 @@ export function StoreTournamentCard({ tournament }: Props) {
 
         {!expanded && canExpand && (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center">
-            <div className="h-16 w-full bg-gradient-to-t from-white via-white/90 to-transparent dark:from-tournament-dark-surface/95 dark:via-tournament-dark-surface/80" />
+            <div className="h-16 w-full bg-gradient-to-t from-six-surface via-six-surface/90 to-transparent" />
             <div className="pointer-events-auto -mt-10 flex w-full justify-center pb-1">
               <button
                 type="button"
                 onClick={() => setExpanded(true)}
-                className="inline-flex items-center gap-2 text-xs font-semibold text-purple-600 hover:text-purple-500 dark:text-purple-300 dark:hover:text-purple-200"
+                className="inline-flex items-center gap-2 font-label text-xs underline decoration-six-pink decoration-2 underline-offset-4"
               >
                 Mostrar más
                 <IoChevronDownOutline className="h-4 w-4" />
@@ -141,7 +141,7 @@ export function StoreTournamentCard({ tournament }: Props) {
             <button
               type="button"
               onClick={() => setExpanded(false)}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-purple-600 hover:text-purple-500 dark:text-purple-300 dark:hover:text-purple-200"
+              className="inline-flex items-center gap-2 font-label text-xs underline decoration-six-pink decoration-2 underline-offset-4"
             >
               Mostrar menos
               <IoChevronDownOutline className="h-4 w-4 rotate-180" />

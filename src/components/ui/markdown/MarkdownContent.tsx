@@ -143,7 +143,7 @@ const InstagramEmbed = ({ url }: { url: string }) => {
 
   return (
     <div className="my-6 flex w-full justify-center">
-      <div className="w-full max-w-[560px] rounded-2xl border border-tournament-dark-border bg-tournament-dark-surface/60 p-3 shadow-lg shadow-black/10 backdrop-blur">
+      <div className="w-full max-w-[560px] rounded-2xl border border-six-ink/15 bg-six-surface p-3 shadow-lg shadow-black/10 backdrop-blur">
         <blockquote
           className="instagram-media w-full"
           data-instgrm-permalink={permalink}
@@ -313,17 +313,17 @@ const parseCustomBlocks = (value: string): CustomBlock[] => {
 
 const buildComponents = (enableInstagramEmbeds: boolean): Components => ({
   h1: ({ children }) => (
-    <h1 className="text-2xl font-bold text-slate-900 dark:text-white md:text-3xl">
+    <h1 className="text-2xl font-bold text-six-ink md:text-3xl">
       {renderInlineWithUnderline(children)}
     </h1>
   ),
   h2: ({ children }) => (
-    <h2 className="text-xl font-bold text-slate-900 dark:text-white md:text-2xl">
+    <h2 className="text-xl font-bold text-six-ink md:text-2xl">
       {renderInlineWithUnderline(children)}
     </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="text-lg font-semibold text-slate-900 dark:text-white md:text-xl">
+    <h3 className="text-lg font-semibold text-six-ink md:text-xl">
       {renderInlineWithUnderline(children)}
     </h3>
   ),
@@ -391,7 +391,7 @@ const buildComponents = (enableInstagramEmbeds: boolean): Components => ({
     );
 
     const paragraphClass =
-      "text-sm break-words leading-relaxed text-slate-700 dark:text-slate-200 md:text-base";
+      "text-sm break-words leading-relaxed text-six-ink md:text-base";
     const hasInstagramElement = childrenArray.some(
       (child) =>
         (isValidElement(child) && child.type === InstagramEmbed) ||
@@ -542,7 +542,7 @@ const buildComponents = (enableInstagramEmbeds: boolean): Components => ({
         target="_blank"
         rel="noopener noreferrer"
         title={anchorTitle}
-        className="font-semibold text-purple-600 underline decoration-purple-300 transition hover:text-purple-700 dark:text-purple-300"
+        className="font-semibold text-six-mag underline decoration-six-vio/40 transition hover:text-six-mag"
       >
         {children}
       </a>
@@ -576,7 +576,7 @@ const buildComponents = (enableInstagramEmbeds: boolean): Components => ({
           src={src}
           alt={alt ?? "Imagen"}
           title={alt ?? "Imagen"}
-          className="h-auto w-auto max-w-full rounded-lg border border-slate-200 shadow-sm dark:border-tournament-dark-border"
+          className="h-auto w-auto max-w-full rounded-2xl border border-six-ink/10 shadow-six-soft"
         />
       );
     }
@@ -589,17 +589,17 @@ const buildComponents = (enableInstagramEmbeds: boolean): Components => ({
         width={800}
         height={600}
         sizes="(max-width: 1024px) 100vw, 800px"
-        className="h-auto w-auto max-w-full rounded-lg border border-slate-200 shadow-sm dark:border-tournament-dark-border"
+        className="h-auto w-auto max-w-full rounded-2xl border border-six-ink/10 shadow-six-soft"
       />
     );
   },
   ul: ({ children }) => (
-    <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-200 md:text-base">
+    <ul className="list-disc space-y-1 pl-5 text-sm text-six-ink md:text-base">
       {children}
     </ul>
   ),
   ol: ({ children }) => (
-    <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-200 md:text-base">
+    <ol className="list-decimal space-y-1 pl-5 text-sm text-six-ink md:text-base">
       {children}
     </ol>
   ),
@@ -607,22 +607,22 @@ const buildComponents = (enableInstagramEmbeds: boolean): Components => ({
     <li className="leading-relaxed">{renderInlineWithUnderline(children)}</li>
   ),
   blockquote: ({ children }) => (
-    <blockquote className="border-l-4 border-purple-300 pl-4 italic text-slate-600 dark:text-slate-300">
+    <blockquote className="border-l-4 border-six-vio/40 pl-4 italic text-six-mut">
       {children}
     </blockquote>
   ),
   strong: ({ children }) => (
-    <strong className="inline font-semibold text-slate-900 dark:text-white">
+    <strong className="inline font-semibold text-six-ink">
       {children}
     </strong>
   ),
   code: ({ children }) => (
-    <code className="rounded bg-slate-100 px-1 py-0.5 text-[0.85em] text-slate-700 dark:bg-tournament-dark-muted dark:text-slate-200">
+    <code className="rounded bg-six-paper px-1 py-0.5 text-[0.85em] text-six-ink">
       {children}
     </code>
   ),
   pre: ({ children }) => (
-    <pre className="overflow-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">
+    <pre className="overflow-auto rounded-2xl bg-six-night p-3 text-xs text-white/80">
       {children}
     </pre>
   ),
@@ -732,7 +732,7 @@ export function MarkdownContent({
         <div key={`${keyPrefix}-card-${index}`} className="mx-auto w-full sm:w-4/5">
           {block.title && (
             <div className="text-left">
-              <div className="inline-flex w-fit max-w-full items-center rounded-t-md rounded-b-none border border-b-0 border-tournament-dark-accent bg-white px-3 py-1 text-[0.95rem] font-semibold text-purple-700 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-purple-200 md:text-[1.05rem]">
+              <div className="inline-flex w-fit max-w-full items-center rounded-t-md rounded-b-none border border-b-0 border-six-ink/15 bg-six-surface px-3 py-1 text-[0.95rem] font-semibold text-six-mag shadow-six-soft md:text-[1.05rem]">
                 {renderInlineMarkdown(
                   block.title,
                   `${keyPrefix}-card-${index}-title`,
@@ -740,7 +740,7 @@ export function MarkdownContent({
               </div>
             </div>
           )}
-          <div className="rounded-lg rounded-tl-none border border-tournament-dark-accent bg-white p-4 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface -mt-px">
+          <div className="rounded-2xl rounded-tl-none border border-six-ink/15 bg-six-surface p-4 shadow-six-soft -mt-px">
             {renderBlockList(
               toCustomBlocks(block.content),
               `${keyPrefix}-card-${index}-body`,

@@ -9,6 +9,7 @@ import {
 } from "react-icons/io5";
 import { changePassword, getPasswordStatus } from "@/actions";
 import { useToastStore, useUIStore } from "@/store";
+import { getErrorMessage } from "@/utils/error-message";
 
 type PasswordFieldProps = {
   label: string;
@@ -27,22 +28,22 @@ const PasswordField = ({
 }: PasswordFieldProps) => {
   return (
     <label className="block space-y-2">
-      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-purple-200">
+      <span className="text-xs font-semibold text-six-mut">
         {label}
       </span>
       <span className="relative block">
-        <IoLockClosedOutline className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-purple-300" />
+        <IoLockClosedOutline className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-six-mut" />
         <input
           type={visible ? "text" : "password"}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="********"
-          className="w-full rounded-xl border border-slate-200 bg-white px-10 py-3 pr-12 text-sm text-slate-800 outline-none transition focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:border-tournament-dark-border dark:bg-tournament-dark-bg dark:text-slate-100 dark:focus:border-purple-400 dark:focus:ring-purple-500/30"
+          className="w-full rounded-xl border border-six-ink/10 bg-six-surface px-10 py-3 pr-12 text-sm text-six-ink outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/40"
         />
         <button
           type="button"
           onClick={onToggle}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-purple-500 dark:text-purple-300"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-six-mut transition hover:text-six-mag"
           aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
         >
           {visible ? (
@@ -123,10 +124,7 @@ export const ProfileChangePasswordForm = ({ disabled = false }: Props) => {
       showToast("Contraseña actualizada correctamente.", "success");
       clearFields();
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "No se pudo cambiar la contraseña.";
+      const message = getErrorMessage(error, "No se pudo cambiar la contraseña.");
       setErrorMessage(message);
       showToast(message, "error");
     } finally {
@@ -144,16 +142,16 @@ export const ProfileChangePasswordForm = ({ disabled = false }: Props) => {
     confirmPassword.trim().length > 0;
 
   return (
-    <section className="mx-auto w-full max-w-4xl rounded-3xl border border-slate-200 bg-white p-6 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface/70">
+    <section className="mx-auto w-full max-w-4xl rounded-3xl border border-six-ink/10 bg-six-surface p-6 shadow-six-soft">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <div>
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-100">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-six-vio/10 text-six-mag">
             <IoShieldCheckmarkOutline className="h-6 w-6" />
           </div>
-          <h3 className="mt-4 text-2xl font-semibold text-slate-900 dark:text-white">
+          <h3 className="mt-4 text-2xl font-semibold text-six-ink">
             Cambio de contraseña
           </h3>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+          <p className="mt-2 text-sm text-six-mut">
             {hasLocalPassword === false
               ? "Define una contraseña local para tu cuenta."
               : "Ingresa tu contraseña actual y define la nueva contraseña."}
@@ -188,7 +186,7 @@ export const ProfileChangePasswordForm = ({ disabled = false }: Props) => {
           />
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-purple-200">
+        <div className="rounded-xl border border-six-ink/10 bg-six-paper px-4 py-3 text-xs text-six-mut">
           Debe incluir mayúsculas, números y un símbolo especial.
         </div>
 
@@ -204,12 +202,12 @@ export const ProfileChangePasswordForm = ({ disabled = false }: Props) => {
           </p>
         )}
 
-        <div className="flex flex-wrap justify-start gap-3 border-t border-slate-200 pt-5 dark:border-tournament-dark-border">
+        <div className="flex flex-wrap justify-start gap-3 border-t border-six-ink/10 pt-5">
           <button
             type="button"
             onClick={clearFields}
             disabled={!hasPendingValues}
-            className="rounded-xl border border-slate-300 px-5 py-2 text-sm font-semibold uppercase tracking-wide text-slate-600 transition hover:border-purple-400 hover:text-purple-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-tournament-dark-border dark:text-slate-200 dark:hover:border-purple-500"
+            className="rounded-xl border border-six-ink/10 px-5 py-2 text-sm font-semibold text-six-mut transition hover:border-six-vio hover:text-six-mag disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancelar
           </button>
@@ -217,7 +215,7 @@ export const ProfileChangePasswordForm = ({ disabled = false }: Props) => {
             type="button"
             onClick={handleSave}
             disabled={!canSave}
-            className="rounded-xl bg-purple-600 px-5 py-2 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-purple-500 disabled:cursor-not-allowed disabled:bg-purple-900/40 disabled:text-slate-400"
+            className="rounded-full bg-six-yel px-5 py-2 text-sm font-semibold text-six-night transition hover:brightness-105 disabled:cursor-not-allowed disabled:bg-six-vio/10 disabled:text-six-mut"
           >
             Guardar
           </button>

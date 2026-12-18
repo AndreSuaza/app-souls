@@ -34,10 +34,10 @@ export function PublicTournamentsFilters({
             type="button"
             onClick={() => onChange(filter.value)}
             className={clsx(
-              "flex h-9 items-center justify-center rounded-lg px-4 text-sm font-medium transition-colors",
+              "flex h-10 items-center justify-center rounded-full px-4 text-sm font-bold tracking-tight transition-colors",
               isActive
-                ? "bg-purple-600 text-white shadow-sm"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-tournament-dark-border dark:text-slate-300 dark:hover:bg-tournament-dark-accent dark:hover:text-white"
+                ? "bg-six-ink text-six-paper"
+                : "bg-six-surface text-six-ink ring-1 ring-six-ink/15 hover:ring-six-ink/40"
             )}
           >
             {filter.label}

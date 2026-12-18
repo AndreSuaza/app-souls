@@ -37,20 +37,20 @@ const MatchPlayerRow = ({
   player: TournamentPlayer | null;
   fallback?: string;
 }) => (
-  <div className="box-border flex w-full min-w-0 max-w-full items-center gap-2 overflow-hidden rounded-xl border border-purple-200/80 px-2 py-2 dark:border-purple-500/25">
+  <div className="box-border flex w-full min-w-0 max-w-full items-center gap-2 overflow-hidden rounded-xl border border-six-vio/40 px-2 py-2">
     <Image
       src={getAvatarUrl(player?.image)}
       alt={player?.playerNickname ?? fallback}
       title={player?.playerNickname ?? fallback}
       width={32}
       height={32}
-      className="h-8 w-8 shrink-0 rounded-full border-2 border-purple-200 object-cover dark:border-purple-500/40"
+      className="h-8 w-8 shrink-0 rounded-full border-2 border-six-vio/40 object-cover"
     />
     <div className="min-w-0 max-w-full flex-1 overflow-hidden leading-tight">
-      <p className="w-full max-w-full truncate text-xs font-black text-slate-950 dark:text-white">
+      <p className="w-full max-w-full truncate text-xs font-black text-six-ink">
         {player?.playerNickname ?? fallback}
       </p>
-      <p className="w-full max-w-full truncate text-[10px] text-slate-500 dark:text-slate-400">
+      <p className="w-full max-w-full truncate text-[11px] text-six-mut">
         {player
           ? `${player.name || "Jugador"} ${player.lastname ?? ""}`
           : "Descanso"}
@@ -152,7 +152,7 @@ export const ProfileActiveTournamentHeader = ({
 
   const renderDesktopVS = () => (
     <div className="hidden w-full items-center justify-center md:flex">
-      <span className="text-xs font-black text-slate-400 dark:text-slate-500">
+      <span className="text-xs font-black text-six-mut">
         VS
       </span>
     </div>
@@ -160,19 +160,19 @@ export const ProfileActiveTournamentHeader = ({
 
   return (
     <>
-      <div className="w-full min-w-0 max-w-full overflow-hidden rounded-3xl border border-purple-300 bg-gradient-to-br from-purple-100 via-white to-amber-50 px-3 py-5 shadow-lg dark:border-purple-500/50 dark:from-tournament-dark-surface dark:via-tournament-dark-surface/80 dark:to-purple-950/30 sm:p-5">
+      <div className="w-full min-w-0 max-w-full overflow-hidden rounded-3xl border border-six-vio/40 bg-gradient-to-br from-six-vio to-amber-50 px-3 py-5 shadow-six-soft sm:p-5">
         <div className="grid w-full min-w-0 max-w-full gap-4">
           <div className="flex w-full min-w-0 max-w-full flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="w-full min-w-0 max-w-full">
               <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-purple-700 dark:text-purple-300">
+                <p className="text-xs font-semibold text-six-mag">
                   Torneo activo
                 </p>
-                <span className="rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-amber-800 dark:border-amber-400/40 dark:bg-amber-400/15 dark:text-amber-100">
+                <span className="rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-xs font-black text-amber-800 dark:border-amber-400/40 dark:bg-amber-400/15 dark:text-amber-100">
                   {tournament.typeTournamentName}
                 </span>
               </div>
-              <h2 className="mt-2 w-full max-w-full truncate text-2xl font-semibold text-slate-950 dark:text-white">
+              <h2 className="mt-2 w-full max-w-full truncate text-2xl font-semibold text-six-ink">
                 {tournament.title}
               </h2>
             </div>
@@ -182,7 +182,7 @@ export const ProfileActiveTournamentHeader = ({
                 <button
                   type="button"
                   onClick={handleOpenDeckModal}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-yellow-300 bg-yellow-400 px-4 text-sm font-black text-slate-950 shadow-sm transition hover:bg-yellow-300 focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-2xl border border-yellow-300 bg-yellow-400 px-4 text-sm font-black text-six-ink shadow-six-soft transition hover:bg-yellow-300 focus:outline-none focus:ring-2 focus:ring-yellow-300"
                 >
                   <GiCardDraw className="h-5 w-5" />
                   Asociar mazo
@@ -191,7 +191,7 @@ export const ProfileActiveTournamentHeader = ({
               <button
                 type="button"
                 onClick={openTournament}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-purple-500/40 bg-purple-950/40 px-4 text-sm font-bold uppercase tracking-wide text-white transition hover:border-yellow-400 hover:text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-six-vio/40 bg-six-vio/10 px-4 text-sm font-bold text-white transition hover:border-yellow-400 hover:text-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400"
               >
                 <IoTrophyOutline className="h-5 w-5" />
                 Ver torneo
@@ -204,12 +204,12 @@ export const ProfileActiveTournamentHeader = ({
           currentMatch &&
           currentMatchPlayer1 ? (
             <>
-              <div className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-purple-200 bg-white/75 p-2 shadow-sm dark:border-purple-500/30 dark:bg-tournament-dark-muted/70 sm:hidden">
+              <div className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-six-vio/40 bg-six-surface/75 p-2 shadow-six-soft sm:hidden">
                 <div className="flex min-w-0 items-center justify-between gap-2 px-1">
-                  <span className="truncate text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">
+                  <span className="truncate text-[11px] font-black text-six-mut">
                     Ronda {currentRound.roundNumber}
                   </span>
-                  <span className="shrink-0 rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-black text-purple-800 dark:border-purple-500/30 dark:bg-purple-500/15 dark:text-purple-100">
+                  <span className="shrink-0 rounded-full border border-six-vio/40 bg-six-vio/10 px-2 py-0.5 text-[11px] font-black text-six-mag">
                     Mesa {currentMatchIndex >= 0 ? currentMatchIndex + 1 : 1}
                   </span>
                 </div>
@@ -218,11 +218,11 @@ export const ProfileActiveTournamentHeader = ({
                   <MatchPlayerRow player={currentMatchPlayer1} />
 
                   <div className="flex min-w-0 items-center gap-2 px-2">
-                    <span className="h-px min-w-0 flex-1 bg-purple-200 dark:bg-purple-500/25" />
-                    <span className="shrink-0 rounded-full bg-purple-950 px-2 py-0.5 text-[9px] font-black text-white dark:bg-purple-500/25 dark:text-purple-100">
+                    <span className="h-px min-w-0 flex-1 bg-six-vio/10" />
+                    <span className="shrink-0 rounded-full bg-six-yel px-2 py-0.5 text-[11px] font-black text-six-night">
                       VS
                     </span>
-                    <span className="h-px min-w-0 flex-1 bg-purple-200 dark:bg-purple-500/25" />
+                    <span className="h-px min-w-0 flex-1 bg-six-vio/10" />
                   </div>
 
                   <MatchPlayerRow player={currentMatchPlayer2} />
@@ -241,19 +241,19 @@ export const ProfileActiveTournamentHeader = ({
                   renderResult={renderDesktopVS}
                   classNames={{
                     container:
-                      "border-purple-200 bg-white/75 text-slate-950 dark:border-purple-500/30 dark:bg-tournament-dark-muted/70 dark:text-slate-200 px-1 py-2 gap-y-1 md:grid-cols-[38px_minmax(0,1fr)_34px_minmax(0,1fr)_24px] md:px-2 md:py-2 md:gap-2",
+                      "border-six-vio/40 bg-six-surface/75 text-six-ink px-1 py-2 gap-y-1 md:grid-cols-[38px_minmax(0,1fr)_34px_minmax(0,1fr)_24px] md:px-2 md:py-2 md:gap-2",
                     tableBadge:
-                      "bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-100",
+                      "bg-six-vio/10 text-six-mag",
                     tableText:
-                      "text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500",
-                    byeText: "text-slate-400 dark:text-slate-500",
-                    byeImage: "border-purple-200 dark:border-purple-500/40",
+                      "text-[11px] text-six-mut",
+                    byeText: "text-six-mut",
+                    byeImage: "border-six-vio/40",
                   }}
                 />
               </div>
             </>
           ) : (
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-sm text-six-mut">
               {tournament.status === "in_progress"
                 ? "Ronda actual pendiente de asignacion."
                 : associatedDeckId
@@ -266,12 +266,12 @@ export const ProfileActiveTournamentHeader = ({
 
       {isDeckModalOpen && (
         <Modal
-          className="left-1/2 top-1/2 w-[94%] max-w-5xl -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xl transition-all dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
+          className="left-1/2 top-1/2 w-[94%] max-w-5xl -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-six-ink/10 bg-six-surface shadow-2xl transition-all"
           close={() => setIsDeckModalOpen(false)}
         >
           <div className="flex max-h-[80vh] w-full flex-col overflow-hidden">
-            <div className="border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
-              <h1 className="text-lg font-bold text-slate-900 dark:text-white sm:text-2xl">
+            <div className="border-b border-six-ink/10 bg-six-paper px-5 py-4">
+              <h1 className="text-lg font-bold text-six-ink sm:text-2xl">
                 Mis mazos
               </h1>
             </div>

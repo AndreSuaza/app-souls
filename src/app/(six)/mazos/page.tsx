@@ -1,5 +1,6 @@
 import { getDeckFiltersAction } from "@/actions/decks/get-deck-filters.action";
 import { getDecksFilteredAction } from "@/actions/decks/get-decks-filtered.action";
+import { SixPageHeader } from "@/components/ui/six/SixPageHeader";
 import { DeckLibrary } from "@/components/mazos/deck-library/DeckLibrary";
 import type { DeckFiltersState } from "@/components/mazos/deck-filters/DeckFiltersBar";
 import type { Metadata } from "next";
@@ -96,10 +97,13 @@ export default async function Page({ searchParams }: PageProps) {
   ]);
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200 px-4 pb-12 pt-6 dark:from-tournament-dark-bg dark:via-tournament-dark-muted dark:to-tournament-dark-bg sm:px-6 lg:px-10">
-      <div className="mx-auto w-full max-w-7xl space-y-6 -mt-6">
-        <h1 className="sr-only">Biblioteca de mazos</h1>
-        <h2 className="sr-only">Explora mazos creados por la comunidad</h2>
+    <main className="min-h-screen bg-six-paper pb-12 font-display text-six-ink">
+      <SixPageHeader
+        title="Mazos"
+        tag={`${decksResult.totalCount} mazos de la comunidad`}
+        description="Explora las listas que juega la comunidad y fíltralas por torneo, arquetipo o fecha."
+      />
+      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 pt-4 sm:px-6 lg:px-8">
         <DeckLibrary
           initialDecks={decksResult.decks}
           initialPagination={{

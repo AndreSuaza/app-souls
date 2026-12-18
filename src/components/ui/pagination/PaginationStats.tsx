@@ -14,12 +14,12 @@ export function PaginationStats({ rangeText, entityLabel, className }: Props) {
   return (
     <div
       className={clsx(
-        "whitespace-nowrap text-xs text-slate-600 md:text-sm dark:text-slate-300",
+        "whitespace-nowrap text-xs text-six-mut md:text-sm",
         className,
       )}
     >
       Mostrando{" "}
-      <span className="font-semibold text-slate-900 dark:text-white">
+      <span className="font-semibold text-six-ink">
         {rangeText}
       </span>{" "}
       {entityLabel}:

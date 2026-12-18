@@ -106,7 +106,7 @@ export default async function Page({ params, searchParams }: Props) {
   );
 
   return (
-    <div className="bg-slate-50 text-slate-900 dark:bg-tournament-dark-bg dark:text-white space-y-4">
+    <div className="space-y-4 bg-six-paper font-display text-six-ink">
       <section className="px-4 sm:px-6 md:px-10 lg:px-16 py-10">
         <h1 className="sr-only">{detail.name} en la bóveda</h1>
         <BovedaCardDetail card={detail} />
@@ -115,7 +115,7 @@ export default async function Page({ params, searchParams }: Props) {
       <section className="px-4 sm:px-6 md:px-10 lg:px-16 pb-14">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-3xl font-extrabold tracking-[-0.04em] text-six-ink md:text-4xl">
               Cartas en {productCards.product.name}
             </h2>
           </div>

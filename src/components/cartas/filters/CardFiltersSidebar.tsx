@@ -375,9 +375,10 @@ export function CardFiltersSidebar({
           <div className={searchRowClassName}>
             <div className={searchInputWrapperClassName}>
               <div className="relative">
-                <IoSearch className="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-300" />
+                <IoSearch className="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-six-mut" />
                 <input
                   type="search"
+                  aria-label="Buscar cartas por nombre, código o efecto"
                   value={filters.text}
                   onChange={(event) => handleTextChange(event.target.value)}
                   onKeyDown={handleInputKeyDown}
@@ -386,7 +387,7 @@ export function CardFiltersSidebar({
                       ? "Buscar..."
                       : "Buscar nombre, código o efecto"
                   }
-                  className="w-full rounded-lg border border-slate-300 dark:border-tournament-dark-border bg-white dark:bg-tournament-dark-muted text-slate-700 dark:text-white pl-6 sm:pl-8 pr-0 sm:pr-3 py-2 text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full rounded-2xl border border-six-ink/10 bg-six-surface text-six-ink pl-6 sm:pl-8 pr-0 sm:pr-3 py-2 text-xs sm:text-sm shadow-six-soft focus:outline-none focus:ring-2 focus:ring-six-vio"
                 />
               </div>
             </div>
@@ -395,7 +396,7 @@ export function CardFiltersSidebar({
                 type="button"
                 onClick={onPanelToggle}
                 className={clsx(
-                  "flex items-center gap-2 px-4 py-2 border border-purple-400 rounded-lg font-semibold text-purple-600 bg-white dark:bg-tournament-dark-muted dark:text-purple-300 shadow-sm hover:border-purple-600 transition",
+                  "flex items-center gap-2 px-4 py-2 border border-six-vio rounded-2xl font-semibold text-six-mag bg-six-surface shadow-six-soft hover:border-six-vio transition",
                   isCompactSearchLayout
                     ? "w-full justify-center text-xs"
                     : "text-sm",
@@ -413,7 +414,7 @@ export function CardFiltersSidebar({
                   disabled={isBulkActionLoading}
                   title={bulkActionTitle}
                   className={clsx(
-                    "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-purple-400 text-purple-600 bg-white dark:bg-tournament-dark-muted dark:text-purple-300 shadow-sm transition hover:border-purple-600",
+                    "inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-six-vio text-six-mag bg-six-surface shadow-six-soft transition hover:border-six-vio",
                     isBulkActionLoading ? "cursor-not-allowed opacity-60" : "",
                   )}
                   aria-label={bulkActionTitle}
@@ -425,7 +426,7 @@ export function CardFiltersSidebar({
           </div>
           <PaginationStats rangeText={statsRangeText} entityLabel="cartas" />
         </div>
-        <hr className="border-slate-200 dark:border-tournament-dark-border" />
+        <hr className="border-six-ink/10" />
       </div>
 
       <motion.aside
@@ -438,19 +439,20 @@ export function CardFiltersSidebar({
           pointerEvents: panelOpen ? "auto" : "none",
         }}
       >
-        <div className="relative rounded-lg border border-slate-200 dark:border-tournament-dark-border bg-white dark:bg-tournament-dark-surface shadow-2xl p-2 sm:p-6">
+        <div className="relative rounded-2xl border border-six-ink/10 bg-six-surface shadow-2xl p-2 sm:p-6">
           <div className="flex items-center justify-between mb-2 sm:mb-4">
             <button
               type="button"
               onClick={handleClear}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white  px-2 sm:px-4 py-2 text-xs font-semibold text-slate-700 transition dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 hover:border-purple-400"
+              className="inline-flex items-center gap-2 rounded-2xl border border-six-ink/10 bg-six-surface  px-2 sm:px-4 py-2 text-xs font-semibold text-six-ink transition hover:border-six-vio"
             >
               Borrar filtros
             </button>
             <button
               type="button"
               onClick={onClosePanel}
-              className="text-slate-500 hover:text-slate-700 dark:text-slate-300"
+              aria-label="Cerrar filtros"
+              className="text-six-mut hover:text-six-ink"
             >
               <IoCloseOutline className="w-5 h-5" />
             </button>

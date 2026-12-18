@@ -44,12 +44,12 @@ export const ProfileInfoTooltip = ({ text }: Props) => {
           if (isDesktop) return;
           setIsOpen((prev) => !prev);
         }}
-        className="inline-flex cursor-pointer items-center justify-center text-slate-500 transition hover:text-purple-600 dark:text-slate-300"
+        className="inline-flex cursor-pointer items-center justify-center text-six-mut transition hover:text-six-mag"
       >
         <IoInformationCircleOutline className="h-4 w-4" />
       </button>
       {isOpen && (
-        <span className="absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-200">
+        <span className="absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap rounded-2xl border border-six-ink/10 bg-six-surface px-3 py-2 text-xs font-medium text-six-ink shadow-six-soft">
           {text}
         </span>
       )}

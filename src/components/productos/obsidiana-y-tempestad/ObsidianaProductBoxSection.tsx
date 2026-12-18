@@ -6,7 +6,7 @@ export function ObsidianaProductBoxSection() {
     <section className="w-full bg-transparent text-white">
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-6 py-16 lg:grid-cols-[1fr_1.1fr] lg:px-10 lg:py-24">
         <div className="space-y-6 text-center lg:text-left">
-          <h2 className="text-2xl font-black uppercase tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] sm:text-4xl">
+          <h2 className="text-3xl font-extrabold leading-none tracking-[-0.04em] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] sm:text-5xl">
             Obsidiana y Tempestad: Enfrentamiento de Dioses
           </h2>
           <p className="text-sm leading-relaxed text-slate-100 drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] sm:text-base">
@@ -31,7 +31,7 @@ export function ObsidianaProductBoxSection() {
             target="_blank"
             rel="noreferrer"
             title="Contactar por WhatsApp"
-            className="inline-flex items-center justify-center rounded-lg bg-[#65eadc] px-6 py-2 text-sm font-black uppercase tracking-wide text-[#061f2a] shadow-lg shadow-[#65eadc]/25 transition hover:bg-[#2452d7] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#65eadc] focus:ring-offset-2 focus:ring-offset-[#061f2a]"
+            className="inline-flex items-center justify-center rounded-full bg-[#65eadc] h-11 px-6 text-sm font-bold text-[#061f2a] shadow-lg shadow-[#65eadc]/25 transition hover:bg-[#2452d7] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#65eadc] focus:ring-offset-2 focus:ring-offset-[#061f2a]"
           >
             Pídelo ya
           </Link>

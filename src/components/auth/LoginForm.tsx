@@ -64,7 +64,7 @@ export const LoginForm = ({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       {isVerified && (
-        <div className="flex items-center gap-2 text-green-600 text-xs my-4 px-2 py-2 bg-green-50 border border-green-200 rounded">
+        <div className="flex items-center gap-2 text-green-600 text-xs my-4 px-2 py-2 bg-emerald-500/10 border border-emerald-500/30 rounded-xl">
           <MdCheckCircle size={18} />
           <span>
             Correo electrónico verificado, ahora puedes iniciar sesión.
@@ -73,14 +73,14 @@ export const LoginForm = ({
       )}
 
       {error && (
-        <div className="flex items-center gap-2 text-red-500 text-xs my-4 px-2 py-2 bg-red-50 border border-red-200 rounded">
+        <div className="flex items-center gap-2 text-red-500 text-xs my-4 px-2 py-2 bg-red-500/10 border border-red-500/30 rounded-xl">
           <MdError size={18} />
           <span>{error}</span>
         </div>
       )}
 
       {authErrorMessage && !error && (
-        <div className="flex items-center gap-2 text-red-500 text-xs my-4 px-2 py-2 bg-red-50 border border-red-200 rounded">
+        <div className="flex items-center gap-2 text-red-500 text-xs my-4 px-2 py-2 bg-red-500/10 border border-red-500/30 rounded-xl">
           <MdError size={18} />
           <span>{authErrorMessage}</span>
         </div>
@@ -89,20 +89,22 @@ export const LoginForm = ({
       <div className="flex flex-col">
         <label
           htmlFor="email"
-          className="text-sm font-semibold tracking-[0.12em] text-slate-600"
+          className="text-sm font-semibold text-six-mut"
         >
           Correo electrónico
         </label>
 
         <input
           className={clsx(
-            "mt-2 px-4 py-2 border rounded-lg bg-slate-100/80 text-slate-900 placeholder-slate-400 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
+            "mt-2 px-4 py-3 border rounded-2xl bg-six-paper text-six-ink placeholder:text-six-mut/70 outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/40",
             {
               "border-red-500": errors.email,
-              "border-slate-200": !errors.email,
+              "border-six-ink/15": !errors.email,
             }
           )}
+          id="email"
           type="email"
+          autoComplete="email"
           placeholder="Ingresa tu correo electrónico"
           {...register("email", {
             required: {
@@ -128,20 +130,22 @@ export const LoginForm = ({
       <div className="flex flex-col">
         <label
           htmlFor="password"
-          className="text-sm font-semibold tracking-[0.12em] text-slate-600"
+          className="text-sm font-semibold text-six-mut"
         >
           Contraseña
         </label>
 
         <div className="relative mt-2">
           <input
+            id="password"
+            autoComplete="current-password"
             type={showPassword ? "text" : "password"}
             placeholder="••••••••"
             className={clsx(
-              "w-full px-4 py-2 border rounded-lg bg-slate-100/80 text-slate-900 placeholder-slate-400 pr-12 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
+              "w-full px-4 py-3 border rounded-2xl bg-six-paper text-six-ink placeholder:text-six-mut/70 pr-12 outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/40",
               {
                 "border-red-500": errors.password,
-                "border-slate-200": !errors.password,
+                "border-six-ink/15": !errors.password,
               }
             )}
             {...register("password", {
@@ -159,8 +163,8 @@ export const LoginForm = ({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 inset-y-0 flex items-center text-slate-500"
-            tabIndex={-1}
+            className="absolute right-3 inset-y-0 flex items-center text-six-mut"
+            aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
           >
             {showPassword ? (
               <AiOutlineEyeInvisible size={22} />
@@ -181,7 +185,7 @@ export const LoginForm = ({
       <div className="flex justify-end">
         <Link
           href="/auth/forgot-password"
-          className="text-sm font-semibold text-slate-500 hover:text-slate-700 inline-block"
+          className="text-sm font-semibold text-six-mut hover:text-six-ink inline-block"
         >
           ¿Olvidaste tu contraseña?
         </Link>
@@ -189,11 +193,11 @@ export const LoginForm = ({
 
       <button
         className={clsx(
-          "mt-3 py-3 rounded-lg text-sm font-semibold tracking-wide transition",
+          "mt-3 h-12 rounded-full text-base font-bold tracking-tight transition duration-200",
           {
-            "bg-indigo-600 text-white hover:bg-indigo-700 shadow-[0_12px_30px_rgba(79,70,229,0.35)]":
+            "bg-six-yel text-six-night shadow-six-btn hover:-translate-y-0.5 active:translate-y-1 active:shadow-none":
               !isPending,
-            "bg-gray-300 text-gray-500": isPending,
+            "bg-six-ink/10 text-six-mut": isPending,
           }
         )}
         disabled={isPending}
@@ -204,14 +208,14 @@ export const LoginForm = ({
       {googleAuthEnabled && (
         <>
           <div className="flex items-center">
-            <div className="flex-1 border-t border-slate-300"></div>
-            <div className="px-2 text-sm font-semibold text-slate-500">O</div>
-            <div className="flex-1 border-t border-slate-300"></div>
+            <div className="flex-1 border-t border-six-ink/10"></div>
+            <div className="px-2 text-sm font-semibold text-six-mut">O</div>
+            <div className="flex-1 border-t border-six-ink/10"></div>
           </div>
 
           <ButtonSocial
             callbackUrl={callbackUrl ?? "/"}
-            className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            className="flex h-12 items-center justify-center gap-2 rounded-full bg-six-surface text-sm font-bold text-six-ink ring-1 ring-six-ink/15 transition hover:ring-six-ink/40"
             provider="google"
           >
             Continuar con Google
@@ -221,7 +225,7 @@ export const LoginForm = ({
 
       <Link
         href="/auth/register"
-        className="bg-yellow-500 hover:bg-yellow-600 text-center text-sm font-semibold tracking-wide transition shadow-[0_12px_30px_rgba(79,70,229,0.35)] py-3 rounded-lg"
+        className="grid h-12 place-items-center rounded-full bg-six-ink text-sm font-bold text-six-paper transition duration-200 hover:-translate-y-0.5"
       >
         Crear una nueva cuenta
       </Link>

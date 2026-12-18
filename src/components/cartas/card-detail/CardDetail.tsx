@@ -168,7 +168,7 @@ export const CardDetail = ({ cards, indexList, isOpen, onClose }: Props) => {
         value:
           card.cost === -1 ? (
             <IoEllipse
-              className="h-4 w-4 text-slate-900 dark:text-slate-100"
+              className="h-4 w-4 text-six-ink"
               title="Coste especial"
             />
           ) : (
@@ -205,119 +205,127 @@ export const CardDetail = ({ cards, indexList, isOpen, onClose }: Props) => {
   if (!isDetailOpen || !isMounted) return null;
 
   const modalContent = (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center font-display">
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm fade-in"
+        className="absolute inset-0 bg-six-night/70 backdrop-blur-sm fade-in"
         onClick={handleClose}
       />
 
-      <div className="relative z-10 h-full w-full overflow-hidden border-0 bg-gradient-to-br from-slate-50 via-white to-slate-100 shadow-2xl sm:h-auto sm:max-h-[94vh] sm:w-full sm:max-w-6xl sm:rounded-lg sm:mx-4 sm:my-6 dark:border-2 dark:border-tournament-dark-border dark:from-slate-950 dark:via-tournament-dark-surface dark:to-tournament-dark-bg lg:w-3/5 lg:max-w-none">
-        <div className="flex items-center justify-between border-b border-purple-600 bg-slate-100/90 px-6 py-4 dark:border-tournament-dark-border dark:bg-slate-950/70">
-          <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl dark:text-slate-100">
-            {card.name}
-          </h1>
+      <div className="relative z-10 grid h-full w-full grid-cols-1 overflow-y-auto bg-six-surface text-six-ink shadow-six-pop sm:mx-4 sm:h-auto sm:max-h-[92vh] sm:max-w-5xl sm:rounded-[2rem] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:overflow-hidden">
+        <button
+          type="button"
+          aria-label="Cerrar detalle de carta"
+          onClick={handleClose}
+          className="absolute right-4 top-4 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-six-ink text-six-paper transition hover:scale-110"
+        >
+          <IoCloseOutline className="h-6 w-6" />
+        </button>
 
+        {/* Escenario de la carta: fondo oscuro para que el arte destaque en ambos temas. */}
+        <div className="relative isolate flex items-center justify-center overflow-hidden bg-six-night px-14 py-8 lg:py-10">
+          <div
+            aria-hidden="true"
+            className="absolute left-1/2 top-1/2 -z-10 h-[80%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-six-pulse opacity-50 blur-3xl"
+          />
           <button
             type="button"
-            aria-label="Cerrar detalle de carta"
-            onClick={handleClose}
-            className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 bg-white text-slate-600 transition hover:border-purple-400 hover:text-purple-600 dark:border dark:border-tournament-dark-border dark:bg-slate-950/80 dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
+            aria-label="Carta anterior"
+            onClick={backCard}
+            className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-six-night shadow-six-soft transition hover:scale-110"
           >
-            <IoCloseOutline className="h-6 w-6" />
+            <IoChevronBack className="h-5 w-5" />
           </button>
+          <button
+            type="button"
+            aria-label="Carta siguiente"
+            onClick={forwardCard}
+            className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-six-night shadow-six-soft transition hover:scale-110"
+          >
+            <IoChevronForward className="h-5 w-5" />
+          </button>
+
+          <div className="w-full max-w-[260px] sm:max-w-[300px] lg:max-w-[340px]">
+            <TiltCard className="w-full">
+              <div className="overflow-hidden rounded-2xl shadow-[0_30px_50px_rgba(0,0,0,0.5)]">
+                <Image
+                  src={imageSrc}
+                  alt={card.name}
+                  title={card.name}
+                  placeholder="blur"
+                  blurDataURL={cardImageBlurDataURL}
+                  className="block w-full object-contain"
+                  width={500}
+                  height={718}
+                />
+              </div>
+            </TiltCard>
+          </div>
         </div>
 
-        <button
-          type="button"
-          aria-label="Carta anterior"
-          onClick={backCard}
-          className="absolute left-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg border border-purple-600 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/90 dark:text-white dark:hover:bg-tournament-dark-muted-hover"
-        >
-          <IoChevronBack className="h-6 w-6" />
-        </button>
-        <button
-          type="button"
-          aria-label="Carta siguiente"
-          onClick={forwardCard}
-          className="absolute right-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg border border-purple-600 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/90 dark:text-white dark:hover:bg-tournament-dark-muted-hover"
-        >
-          <IoChevronForward className="h-6 w-6" />
-        </button>
-
-        <div className="grid h-[calc(100vh-72px)] grid-cols-1 overflow-y-auto px-4 pb-6 sm:h-auto sm:max-h-[calc(86vh-72px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-          <div className="relative flex flex-col items-center gap-5 border-b border-purple-600 py-6 lg:border-b-0 dark:border-tournament-dark-border">
-            <div className="relative w-full max-w-[320px] sm:max-w-[340px] lg:max-w-[360px]">
-              <TiltCard className="w-full">
-                <div className="overflow-hidden rounded-lg bg-slate-950/80 shadow-lg shadow-gray-300/60 dark:bg-tournament-dark-muted-strong/40 dark:shadow-2xl dark:shadow-white/10">
-                  <Image
-                    src={imageSrc}
-                    alt={card.name}
-                    title={card.name}
-                    placeholder="blur"
-                    blurDataURL={cardImageBlurDataURL}
-                    className="block w-full object-contain"
-                    width={500}
-                    height={718}
-                  />
-                </div>
-              </TiltCard>
-            </div>
+        <div className="flex flex-col gap-5 p-5 sm:p-7 lg:max-h-[92vh] lg:overflow-y-auto">
+          <div className="pr-12">
+            <p className="font-label text-xs text-six-mag">
+              {[typeText, card.code].filter(Boolean).join(" / ")}
+            </p>
+            <h1 className="mt-2 text-3xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-4xl">
+              {card.name}
+            </h1>
           </div>
 
-          <div className="flex flex-col gap-6 px-4 py-6 sm:px-5 lg:px-6 lg:py-6">
-            {bovedaHref && (
-              <div className="flex items-center justify-end">
-                <Link
-                  href={bovedaHref}
-                  title="Ver en bóveda"
-                  className="group inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-yellow-300 bg-yellow-400 px-4 text-xs font-semibold uppercase tracking-[0.2em] text-slate-900 shadow-sm transition duration-300 hover:bg-yellow-300 dark:border-yellow-300 dark:bg-yellow-400 dark:text-slate-900 dark:hover:bg-yellow-300"
-                >
-                  Ver en bóveda
-                  <IoArrowForwardOutline className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </div>
-            )}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {stats.map((item) => (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {stats
+              .filter((item) => item.label !== "Código" && item.label !== "Tipo")
+              .map((item) => (
                 <CardDetailStatCard
                   key={item.label}
                   label={item.label}
                   value={item.value}
                 />
               ))}
-            </div>
+          </div>
 
+          <div className="rounded-3xl bg-six-ink/5 p-5">
+            <p className="font-label text-xs text-six-mut">Efecto</p>
+            <p className="mt-2 text-base leading-relaxed">
+              {card.effect || "Sin efecto"}
+            </p>
             {keywordsText && (
-              <div className="space-y-2">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                  Palabras clave
-                </p>
-                <p className="text-sm text-slate-700 dark:text-slate-200">
-                  {keywordsText}
-                </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {keywordsText.split(", ").map((keyword) => (
+                  <span
+                    key={keyword}
+                    className="rounded-full bg-six-yel px-3 py-1 text-xs font-bold text-six-night"
+                  >
+                    {keyword}
+                  </span>
+                ))}
               </div>
             )}
+          </div>
 
-            <div className="rounded-lg border border-purple-600 bg-white p-5 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-muted/80 dark:shadow-inner">
-              <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                Efecto de habilidad
+          {relatedProducts.length > 0 && (
+            <div>
+              <p className="mb-2 font-label text-xs text-six-mut">
+                Dónde encontrarla
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
-                {card.effect || "Sin efecto"}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <p className="mb-2 text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                Productos donde puedes encontrar esta carta
-              </p>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {relatedProducts.map((product) => (
                   <CardDetailProductCard key={product.code} product={product} />
                 ))}
               </div>
             </div>
-          </div>
+          )}
+
+          {bovedaHref && (
+            <Link
+              href={bovedaHref}
+              title="Ver en bóveda"
+              className="group inline-flex h-12 items-center justify-center gap-2 self-start rounded-full bg-six-yel px-6 text-sm font-bold tracking-tight text-six-night shadow-six-btn transition duration-200 hover:-translate-y-0.5"
+            >
+              Ver precio en bóveda
+              <IoArrowForwardOutline className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          )}
         </div>
       </div>
     </div>

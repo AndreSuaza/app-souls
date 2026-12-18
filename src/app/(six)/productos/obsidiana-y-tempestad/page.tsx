@@ -44,7 +44,7 @@ export default async function Page() {
   return (
     <>
       <h1 className="sr-only">Productos Obsidiana y Tempestad</h1>
-      <main className="relative isolate min-h-screen overflow-hidden text-white before:absolute before:inset-0 before:z-0 before:bg-[url('/product-pages/obsidiana-y-tempestad/background.webp')] before:bg-cover before:bg-center before:bg-fixed before:brightness-75 before:contrast-125 before:content-['']">
+      <main className="font-display relative isolate min-h-screen overflow-hidden text-white before:absolute before:inset-0 before:z-0 before:bg-[url('/product-pages/obsidiana-y-tempestad/background.webp')] before:bg-cover before:bg-center before:bg-fixed before:brightness-75 before:contrast-125 before:content-['']">
         <div className="relative z-10">
           <ObsidianaHeroSection />
           <ObsidianaPackagesSection />

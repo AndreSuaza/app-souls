@@ -72,10 +72,10 @@ const showcaseItems = [
 
 export function CataclismoShowcaseSection() {
   return (
-    <section className="w-full bg-[#120816] py-16 md:py-20">
+    <section className="mx-3 my-4 overflow-hidden rounded-[2rem] sm:mx-6 lg:mx-8 bg-[#120816] py-16 md:py-20">
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-10 px-6 text-center lg:px-10">
         <div className="space-y-4">
-          <h2 className="text-2xl font-black uppercase tracking-wide text-white sm:text-4xl">
+          <h2 className="text-3xl font-extrabold leading-none tracking-[-0.04em] text-white sm:text-5xl">
             Kaijus: colosos que dominan el campo
           </h2>
           <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
@@ -87,7 +87,7 @@ export function CataclismoShowcaseSection() {
           {showcaseItems.map((item) => (
             <div key={item.title} className="flex flex-col items-center">
               <CataclismoCardStack cards={item.cards} />
-              <h3 className="mt-8 text-lg font-black uppercase tracking-wide text-white">
+              <h3 className="mt-8 text-lg font-extrabold leading-none tracking-[-0.04em] text-white">
                 {item.title}
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-slate-200">

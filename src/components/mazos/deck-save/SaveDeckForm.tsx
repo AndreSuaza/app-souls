@@ -191,15 +191,15 @@ export const SaveDeckForm = ({
       )}
 
       <div className="space-y-2">
-        <label className="text-xs font-semibold tracking-[0.12em] text-slate-500">
+        <label className="text-xs font-semibold tracking-[0.12em] text-six-mut">
           Nombre del Mazo
         </label>
         <input
           className={clsx(
-            "w-full rounded-lg border border-tournament-dark-accent bg-white p-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white dark:placeholder:text-slate-500",
+            "w-full rounded-lg border border-six-ink/15 bg-six-surface p-2 text-sm text-six-ink placeholder:text-six-mut transition focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/40",
             {
               "border-red-500": errors.name,
-              "border-tournament-dark-accent": !errors.name,
+              "border-six-ink/15": !errors.name,
             },
           )}
           type="text"
@@ -225,18 +225,18 @@ export const SaveDeckForm = ({
       </div>
 
       <div className="space-y-2">
-        <label className="text-xs font-semibold tracking-[0.12em] text-slate-500">
+        <label className="text-xs font-semibold tracking-[0.12em] text-six-mut">
           Arquetipo
         </label>
         <div className="mt-1">
-          <span className="flex h-8 w-fit items-center rounded-md border border-purple-300/70 bg-purple-100/70 px-2 text-xs font-semibold uppercase tracking-wide text-purple-700 dark:border-purple-300/60 dark:bg-purple-300/15 dark:text-purple-100">
+          <span className="flex h-8 w-fit items-center rounded-md border border-six-vio/40 bg-six-vio/10 px-2 text-xs font-semibold uppercase tracking-wide text-six-mag">
             {displayArchetypeName}
           </span>
         </div>
       </div>
 
       <div className="space-y-2">
-        <label className="text-xs font-semibold tracking-[0.12em] text-slate-500">
+        <label className="text-xs font-semibold tracking-[0.12em] text-six-mut">
           Descripción
         </label>
         <textarea
@@ -249,7 +249,7 @@ export const SaveDeckForm = ({
           rows={4}
           maxLength={500}
           placeholder="Describe tu mazo o tus estrategias..."
-          className="w-full rounded-lg border border-tournament-dark-accent bg-white p-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white dark:placeholder:text-slate-500"
+          className="w-full rounded-lg border border-six-ink/15 bg-six-surface p-2 text-sm text-six-ink placeholder:text-six-mut transition focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/40"
         />
         {errors.description && (
           <div className="flex items-center gap-1 text-xs text-red-500">
@@ -260,17 +260,17 @@ export const SaveDeckForm = ({
       </div>
 
       {!hideVisibilityToggle && (
-        <label className="flex items-center gap-3 text-sm text-slate-600">
+        <label className="flex items-center gap-3 text-sm text-six-mut">
           <input
             type="checkbox"
             {...register("visible")}
-            className="h-5 w-5 rounded accent-purple-600"
+            className="h-5 w-5 rounded accent-six-vio"
           />
           Deseo mantener mi mazo privado.
         </label>
       )}
 
-      <button className="w-full rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-500">
+      <button className="w-full rounded-lg bg-six-vio px-4 py-2 text-sm font-semibold text-white shadow-six-soft transition hover:bg-six-vio">
         Guardar
       </button>
     </form>

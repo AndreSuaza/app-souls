@@ -71,13 +71,13 @@ export const DeckInfoPanel = ({
     deckShareUrl,
   )}`;
   const infoTextClass =
-    "text-lg sm:text-xl font-semibold tracking-[0.10em] text-slate-700 dark:text-slate-100";
+    "text-2xl sm:text-4xl font-extrabold tracking-[-0.04em] text-six-ink";
   const subTextClass =
-    "text-xs font-semibold tracking-[0.12em] text-slate-600 dark:text-slate-200";
+    "font-label text-xs text-six-mut";
   const hoverTextClass =
-    "transition-colors hover:text-purple-600 dark:hover:text-purple-300";
+    "transition-colors hover:text-six-mag";
   const shareButtonClass =
-    "inline-flex h-8 w-8 items-center justify-center rounded-md border border-purple-300/70 bg-purple-100/70 text-purple-700 shadow-sm transition hover:border-purple-400 hover:text-purple-800 dark:border-purple-300/60 dark:bg-purple-300/15 dark:text-purple-100";
+    "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-six-soft transition duration-200 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio";
 
   useEffect(() => {
     setLiked(isLiked);
@@ -123,18 +123,18 @@ export const DeckInfoPanel = ({
   };
 
   return (
-    <section className="text-slate-700 dark:text-slate-100">
+    <section className="text-six-ink">
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <h1 className={`text-xl font-semibold ${infoTextClass}`}>
               {deck.name}
             </h1>
-            <span className="h-5 w-px bg-slate-300 dark:bg-slate-600" />
+            <span className="h-5 w-px bg-six-ink/10" />
             {deck.user.nickname ? (
               <Link
                 href={`/perfil/${encodeURIComponent(deck.user.nickname)}`}
-                className={`${infoTextClass} transition hover:text-purple-600 dark:hover:text-purple-200`}
+                className={`${infoTextClass} transition hover:text-six-mag`}
                 title={`Ver perfil de ${nickname}`}
               >
                 {nickname}
@@ -143,18 +143,18 @@ export const DeckInfoPanel = ({
               <span className={infoTextClass}>{nickname}</span>
             )}
           </div>
-          <div className="flex items-center gap-3 text-base text-slate-700 dark:text-slate-100">
-            <span className="flex h-8 items-center rounded-md border border-purple-300/70 bg-purple-100/70 px-2 text-xs font-semibold uppercase tracking-wide text-purple-700 dark:border-purple-300/60 dark:bg-purple-300/15 dark:text-purple-100">
+          <div className="flex items-center gap-3 text-base text-six-ink">
+            <span className="flex h-8 items-center rounded-xl border border-six-vio/40 bg-six-vio/10 px-2 text-xs font-semibold uppercase tracking-wide text-six-mag">
               {archetypeName}
             </span>
-            <span className="h-5 w-px bg-slate-300 dark:bg-slate-600" />
+            <span className="h-5 w-px bg-six-ink/10" />
             <Link
               href={whatsappShareLink}
               target="_blank"
               rel="noopener noreferrer"
               title="Compartir en WhatsApp"
               aria-label="Compartir en WhatsApp"
-              className={shareButtonClass}
+              className={`${shareButtonClass} bg-[#25d366] text-white`}
             >
               <FaWhatsapp className="h-4 w-4" />
             </Link>
@@ -164,7 +164,7 @@ export const DeckInfoPanel = ({
               rel="noopener noreferrer"
               title="Compartir en Facebook"
               aria-label="Compartir en Facebook"
-              className={shareButtonClass}
+              className={`${shareButtonClass} bg-[#1877f2] text-white`}
             >
               <FaFacebookF className="h-4 w-4" />
             </Link>
@@ -174,7 +174,7 @@ export const DeckInfoPanel = ({
               rel="noopener noreferrer"
               title="Compartir en X"
               aria-label="Compartir en X"
-              className={shareButtonClass}
+              className={`${shareButtonClass} bg-black text-white`}
             >
               <FaXTwitter className="h-4 w-4" />
             </Link>
@@ -183,7 +183,7 @@ export const DeckInfoPanel = ({
               onClick={handleLikeClick}
               title="Marcar como favorito"
               aria-label="Marcar como favorito"
-              className="inline-flex h-8 items-center gap-2 rounded-md border border-purple-300/70 bg-purple-100/70 px-2 text-purple-700 shadow-sm transition hover:border-purple-00 hover:text-purple-800 dark:border-purple-300/60 dark:bg-purple-300/15 dark:text-purple-100"
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-six-surface px-3 text-[#ff3040] shadow-six-soft ring-1 ring-six-ink/10 transition hover:scale-105"
             >
               <span className="relative block h-5 w-5">
                 <IoHeart
@@ -207,7 +207,7 @@ export const DeckInfoPanel = ({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className={`flex items-center gap-3 ${subTextClass}`}>
             <p>{formattedDate}</p>
-            <span className="h-4 w-px bg-slate-300 dark:bg-slate-600" />
+            <span className="h-4 w-px bg-six-ink/10" />
             <button
               type="button"
               onClick={() => setIsDescriptionOpen((prev) => !prev)}

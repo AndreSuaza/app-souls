@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import clsx from "clsx";
-import { IoArrowForwardOutline } from "react-icons/io5";
 import type { PublicNewsCard } from "@/interfaces";
 import { newsImageFallbacks } from "@/models/media-fallbacks.models";
 import { FallbackImage } from "@/components/ui/image/FallbackImage";
@@ -32,11 +31,16 @@ export const NewsCarouselCard = ({
       href={`/noticias/${item.slug}`}
       title={item.title}
       className={clsx(
-        "group relative grid min-h-[440px] w-full grid-rows-[1fr,1fr] overflow-hidden rounded-lg border border-tournament-dark-accent bg-white shadow-sm transition hover:border-purple-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface",
+        "group flex h-full w-full flex-col overflow-hidden rounded-[1.75rem] bg-six-surface font-display text-six-ink shadow-six-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-six-pop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio",
         className,
       )}
     >
-      <div className={clsx("relative w-full overflow-hidden", imageClassName)}>
+      <div
+        className={clsx(
+          "relative aspect-[16/10] w-full shrink-0 overflow-hidden",
+          imageClassName,
+        )}
+      >
         <FallbackImage
           src={item.cardImage}
           fallbackSrc={newsImageFallbacks.cards}
@@ -44,28 +48,21 @@ export const NewsCarouselCard = ({
           title={item.title}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover"
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent opacity-80" />
-        <span className="absolute left-3 top-3 inline-flex cursor-default rounded-md bg-purple-600 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white shadow-sm">
+        <span className="absolute left-3 top-3 rounded-md bg-six-yel px-2 py-1 font-label text-[11px] leading-none text-six-night">
           {categoryLabel}
         </span>
       </div>
 
-      <div className="flex flex-col gap-3 px-5 py-4">
-        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <span className="font-label text-[11px] text-six-mut">
           {formattedDate}
         </span>
-        <h3 className="text-base font-semibold text-slate-900 line-clamp-2 dark:text-white md:text-lg">
+        <h3 className="line-clamp-3 text-lg font-bold leading-tight tracking-tight">
           {item.title}
         </h3>
-        <p className="text-sm text-slate-600 line-clamp-3 dark:text-slate-300">
-          {item.shortSummary}
-        </p>
-        <span className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-purple-600 dark:text-purple-300">
-          Leer más
-          <IoArrowForwardOutline className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-        </span>
+        <p className="line-clamp-2 text-sm text-six-mut">{item.shortSummary}</p>
       </div>
     </Link>
   );

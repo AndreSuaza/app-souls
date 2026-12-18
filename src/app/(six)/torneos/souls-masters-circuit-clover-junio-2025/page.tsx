@@ -85,7 +85,7 @@ export default function Tournaments() {
                 <p className="mb-6">¡Inscripciones abiertas ahora! No pierdas la oportunidad de ser parte de este histórico evento que definirá el futuro de los jugadores más legendarios.</p>
             </div>
             <div className="">
-                <div className="bg-gray-200 w-full md:px-6 py-4 rounded-xl md:mt-10">
+                <div className="bg-six-ink/10 w-full md:px-6 py-4 rounded-xl md:mt-10">
                     
                     <h2 className="text-4xl font-bold uppercase mb-6">Detalles del evento</h2>
                     <div className="grid grid-cols-3">
@@ -105,13 +105,13 @@ export default function Tournaments() {
                         </div>
                     </div>
                     {/* <button className="btn-primary mt-3 w-full">Inscríbete</button> */}
-                    <Map className="h-[300px] w-full rounded-lg mt-6" lat={3.4284595119743866} lgn={-76.54209978650715} title="Dageon singles store"/>
+                    <Map className="h-[300px] w-full rounded-2xl mt-6" lat={3.4284595119743866} lgn={-76.54209978650715} title="Dageon singles store"/>
                 </div>
            
             </div>    
       </div>
         <div className="bg-black">
-            <div className="grid grid-cols-2 items-center justify-center p-4 text-gray-200 lg:mx-40">
+            <div className="grid grid-cols-2 items-center justify-center p-4 text-white/80 lg:mx-40">
             <h3 className="text-4xl my-6 font-bold mx-6 uppercase">Te compartimos la gran final del pasado Souls Masters Circuit.</h3>
             <iframe width="100%" height={400} src="https://www.youtube.com/embed/PKqHFB2V7JQ?si=SRGTRepZT54Ra8NZ" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"></iframe>
             </div>

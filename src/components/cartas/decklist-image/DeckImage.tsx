@@ -27,7 +27,7 @@ export const DeckImage = ({decklist, className, title}: Props) => {
                     title={c.card.name}
                     placeholder="blur"
                     blurDataURL={cardImageBlurDataURL}
-                    className='w-full object-cover rounded md:rounded-md'
+                    className='w-full object-cover rounded md:rounded-xl'
                     fill
                 />
                 { c.count === 2 && 
@@ -38,7 +38,7 @@ export const DeckImage = ({decklist, className, title}: Props) => {
                         title={c.card.name}
                         placeholder="blur"
                         blurDataURL={cardImageBlurDataURL}
-                        className='absolute object-cover rounded-md mt-4 top-0'
+                        className='absolute object-cover rounded-xl mt-4 top-0'
                         fill
                     />
                 

@@ -315,7 +315,7 @@ export function DeckLibrary({
 
   const emptyState = useMemo(
     () => (
-      <div className="rounded-lg border border-slate-200 bg-white/70 p-6 text-sm text-slate-600 shadow-sm text-center dark:border-tournament-dark-border dark:bg-tournament-dark-surface/70 dark:text-slate-300">
+      <div className="rounded-2xl border border-six-ink/10 bg-six-surface/70 p-6 text-sm text-six-mut shadow-six-soft text-center">
         {emptyStateText}
       </div>
     ),

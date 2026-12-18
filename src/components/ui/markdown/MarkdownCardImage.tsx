@@ -111,10 +111,10 @@ export const MarkdownCardImage = ({ src, alt }: Props) => {
 
   return (
     <div className="w-[140px] sm:w-[170px] md:w-[190px]">
-      <div className="relative rounded-lg bg-slate-950/70 shadow-sm dark:bg-tournament-dark-muted-strong/40">
-        <div className="content-visibility-auto overflow-hidden rounded-lg">
+      <div className="relative rounded-2xl bg-six-night/70 shadow-six-soft">
+        <div className="content-visibility-auto overflow-hidden rounded-2xl">
           {isLoading && cardId ? (
-            <div className="flex h-[200px] items-center justify-center text-xs text-slate-400">
+            <div className="flex h-[200px] items-center justify-center text-xs text-six-mut">
               Cargando carta...
             </div>
           ) : hasError && cardId ? (

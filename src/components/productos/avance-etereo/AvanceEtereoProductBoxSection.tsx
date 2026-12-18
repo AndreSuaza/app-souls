@@ -3,10 +3,10 @@ import Link from "next/link";
 
 export function AvanceEtereoProductBoxSection() {
   return (
-    <section className="w-full bg-[#102028]/80 text-white backdrop-blur-sm">
+    <section className="mx-3 my-4 overflow-hidden rounded-[2rem] sm:mx-6 lg:mx-8 bg-[#102028]/80 text-white backdrop-blur-sm">
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-6 py-16 lg:grid-cols-[1fr_1.1fr] lg:px-10 lg:py-24">
         <div className="space-y-6 text-center lg:text-left">
-          <h2 className="text-2xl font-black uppercase tracking-wide sm:text-4xl">
+          <h2 className="text-3xl font-extrabold leading-none tracking-[-0.04em] sm:text-5xl">
             Avance Etéreo: Nuevos mundos despiertan
           </h2>
           <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
@@ -23,7 +23,7 @@ export function AvanceEtereoProductBoxSection() {
             target="_blank"
             rel="noreferrer"
             title="Contactar por WhatsApp"
-            className="inline-flex items-center justify-center rounded-lg border border-[#7BE7DE] px-6 py-2 text-sm font-semibold uppercase tracking-wide text-[#7BE7DE] transition hover:bg-[#7BE7DE] hover:text-[#081018]"
+            className="inline-flex items-center justify-center rounded-full bg-[#7BE7DE] h-11 px-6 text-sm font-bold text-[#081018] transition duration-200 hover:-translate-y-0.5 hover:brightness-110"
           >
             Pídelo ya
           </Link>

@@ -94,7 +94,7 @@ export default async function Page({ params }: Props) {
   const { mainDeck, sideDeck } = deckLists;
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200 px-4 pb-12 pt-6 dark:from-tournament-dark-bg dark:via-tournament-dark-muted dark:to-tournament-dark-bg sm:px-6 lg:px-10">
+    <main className="min-h-screen bg-six-paper font-display text-six-ink px-4 pb-12 pt-6 sm:px-6 lg:px-10">
       <div className="mx-auto w-full max-w-7xl">
         <h2 className="sr-only">Detalle del mazo</h2>
         <DeckDetailView

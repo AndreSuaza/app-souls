@@ -18,13 +18,13 @@ export function CataclismoHeroSection() {
                 />
               </div>
               <div className="-mt-4 space-y-3 sm:-mt-6">
-                <p className="text-base font-semibold uppercase tracking-widest text-slate-200 sm:text-lg">
+                <p className="inline-block -rotate-1 rounded-md bg-[#fda4af] px-2.5 py-1 font-label text-xs text-[#2a0a14] sm:text-sm">
                   Cataclismos: el poder que redefine el mundo
                 </p>
                 <p className="mx-auto max-w-xl text-sm text-slate-300 sm:text-base">
                   La nueva expansión de Souls In Xtinction desata fuerzas colosales, despierta razas renovadas y eleva la rareza a un nuevo nivel. 
                 </p>
-                <p className="text-xl font-black uppercase text-white sm:text-3xl">
+                <p className="text-xl font-extrabold leading-none tracking-[-0.04em] text-white sm:text-3xl">
                   Ya disponible
                 </p>
               </div>

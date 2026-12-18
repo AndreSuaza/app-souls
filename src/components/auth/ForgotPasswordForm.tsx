@@ -65,9 +65,6 @@ export const ForgotPasswordForm = () => {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-center text-slate-900">
-        Recuperar contraseña
-      </h2>
 
       {success && (
         <p className="text-center text-green-600 text-sm">
@@ -85,16 +82,16 @@ export const ForgotPasswordForm = () => {
 
       <label
         htmlFor="email"
-        className="text-xs font-semibold tracking-[0.12em] text-slate-600"
+        className="text-xs font-semibold text-six-mut"
       >
         Correo electrónico
       </label>
       <input
         className={clsx(
-          "px-4 py-2 border rounded-lg bg-slate-100/80 text-slate-900 placeholder-slate-400 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
+          "px-4 py-3 border rounded-2xl bg-six-paper text-six-ink placeholder:text-six-mut/70 outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/40",
           {
             "border-red-500": errors.email,
-            "border-slate-200": !errors.email,
+            "border-six-ink/15": !errors.email,
           },
         )}
         type="email"
@@ -112,18 +109,18 @@ export const ForgotPasswordForm = () => {
       <button
         disabled={isPending || success}
         className={clsx(
-          "mt-2 py-3 rounded-lg text-sm font-semibold tracking-wide transition inline-flex items-center justify-center gap-2",
+          "mt-2 h-12 rounded-full text-base font-bold tracking-tight transition duration-200 inline-flex items-center justify-center gap-2",
           {
-            "bg-indigo-600 text-white hover:bg-indigo-700 shadow-[0_12px_30px_rgba(79,70,229,0.35)]":
+            "bg-six-yel text-six-night shadow-six-btn hover:-translate-y-0.5 active:translate-y-1 active:shadow-none":
               !success && !isPending,
-            "bg-gray-300 cursor-not-allowed text-gray-500":
+            "bg-six-ink/10 cursor-not-allowed text-six-mut":
               success || isPending,
           },
         )}
         aria-busy={isPending}
       >
         {isPending && (
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-six-night border-t-transparent" />
         )}
         {isPending ? "Enviando..." : "Enviar enlace"}
       </button>
@@ -136,8 +133,8 @@ export const ForgotPasswordForm = () => {
           className={clsx(
             "py-2 text-sm font-semibold transition",
             cooldownSeconds > 0 || isPending
-              ? "text-slate-400 cursor-not-allowed"
-              : "text-indigo-600 hover:text-indigo-700",
+              ? "text-six-mut cursor-not-allowed"
+              : "text-six-mag hover:text-six-mag",
           )}
         >
           {cooldownSeconds > 0
@@ -148,7 +145,7 @@ export const ForgotPasswordForm = () => {
 
       <Link
         href="/auth/login"
-        className="mt-3 text-center text-sm font-semibold text-slate-500 hover:text-slate-700"
+        className="mt-3 text-center text-sm font-semibold text-six-mut hover:text-six-ink"
       >
         Volver al inicio de sesión
       </Link>

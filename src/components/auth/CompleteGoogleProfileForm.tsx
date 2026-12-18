@@ -67,34 +67,34 @@ export function CompleteGoogleProfileForm({
   return (
     <form className="mt-8 flex flex-col gap-4" onSubmit={handleSubmit}>
       {error ? (
-        <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+        <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-600">
           {error}
         </p>
       ) : null}
-      <label className="flex flex-col gap-1 text-sm font-semibold text-slate-700">
+      <label className="flex flex-col gap-1 text-sm font-semibold text-six-ink">
         Nombre
         <input
-          className="rounded-lg border border-slate-200 bg-slate-100/80 px-4 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+          className="rounded-2xl border border-six-ink/15 bg-six-paper px-4 py-3 text-six-ink outline-none focus:border-six-vio focus:ring-2 focus:ring-six-vio/40"
           maxLength={15}
           onChange={(event) => setName(event.target.value)}
           required
           value={name}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-semibold text-slate-700">
+      <label className="flex flex-col gap-1 text-sm font-semibold text-six-ink">
         Apellido
         <input
-          className="rounded-lg border border-slate-200 bg-slate-100/80 px-4 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+          className="rounded-2xl border border-six-ink/15 bg-six-paper px-4 py-3 text-six-ink outline-none focus:border-six-vio focus:ring-2 focus:ring-six-vio/40"
           maxLength={15}
           onChange={(event) => setLastname(event.target.value)}
           required
           value={lastname}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-semibold text-slate-700">
+      <label className="flex flex-col gap-1 text-sm font-semibold text-six-ink">
         Nickname
         <input
-          className="rounded-lg border border-slate-200 bg-slate-100/80 px-4 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+          className="rounded-2xl border border-six-ink/15 bg-six-paper px-4 py-3 text-six-ink outline-none focus:border-six-vio focus:ring-2 focus:ring-six-vio/40"
           maxLength={10}
           minLength={3}
           onChange={(event) => setNickname(event.target.value)}
@@ -103,7 +103,7 @@ export function CompleteGoogleProfileForm({
         />
       </label>
       <button
-        className="mt-2 rounded-lg bg-indigo-600 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
+        className="mt-2 h-12 rounded-full bg-six-yel text-base font-bold tracking-tight text-six-night shadow-six-btn transition duration-200 hover:-translate-y-0.5 disabled:shadow-none disabled:cursor-not-allowed disabled:bg-six-ink/10 disabled:text-six-mut"
         disabled={isPending}
         type="submit"
       >

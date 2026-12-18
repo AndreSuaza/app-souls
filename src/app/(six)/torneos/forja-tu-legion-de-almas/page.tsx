@@ -100,7 +100,7 @@ export default function Tournaments() {
               title="Imagen Cartas Escudos Gemelos Arte Alterno"
               placeholder="blur"
               blurDataURL={cardImageBlurDataURL}
-              className="rounded-lg mx-auto mb-10"
+              className="rounded-2xl mx-auto mb-10"
               width={300}
               height={718}
             />
@@ -123,13 +123,13 @@ export default function Tournaments() {
               <Image
                 src={`/products/MD2.webp`}
                 alt={"Imagen Mazo demostracion 2.0"}
-                className="rounded-lg shadow-md mx-auto mb-2"
+                className="rounded-2xl shadow-md mx-auto mb-2"
                 width={300}
                 height={500}
                 // onMouseEnter={ () => setDisplayImage(`${product.images[0].name}.webp`) }
                 // onMouseLeave={ () => setDisplayImage(`${product.images[1].name}.webp`) }
               />
-              <p className="text-indigo-600">Mazo demostracion 2.0</p>
+              <p className="text-six-mag">Mazo demostracion 2.0</p>
             </Link>
           </div>
 
@@ -146,7 +146,7 @@ export default function Tournaments() {
           </p>
         </section>
 
-        <div className="bg-gray-200 px-6 py-4 rounded-xl mt-10">
+        <div className="bg-six-ink/10 px-6 py-4 rounded-xl mt-10">
           <h2 className="text-4xl font-bold uppercase mb-6">
             Detalles del evento
           </h2>
@@ -171,7 +171,7 @@ export default function Tournaments() {
           </div>
           {/* <button className="btn-primary mt-3 w-full">Inscríbete</button> */}
           <Map
-            className="h-[300px] w-full rounded-lg mt-6"
+            className="h-[300px] w-full rounded-2xl mt-6"
             lat={4.641061151712014}
             lgn={-74.07435758650631}
             title="HIDDEN TCG STORE"

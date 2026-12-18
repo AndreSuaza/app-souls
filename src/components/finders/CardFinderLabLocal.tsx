@@ -51,9 +51,9 @@ export const CardFinderLabLocal = ({
   const colsGrid = () => {
     switch (cols) {
       case 6:
-        return "grid grid-cols-1 md:grid-cols-6 gap-2 mx-4 transition-all bg-gray-200 p-2 rounded-lg mb-2 md:mb-6";
+        return "grid grid-cols-1 md:grid-cols-6 gap-2 mx-4 transition-all bg-six-ink/10 p-2 rounded-lg mb-2 md:mb-6";
       case 2:
-        return "grid grid-cols-1 md:grid-cols-2 gap-2 mx-4 transition-all bg-gray-200 p-2 rounded-lg mb-2 md:mb-6";
+        return "grid grid-cols-1 md:grid-cols-2 gap-2 mx-4 transition-all bg-six-ink/10 p-2 rounded-lg mb-2 md:mb-6";
       default:
         return "grid grid-cols-1";
     }
@@ -172,7 +172,7 @@ export const CardFinderLabLocal = ({
               <TextInput
                 name="text"
                 placeholder="Nombre, Código o Efecto de la carta"
-                className="border-[1px] border-gray-300 rounded-md pl-2"
+                className="border-[1px] border-six-ink/10 rounded-md pl-2"
               />
 
               <MultiSelect

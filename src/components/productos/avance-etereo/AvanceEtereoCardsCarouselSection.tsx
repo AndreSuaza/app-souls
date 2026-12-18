@@ -131,10 +131,10 @@ export function AvanceEtereoCardsCarouselSection() {
                   : "pointer-events-none scale-[0.995] opacity-0 blur-[1px]",
               )}
             >
-              <p className="text-sm font-black uppercase tracking-[0.24em] text-[#8b6bb7]">
+              <p className="inline-block -rotate-1 rounded-md bg-[#7BE7DE] px-2.5 py-1 font-label text-xs text-[#081018]">
                 Avance Etéreo
               </p>
-              <h2 className="text-3xl font-black uppercase tracking-wide sm:text-5xl">
+              <h2 className="text-3xl font-extrabold leading-none tracking-[-0.04em] sm:text-5xl">
                 {page.title}
               </h2>
               <p className="text-sm leading-relaxed text-slate-700 sm:text-base">
@@ -143,7 +143,7 @@ export function AvanceEtereoCardsCarouselSection() {
               <button
                 type="button"
                 onClick={scrollToCollection}
-                className="inline-flex items-center justify-center rounded-lg bg-[#7BE7DE] px-6 py-3 text-sm font-black uppercase tracking-wide text-[#081018] shadow-lg shadow-[#7BE7DE]/30 transition hover:bg-[#C8A7EA] focus:outline-none focus:ring-2 focus:ring-[#7BE7DE] focus:ring-offset-2"
+                className="inline-flex items-center justify-center rounded-full bg-[#7BE7DE] h-12 px-7 text-sm font-bold text-[#081018] shadow-lg shadow-[#7BE7DE]/30 transition hover:bg-[#C8A7EA] focus:outline-none focus:ring-2 focus:ring-[#7BE7DE] focus:ring-offset-2"
               >
                 Ver más cartas
               </button>

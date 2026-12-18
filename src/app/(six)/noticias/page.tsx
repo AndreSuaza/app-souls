@@ -3,6 +3,7 @@ import { getPublicNewsCategoriesAction } from "@/actions/news/get-public-news-ca
 import type { PublicNewsCard, PublicNewsListItem } from "@/interfaces";
 import { NewsCarouselCard } from "@/components/news/public/NewsCarouselCard";
 import { NewsHeroCard } from "@/components/news/public/NewsHeroCard";
+import { SixPageHeader } from "@/components/ui/six/SixPageHeader";
 import { PublicNewsExplorer } from "@/components/news/public/PublicNewsExplorer";
 import { Metadata } from "next";
 
@@ -72,30 +73,26 @@ export default async function NoticiasPage() {
     null;
 
   return (
-    <div className="bg-slate-50 text-slate-900 dark:bg-tournament-dark-bg dark:text-white">
-      <h1 className="sr-only">Noticias de Souls In Xtinction TCG</h1>
-      <div className="mx-auto flex min-h-screen flex-col space-y-6 px-6 py-12 sm:px-8 lg:px-16 md:space-y-14">
-        <section className="flex min-h-[calc(100vh-7.5rem)] md:max-h-[calc(100vh-7.5rem)] flex-col space-y-6 overflow-hidden pb-10">
-          <div className="grid min-h-full flex-1 items-stretch gap-6 md:grid-cols-6 md:grid-rows-1 md:px-2">
-            {heroMain && (
-              <div className="flex h-full md:col-span-4">
-                <NewsHeroCard item={mapToPublicCard(heroMain)} />
-              </div>
-            )}
+    <div className="bg-six-paper font-display text-six-ink">
+      <SixPageHeader
+        title="Noticias"
+        tag={`${news.length} publicadas`}
+        description="Anuncios, lanzamientos, reglas e historias del universo de Souls In Xtinction."
+      />
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-14 px-4 py-10 sm:px-6 lg:gap-20 lg:px-8 lg:py-14">
+        {heroMain && (
+          <section
+            aria-label="Destacadas"
+            className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+          >
+            <NewsHeroCard item={mapToPublicCard(heroMain)} />
             {heroSecondary && (
-              <div className="flex h-full md:col-span-2">
-                <NewsCarouselCard
-                  item={mapToPublicCard(heroSecondary)}
-                  className="h-full"
-                />
-              </div>
+              <NewsCarouselCard item={mapToPublicCard(heroSecondary)} />
             )}
-          </div>
-        </section>
+          </section>
+        )}
 
-        <section>
-          <PublicNewsExplorer news={news} categories={categories} />
-        </section>
+        <PublicNewsExplorer news={news} categories={categories} />
       </div>
     </div>
   );

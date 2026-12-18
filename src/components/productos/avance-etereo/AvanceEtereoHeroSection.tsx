@@ -18,7 +18,7 @@ export function AvanceEtereoHeroSection() {
                 />
               </div>
               <div className="-mt-4 space-y-3 sm:-mt-6">
-                <p className="text-base font-semibold uppercase tracking-widest text-[#8b6bb7] sm:text-lg">
+                <p className="inline-block -rotate-1 rounded-md bg-[#7BE7DE] px-2.5 py-1 font-label text-xs text-[#081018] sm:text-sm">
                   Conexiones que trascienden mundos
                 </p>
                 <p className="mx-auto max-w-xl text-sm text-slate-700 sm:text-base">
@@ -27,7 +27,7 @@ export function AvanceEtereoHeroSection() {
                   vudús emergen en una expansión donde cada vínculo puede
                   cambiar el destino.
                 </p>
-                <p className="text-xl font-black uppercase text-[#347f7a] sm:text-3xl">
+                <p className="text-xl font-extrabold leading-none tracking-[-0.04em] text-[#347f7a] sm:text-3xl">
                   Ya disponible
                 </p>
               </div>

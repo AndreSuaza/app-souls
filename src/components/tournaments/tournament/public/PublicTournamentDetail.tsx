@@ -9,7 +9,11 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { IoChevronDownOutline, IoLocationOutline } from "react-icons/io5";
+import {
+  IoArrowBackOutline,
+  IoChevronDownOutline,
+  IoLocationOutline,
+} from "react-icons/io5";
 import { FiRefreshCw } from "react-icons/fi";
 import { FaFacebookF, FaWhatsapp } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
@@ -121,7 +125,7 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
   )}`;
 
   const shareButtonClass =
-    "inline-flex h-8 w-8 items-center justify-center rounded-md border border-purple-300/70 bg-purple-100/70 text-purple-700 shadow-sm transition hover:border-purple-400 hover:text-purple-800 dark:border-purple-300/60 dark:bg-purple-300/15 dark:text-purple-100";
+    "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-six-soft transition duration-200 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio";
 
   // Valida coordenadas para renderizar el mapa solo si son confiables.
   const hasValidCoordinates =
@@ -246,7 +250,7 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
   // Render simple VS para rondas no finalizadas en vista publica/perfil
   const renderVS = () => (
     <div className="hidden w-full items-center justify-center md:flex">
-      <span className="text-sm font-semibold text-slate-400 dark:text-slate-500">
+      <span className="text-sm font-semibold text-six-mut">
         VS
       </span>
     </div>
@@ -299,27 +303,28 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
 
   return (
     <>
-      <div className="relative min-h-screen flex flex-col items-stretch justify-center bg-slate-50 text-slate-900 overflow-hidden px-3 pb-14 pt-2 md:pt-6 dark:bg-tournament-dark-bg dark:text-white sm:px-6 md:px-10 lg:px-16">
+      <div className="relative min-h-screen flex flex-col items-stretch justify-center bg-six-paper font-display text-six-ink overflow-hidden px-4 pb-14 pt-4 md:pt-8 sm:px-6 lg:px-8">
       <div className="absolute inset-0 hidden" />
 
-      <div className="w-full max-w-6xl mx-auto flex flex-col space-y-3">
+      <div className="w-full max-w-7xl mx-auto flex flex-col space-y-3">
         <div className="flex justify-start">
           <Link
             href="/torneos"
             title="Volver a torneos"
-            className="inline-flex items-center gap-2 rounded-full border border-tournament-dark-accent px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-purple-600 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:bg-tournament-dark-muted dark:hover:text-purple-300"
+            className="group inline-flex h-10 items-center gap-2 rounded-full bg-six-surface pl-3 pr-4 text-sm font-bold text-six-ink ring-1 ring-six-ink/15 transition hover:ring-six-ink/40"
           >
+            <IoArrowBackOutline className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             Volver a torneos
           </Link>
         </div>
 
-        <div className="relative z-10 w-full rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface md:p-8 flex flex-col gap-8">
+        <div className="relative z-10 w-full rounded-2xl border border-six-ink/15 bg-six-surface p-6 shadow-six-soft md:p-8 flex flex-col gap-8">
           <div className="space-y-6">
             {tournament && (
-              <div className="rounded-xl bg-white dark:bg-tournament-dark-surface">
+              <div className="rounded-xl bg-six-surface">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:justify-between">
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-label text-six-mut">
                       <span>{store.name}</span>
                       <span
                         className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${
@@ -339,18 +344,18 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">
-                      <h1 className="text-2xl font-bold text-slate-900 dark:text-white md:text-3xl">
+                      <h1 className="text-3xl font-extrabold leading-[0.95] tracking-[-0.05em] text-six-ink md:text-5xl">
                         {tournament.title}
                       </h1>
-                      <span className="h-5 w-px bg-slate-300 dark:bg-slate-600" />
-                      <p className="text-lg font-semibold text-slate-700 dark:text-slate-200">
+                      <span className="h-5 w-px bg-six-ink/10" />
+                      <p className="text-lg font-semibold text-six-ink">
                         {formattedDate}
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 text-xs font-semibold tracking-[0.12em] text-slate-600 dark:text-slate-200">
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-semibold tracking-[0.12em] text-six-mut">
                       <div className="flex items-center gap-2">
-                        <IoLocationOutline className="text-purple-600 dark:text-purple-300" />
+                        <IoLocationOutline className="text-six-mag" />
                         <span>
                           {store.city}, {store.country}
                         </span>
@@ -358,13 +363,13 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
                       <span>{store.address}</span>
                       {tournament.description && (
                         <>
-                          <span className="h-4 w-px bg-slate-300 dark:bg-slate-600" />
+                          <span className="h-4 w-px bg-six-ink/10" />
                           <button
                             type="button"
                             onClick={() =>
                               setIsDescriptionOpen((prev) => !prev)
                             }
-                            className="flex items-center gap-1 transition-colors hover:text-purple-600 dark:hover:text-purple-300"
+                            className="flex items-center gap-1 transition-colors hover:text-six-mag"
                           >
                             {isDescriptionOpen
                               ? "Ocultar descripción"
@@ -383,14 +388,14 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
 
                   <div className="flex min-h-full flex-col justify-between gap-3 lg:items-end">
                     <div className="flex flex-col items-start gap-3 lg:items-end">
-                      <div className="flex w-[120px] items-center gap-3">
+                      <div className="flex items-center gap-3">
                         <Link
                           href={whatsappShareLink}
                           target="_blank"
                           rel="noopener noreferrer"
                           title="Compartir en WhatsApp"
                           aria-label="Compartir en WhatsApp"
-                          className={shareButtonClass}
+                          className={`${shareButtonClass} bg-[#25d366] text-white`}
                         >
                           <FaWhatsapp className="h-4 w-4" />
                         </Link>
@@ -400,7 +405,7 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
                           rel="noopener noreferrer"
                           title="Compartir en Facebook"
                           aria-label="Compartir en Facebook"
-                          className={shareButtonClass}
+                          className={`${shareButtonClass} bg-[#1877f2] text-white`}
                         >
                           <FaFacebookF className="h-4 w-4" />
                         </Link>
@@ -410,7 +415,7 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
                           rel="noopener noreferrer"
                           title="Compartir en X"
                           aria-label="Compartir en X"
-                          className={shareButtonClass}
+                          className={`${shareButtonClass} bg-black text-white`}
                         >
                           <FaXTwitter className="h-4 w-4" />
                         </Link>
@@ -420,7 +425,7 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
                           type="button"
                           onClick={handleOpenDeckModal}
                           title="Asociar mazo"
-                          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-yellow-300 bg-yellow-400 px-4 text-sm font-black text-slate-950 shadow-sm transition hover:bg-yellow-300 focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                          className="inline-flex h-10 items-center justify-center gap-2 rounded-2xl border border-yellow-300 bg-yellow-400 px-4 text-sm font-black text-six-ink shadow-six-soft transition hover:bg-yellow-300 focus:outline-none focus:ring-2 focus:ring-yellow-300"
                         >
                           <GiCardDraw className="h-5 w-5" />
                           Asociar mazo
@@ -431,14 +436,14 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
                           type="button"
                           title="Actualizar torneo"
                           onClick={handleReload}
-                          className="rounded-full p-1 text-slate-500 transition hover:bg-slate-100 hover:text-purple-600 dark:text-slate-300 dark:hover:bg-tournament-dark-muted dark:hover:text-purple-300"
+                          className="rounded-full p-1 text-six-mut transition hover:bg-six-ink/10 hover:text-six-mag"
                         >
                           <FiRefreshCw className="h-4 w-4" />
                         </button>
                       )}
                     </div>
 
-                    <div className="mt-auto flex text-right gap-3 text-sm text-slate-600 dark:text-slate-300 lg:max-w-xs" />
+                    <div className="mt-auto flex text-right gap-3 text-sm text-six-mut lg:max-w-xs" />
                   </div>
                 </div>
 
@@ -451,7 +456,7 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
                       transition={{ duration: 0.25, ease: "easeOut" }}
                       className="overflow-hidden"
                     >
-                      <div className="pt-3 text-base text-slate-700 dark:text-slate-200">
+                      <div className="pt-3 text-base text-six-ink">
                         <MarkdownContent
                           content={tournament.description}
                           className="text-base md:text-lg"
@@ -476,7 +481,7 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
               <div className="space-y-4">
                 {showCurrentRoundSection && (
                   <>
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-200">
+                    <h3 className="text-base font-semibold text-six-ink">
                       Ronda actual
                     </h3>
 
@@ -496,7 +501,7 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
                         ))}
                       </div>
                     ) : (
-                      <div className="rounded-lg border border-dashed border-tournament-dark-accent bg-white p-6 text-sm text-slate-500 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-300">
+                      <div className="rounded-2xl border border-dashed border-six-ink/15 bg-six-surface p-6 text-sm text-six-mut">
                         Aún no se ha generado la ronda actual.
                       </div>
                     )}
@@ -517,7 +522,7 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
 
           {tournament && (
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-200">
+              <h3 className="text-2xl font-extrabold tracking-[-0.04em] text-six-ink md:text-3xl">
                 Clasificación general
               </h3>
 
@@ -533,12 +538,12 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
           )}
 
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-200">
+            <h3 className="text-2xl font-extrabold tracking-[-0.04em] text-six-ink md:text-3xl">
               Historial de rondas
             </h3>
 
             {historyRounds.length === 0 ? (
-              <div className="flex items-center justify-center rounded-lg border border-dashed border-tournament-dark-accent bg-white p-6 text-slate-500 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-300">
+              <div className="flex items-center justify-center rounded-2xl border border-dashed border-six-ink/15 bg-six-surface p-6 text-six-mut">
                 Aún no se han generado rondas.
               </div>
             ) : (
@@ -577,16 +582,16 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-xl border border-tournament-dark-accent bg-white dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+            <div className="rounded-xl border border-six-ink/15 bg-six-surface">
               {hasValidCoordinates ? (
                 <Map
-                  className="h-[280px] w-full rounded-lg"
+                  className="h-[280px] w-full rounded-2xl"
                   lat={store.lat}
                   lgn={store.lgn}
                   title={store.name}
                 />
               ) : (
-                <div className="flex h-[280px] items-center justify-center rounded-lg border border-dashed border-tournament-dark-accent bg-slate-50 text-sm text-slate-500 dark:border-tournament-dark-border dark:bg-tournament-dark-muted-strong dark:text-slate-300">
+                <div className="flex h-[280px] items-center justify-center rounded-2xl border border-dashed border-six-ink/15 bg-six-paper text-sm text-six-mut">
                   Mapa no disponible.
                 </div>
               )}
@@ -598,12 +603,12 @@ export function PublicTournamentDetail({ initialTournament }: Props) {
 
       {isDeckModalOpen && (
         <Modal
-          className="left-1/2 top-1/2 w-[94%] max-w-5xl -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xl transition-all dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
+          className="left-1/2 top-1/2 w-[94%] max-w-5xl -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-six-ink/10 bg-six-surface shadow-2xl transition-all"
           close={() => setIsDeckModalOpen(false)}
         >
           <div className="flex max-h-[80vh] w-full flex-col overflow-hidden">
-            <div className="border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
-              <h1 className="text-lg font-bold text-slate-900 dark:text-white sm:text-2xl">
+            <div className="border-b border-six-ink/10 bg-six-paper px-5 py-4">
+              <h1 className="text-lg font-bold text-six-ink sm:text-2xl">
                 Mis mazos
               </h1>
             </div>

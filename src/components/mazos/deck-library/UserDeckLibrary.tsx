@@ -107,7 +107,7 @@ export function UserDeckLibrary({
 
   if (!hasLoaded) {
     return (
-      <div className="py-8 text-center text-sm text-slate-600 dark:text-slate-300">
+      <div className="py-8 text-center text-sm text-six-mut">
         Cargando mazos...
       </div>
     );

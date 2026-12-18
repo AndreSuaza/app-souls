@@ -91,23 +91,20 @@ export function StoresExplorer({ initialData, initialPosition }: Props) {
   };
 
   return (
-    <section className="bg-slate-50 text-slate-900 dark:bg-tournament-dark-bg dark:text-white">
+    <section className="mx-auto w-full max-w-[1400px] px-3 py-8 sm:px-6 lg:px-8 lg:py-10">
       <div>
-        <div className="grid min-h-[calc(100vh-72px)] lg:h-[calc(100vh-72px)] lg:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]">
-          <aside className="order-2 flex h-full min-h-[calc(100vh-72px)] flex-col overflow-hidden border border-slate-200 bg-white/90 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface/90 lg:order-1 lg:min-h-0">
-            <div className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 px-4 py-4 text-lg font-semibold text-slate-900 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white">
-              Tiendas
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-4 py-4">
-              <div className="space-y-4">
+        {/* En escritorio la lista se desplaza por dentro y el mapa queda fijo al lado. */}
+        <div className="grid gap-5 lg:h-[calc(100vh-110px)] lg:min-h-[560px] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <aside className="order-2 flex flex-col overflow-hidden lg:order-1 lg:min-h-0">
+            <div className="flex-1 overflow-y-auto px-1 pb-4 lg:pr-3">
+              <div className="space-y-3">
                 {data.stores.map((store) => (
                   <StoreListCard key={store.id} store={store} />
                 ))}
               </div>
             </div>
 
-            <div className="sticky bottom-0 border-t border-slate-200 bg-white/95 px-4 py-3 dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+            <div className="pt-2">
               <PaginationLine
                 totalPages={data.totalPage}
                 currentPage={data.currentPage}
@@ -118,7 +115,7 @@ export function StoresExplorer({ initialData, initialPosition }: Props) {
             </div>
           </aside>
 
-          <div className="order-1 relative h-[60vh] overflow-hidden border border-slate-200 shadow-sm dark:border-tournament-dark-border lg:order-2 lg:h-full">
+          <div className="relative order-1 h-[60vh] overflow-hidden rounded-[2rem] shadow-six-pop lg:order-2 lg:h-full">
             <StoresMap
               center={mapCenter}
               zoom={5}

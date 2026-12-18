@@ -5,8 +5,7 @@ import { IoCalendarOutline } from "react-icons/io5";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PaginationLine } from "@/components/ui/pagination/paginationLine";
 import { PublicTournamentsFilters } from "./PublicTournamentsFilters";
-import { PublicTournamentsTable } from "./PublicTournamentsTable";
-import { PublicTournamentsMobileList } from "./PublicTournamentsMobileList";
+import { PublicTournamentCard } from "./PublicTournamentCard";
 
 type TournamentStatus = "pending" | "in_progress" | "finished";
 
@@ -27,29 +26,6 @@ type Props = {
 };
 
 const PAGE_SIZE = 10;
-
-const statusConfig = {
-  in_progress: {
-    label: "En progreso",
-    className:
-      "bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-900/30 dark:text-blue-200 dark:ring-blue-500/30",
-  },
-  pending: {
-    label: "Programado",
-    className:
-      "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:ring-amber-500/30",
-  },
-  finished: {
-    label: "Finalizado",
-    className:
-      "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 dark:ring-emerald-500/30",
-  },
-  cancelled: {
-    label: "Cancelado",
-    className:
-      "bg-slate-200 text-slate-600 ring-slate-300 dark:bg-tournament-dark-muted dark:text-slate-400 dark:ring-tournament-dark-accent",
-  },
-};
 
 const filters: Array<{ value: FilterKey; label: string }> = [
   { value: "all", label: "Todos" },
@@ -145,9 +121,8 @@ export function PublicTournamentsList({ tournaments }: Props) {
   return (
     <section className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <h2 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-          <IoCalendarOutline className="h-5 w-5 text-purple-600 dark:text-purple-300" />
-          Próximos torneos
+        <h2 className="text-4xl font-extrabold leading-none tracking-[-0.05em] text-six-ink md:text-5xl">
+          Todos los torneos
         </h2>
 
         <PublicTournamentsFilters
@@ -172,7 +147,7 @@ export function PublicTournamentsList({ tournaments }: Props) {
                 type="button"
                 onClick={handleDatePickerOpen}
                 aria-label="Seleccionar fecha"
-                className="flex h-9 items-center gap-2 rounded-lg bg-slate-100 px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 dark:bg-tournament-dark-border dark:text-slate-300 dark:hover:bg-tournament-dark-accent dark:hover:text-white"
+                className="flex h-10 items-center gap-2 rounded-full bg-six-surface px-3.5 text-sm font-bold text-six-ink ring-1 ring-six-ink/15 transition-colors hover:ring-six-ink/40"
               >
                 {selectedDate && (
                   <span className="text-xs font-semibold">{selectedDate}</span>
@@ -185,19 +160,18 @@ export function PublicTournamentsList({ tournaments }: Props) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-tournament-dark-accent bg-white p-6 text-center text-sm text-slate-500 dark:border-tournament-dark-accent dark:bg-tournament-dark-surface dark:text-slate-300">
+        <div className="rounded-3xl border border-dashed border-six-ink/15 bg-six-surface p-10 text-center text-sm text-six-mut">
           No hay torneos disponibles por ahora.
         </div>
       ) : (
         <>
-          <PublicTournamentsTable
-            tournaments={paginated}
-            statusConfig={statusConfig}
-          />
-          <PublicTournamentsMobileList
-            tournaments={paginated}
-            statusConfig={statusConfig}
-          />
+          <ul className="grid gap-3 md:grid-cols-2">
+            {paginated.map((tournament) => (
+              <li key={tournament.id}>
+                <PublicTournamentCard tournament={tournament} />
+              </li>
+            ))}
+          </ul>
         </>
       )}
 

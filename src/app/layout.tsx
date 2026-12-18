@@ -1,9 +1,28 @@
 import "./globals.scss";
-import { titleFont, geistMono } from "@/config/fonts";
+import {
+  displayFont,
+  labelFont,
+  titleFont,
+} from "@/config/fonts";
 import { Provider } from "@/components/ui/providers/Provider";
 import { LoadingOverlay } from "@/components/ui/loading/LoadingOverlay";
 import { ToastContainer } from "@/components/ui/toast/ToastContainer";
+import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
+
+// Base para resolver las imágenes y enlaces relativos de los metadatos.
+export const metadata: Metadata = {
+  metadataBase: new URL("https://soulsinxtinction.com"),
+  applicationName: "Souls In Xtinction",
+};
+
+// Color de la barra del navegador en móvil, según el tema.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f1fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#12061e" },
+  ],
+};
 
 const themeInitScript = `
 (() => {
@@ -27,7 +46,7 @@ export default function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning>
       <body
-        className={`${titleFont.variable} ${geistMono.variable} antialiased`}
+        className={`${titleFont.variable} ${displayFont.variable} ${labelFont.variable} antialiased`}
       >
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <Provider>

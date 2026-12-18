@@ -109,9 +109,9 @@ export const RoundHistoryCardBase = ({
   return (
     <div
       className={clsx(
-        "border rounded-xl shadow-sm py-3",
+        "border rounded-xl shadow-six-soft py-3",
         classNames?.container ??
-          "bg-white text-slate-900 border-tournament-dark-accent dark:bg-tournament-dark-surface dark:text-slate-200 dark:border-tournament-dark-border"
+          "bg-six-surface text-six-ink border-six-ink/15"
       )}
     >
       <div
@@ -125,7 +125,7 @@ export const RoundHistoryCardBase = ({
             <h3
               className={clsx(
                 "font-semibold",
-                classNames?.title ?? "text-slate-900 dark:text-slate-200"
+                classNames?.title ?? "text-six-ink"
               )}
             >
               Ronda {round.roundNumber}
@@ -139,7 +139,7 @@ export const RoundHistoryCardBase = ({
           <p
             className={clsx(
               "text-sm",
-              classNames?.metaText ?? "text-slate-500 dark:text-slate-400"
+              classNames?.metaText ?? "text-six-mut"
             )}
           >
             {status === "IN_PROGRESS"
@@ -163,7 +163,7 @@ export const RoundHistoryCardBase = ({
               setInternalExpanded(next);
             }}
             className={clsx(
-              "p-1 rounded-md border border-tournament-dark-accent text-slate-500 transition hover:bg-slate-100 hover:text-purple-600 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:bg-tournament-dark-muted dark:hover:text-purple-300",
+              "p-1 rounded-xl border border-six-ink/15 text-six-mut transition hover:bg-six-ink/10 hover:text-six-mag",
               classNames?.expandButton
             )}
           >
@@ -178,7 +178,7 @@ export const RoundHistoryCardBase = ({
             className={clsx(
               "mt-3 border",
               classNames?.divider ??
-                "border-slate-200 dark:border-tournament-dark-border"
+                "border-six-ink/10"
             )}
           />
 
@@ -200,7 +200,7 @@ export const RoundHistoryCardBase = ({
                   className={clsx(
                     "border",
                     classNames?.matchDivider ??
-                      "border-slate-200 dark:border-tournament-dark-border"
+                      "border-six-ink/10"
                   )}
                 />
               </div>
@@ -211,7 +211,7 @@ export const RoundHistoryCardBase = ({
                 <button
                   onClick={() => setShowAll((prev) => !prev)}
                   className={clsx(
-                    "text-sm font-medium text-purple-600 hover:underline dark:text-purple-300",
+                    "text-sm font-medium text-six-mag hover:underline",
                     classNames?.showAllButton
                   )}
                 >

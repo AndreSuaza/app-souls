@@ -73,11 +73,11 @@ export const EventDetailTimelineNav = ({ items }: Props) => {
             <span
               className={`mt-1 h-3.5 w-3.5 rounded-full border-2 transition group-hover:scale-125 ${
                 active
-                  ? "border-purple-500 bg-purple-500 shadow-[0_0_18px_rgba(168,85,247,0.55)] dark:border-purple-200 dark:bg-purple-200"
-                  : "border-slate-300 bg-white group-hover:border-purple-500 dark:border-tournament-dark-accent dark:bg-[#0b0b0c] dark:group-hover:border-purple-200"
+                  ? "border-six-vio bg-six-vio shadow-[0_0_18px_rgba(168,85,247,0.55)]"
+                  : "border-six-ink/10 bg-six-surface group-hover:border-six-vio dark:bg-[#0b0b0c]"
               }`}
             />
-            <span className="pointer-events-none absolute left-9 top-0 whitespace-nowrap rounded-sm border border-slate-200 bg-white px-2 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 opacity-0 shadow-sm transition group-hover:opacity-100 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-purple-100">
+            <span className="pointer-events-none absolute left-9 top-0 whitespace-nowrap rounded-sm border border-six-ink/10 bg-six-surface px-2 py-1 text-[11px] font-label text-six-mut opacity-0 shadow-six-soft transition group-hover:opacity-100">
               {item.label}
             </span>
           </button>

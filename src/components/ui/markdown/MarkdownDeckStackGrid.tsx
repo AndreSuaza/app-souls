@@ -89,8 +89,8 @@ export const MarkdownDeckStackGrid = ({
     variant === "product" ? "relative mb-3" : "relative mb-4";
   const cardImageClass =
     variant === "product"
-      ? "h-auto w-full rounded-lg object-cover"
-      : "h-auto w-full rounded-md object-cover";
+      ? "h-auto w-full rounded-2xl object-cover"
+      : "h-auto w-full rounded-xl object-cover";
 
   const handleOpenDetail = (index: number) => {
     setActiveIndex(index);
@@ -118,6 +118,8 @@ export const MarkdownDeckStackGrid = ({
               className={clsx(
                 enableTilt ? "block w-full text-left" : cardContainerClass,
                 "block text-left",
+                variant === "product" &&
+                  "transition duration-200 ease-out hover:z-10 hover:-translate-y-2 hover:scale-105 hover:drop-shadow-[0_18px_22px_rgba(26,10,46,0.45)] focus-visible:-translate-y-2 focus-visible:scale-105 motion-reduce:transform-none",
               )}
               title={`Ver carta ${item.card.name}`}
             >

@@ -131,8 +131,8 @@ export const MarkdownCardPreview = ({ src, alt }: Props) => {
 
   const content = (
     <div className="w-[210px] sm:w-[255px] md:w-[285px]">
-      <div className="rounded-lg border border-transparent bg-white p-2 text-center shadow-sm transition hover:border-purple-400 dark:bg-tournament-dark-surface">
-        <div className="content-visibility-auto overflow-hidden rounded-md bg-slate-950/70 dark:bg-tournament-dark-muted-strong/40">
+      <div className="rounded-2xl border border-transparent bg-six-surface p-2 text-center shadow-six-soft transition hover:border-six-vio">
+        <div className="content-visibility-auto overflow-hidden rounded-xl bg-six-night/70">
           {isLoading && cardId ? (
             <Image
               src={fallbackSrc}
@@ -140,7 +140,7 @@ export const MarkdownCardPreview = ({ src, alt }: Props) => {
               title="Cargando carta"
               width={270}
               height={390}
-              className="h-auto w-full rounded-md"
+              className="h-auto w-full rounded-xl"
             />
           ) : hasError && cardId ? (
             <div className="flex h-[300px] items-center justify-center text-xs text-rose-400">
@@ -155,14 +155,14 @@ export const MarkdownCardPreview = ({ src, alt }: Props) => {
               blurDataURL={cardImageBlurDataURL}
               width={270}
               height={390}
-              className="h-auto w-full rounded-md"
+              className="h-auto w-full rounded-xl"
             />
           ) : null}
         </div>
-        <span className="mt-2 block truncate text-xs text-slate-500 dark:text-slate-400">
+        <span className="mt-2 block truncate text-xs text-six-mut">
           {resolvedCard?.name ?? alt ?? "Carta"}
         </span>
-        <span className="block truncate text-[10px] text-slate-400 dark:text-slate-500">
+        <span className="block truncate text-[10px] text-six-mut">
           {rarityLabel}
         </span>
       </div>

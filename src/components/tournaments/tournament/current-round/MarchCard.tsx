@@ -62,9 +62,9 @@ export const MatchCard = ({
       className={clsx(
         "grid gap-y-3 md:grid-cols-[72px_1fr_220px_1fr_72px] md:grid-rows-1 md:gap-y-0 items-center px-2 py-4 md:p-4 w-full",
         classNames?.container ??
-          "bg-white text-slate-900 border-tournament-dark-accent dark:bg-tournament-dark-surface dark:text-slate-200 dark:border-tournament-dark-border",
+          "bg-six-surface text-six-ink border-six-ink/15",
         {
-          "border rounded-xl shadow-sm": decorated,
+          "border rounded-xl shadow-six-soft": decorated,
         }
       )}
     >
@@ -75,7 +75,7 @@ export const MatchCard = ({
           className={clsx(
             "hidden md:flex w-8 h-8 items-center justify-center rounded-full font-semibold",
             classNames?.tableBadge ??
-              "bg-slate-100 text-slate-700 dark:bg-tournament-dark-muted dark:text-slate-200"
+              "bg-six-paper text-six-ink"
           )}
         >
           {tableNumber}
@@ -85,7 +85,7 @@ export const MatchCard = ({
         <span
           className={clsx(
             "md:hidden text-sm font-semibold",
-            classNames?.tableText ?? "text-slate-700 dark:text-slate-200"
+            classNames?.tableText ?? "text-six-ink"
           )}
         >
           Mesa {tableNumber}
@@ -105,7 +105,7 @@ export const MatchCard = ({
         </div>
 
         {/* VS */}
-        <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 w-6 text-center">
+        <span className="text-xs font-semibold text-six-mut w-6 text-center">
           VS
         </span>
 
@@ -118,7 +118,7 @@ export const MatchCard = ({
               <p
                 className={clsx(
                   "font-semibold",
-                  classNames?.byeText ?? "text-slate-400 dark:text-slate-500"
+                  classNames?.byeText ?? "text-six-mut"
                 )}
               >
                 BYE
@@ -132,7 +132,7 @@ export const MatchCard = ({
                 className={clsx(
                   "w-9 h-9 rounded-full object-cover border",
                   classNames?.byeImage ??
-                    "border-slate-200 dark:border-tournament-dark-border"
+                    "border-six-ink/10"
                 )}
               />
             </div>
@@ -175,7 +175,7 @@ export const MatchCard = ({
               <p
                 className={clsx(
                   "font-semibold",
-                  classNames?.byeText ?? "text-slate-400 dark:text-slate-500"
+                  classNames?.byeText ?? "text-six-mut"
                 )}
               >
                 BYE
@@ -192,7 +192,7 @@ export const MatchCard = ({
               className={clsx(
                 "w-9 h-9 rounded-full object-cover border",
                 classNames?.byeImage ??
-                  "border-slate-200 dark:border-tournament-dark-border"
+                  "border-six-ink/10"
               )}
             />
           </div>

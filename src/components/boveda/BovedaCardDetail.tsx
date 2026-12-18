@@ -68,14 +68,14 @@ export function BovedaCardDetail({ card }: Props) {
 
   return (
     <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-      <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white md:hidden">
+      <h2 className="text-3xl font-extrabold text-six-ink md:hidden">
         {card.name}
       </h2>
 
       <div className="flex justify-center">
         <div className="w-full max-w-[420px] sm:max-w-[480px] lg:max-w-[400px]">
           <TiltCard className="w-full">
-            <div className="relative w-full aspect-[500/718] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+            <div className="relative w-full aspect-[500/718] overflow-hidden rounded-xl border border-six-ink/10 bg-six-surface shadow-six-soft">
               <Image
                 src={imageSrc}
                 alt={card.name}
@@ -92,7 +92,7 @@ export function BovedaCardDetail({ card }: Props) {
       </div>
 
       <div className="space-y-6">
-        <h2 className="hidden text-3xl font-extrabold text-slate-900 dark:text-white md:block">
+        <h2 className="hidden text-3xl font-extrabold text-six-ink md:block">
           {card.name}
         </h2>
 
@@ -111,26 +111,26 @@ export function BovedaCardDetail({ card }: Props) {
 
               {keywordsText && (
                 <div className="space-y-2">
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                  <p className="font-label text-[11px] text-six-mut">
                     Palabras clave
                   </p>
-                  <p className="text-sm text-slate-700 dark:text-slate-200">
+                  <p className="text-sm text-six-ink">
                     {keywordsText}
                   </p>
                 </div>
               )}
 
-              <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+              <div className="rounded-2xl border border-six-ink/10 bg-six-surface p-5 shadow-six-soft">
+                <p className="font-label text-[11px] text-six-mut">
                   Efecto de habilidad
                 </p>
-                <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                <p className="mt-3 text-sm leading-relaxed text-six-ink">
                   {card.effect || "Sin efecto"}
                 </p>
               </div>
 
               <div className="space-y-4">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                <p className="font-label text-[11px] text-six-mut">
                   Productos donde puedes encontrar esta carta
                 </p>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">

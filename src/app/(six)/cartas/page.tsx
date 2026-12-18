@@ -1,5 +1,6 @@
 import { getPaginatedCards } from "@/actions/cards/cards-pagination";
 import { getPropertiesCards } from "@/actions/cards/cards-properties";
+import { SixPageHeader } from "@/components/ui/six/SixPageHeader";
 import { CardFinder } from "@/components/cartas/card-finder/CardFinder";
 import { Metadata } from "next";
 import { firstSearchParams } from "@/utils/search-params";
@@ -91,8 +92,13 @@ export default async function Cards({ searchParams }: Props) {
   });
 
   return (
-    <>
-      <h1 className="sr-only">Cartas de Souls In Xtinction TCG</h1>
+    <div className="bg-six-paper font-display text-six-ink">
+      <SixPageHeader
+        title="Biblioteca"
+        wide
+        tag={`${totalCount} cartas`}
+        description="Busca por nombre, código o efecto y filtra por expansión, tipo, arquetipo y rareza."
+      />
       <CardFinder
         cards={cards}
         propertiesCards={propertiesCards}
@@ -104,6 +110,6 @@ export default async function Cards({ searchParams }: Props) {
         disableGridAnimations
         includeExclusive={true}
       />
-    </>
+    </div>
   );
 }

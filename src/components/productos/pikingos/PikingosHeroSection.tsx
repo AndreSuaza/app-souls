@@ -20,7 +20,7 @@ export function PikingosHeroSection() {
                   />
                 </div>
                 <div className="space-y-3 -mt-4 sm:-mt-6">
-                  <p className="text-base font-semibold uppercase tracking-widest text-slate-200 sm:text-lg">
+                  <p className="inline-block -rotate-1 rounded-md bg-[#c4a5ff] px-2.5 py-1 font-label text-xs text-[#1a0a2e] sm:text-sm">
                     No luchan por recursos. Luchan por dominio, por respeto... por
                     imponer su ley.
                   </p>
@@ -28,7 +28,7 @@ export function PikingosHeroSection() {
                     Un mazo agresivo, directo, donde cada ataque es un juramento
                     que no se rompe.
                   </p>
-                  <p className="text-xl font-black uppercase text-white sm:text-3xl">
+                  <p className="text-xl font-extrabold leading-none tracking-[-0.04em] text-white sm:text-3xl">
                     Ya disponible
                   </p>
                 </div>

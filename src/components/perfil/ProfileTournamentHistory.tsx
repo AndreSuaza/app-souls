@@ -43,7 +43,7 @@ const statusConfig = {
   cancelled: {
     label: "Cancelado",
     className:
-      "bg-slate-200 text-slate-600 ring-slate-300 dark:bg-tournament-dark-muted dark:text-slate-400 dark:ring-tournament-dark-accent",
+      "bg-six-ink/10 text-six-mut ring-six-ink/10",
   },
 };
 
@@ -110,7 +110,7 @@ export const ProfileTournamentHistory = ({
 
   if (tournaments.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-tournament-dark-accent bg-white text-slate-600 p-6 text-center text-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-300">
+      <div className="rounded-2xl border border-dashed border-six-ink/15 bg-six-surface text-six-mut p-6 text-center text-sm">
         No tienes torneos registrados.
       </div>
     );

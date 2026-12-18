@@ -61,16 +61,16 @@ export const PaginationLine = ({
   };
 
   const baseItemClass =
-    "page-link relative block py-1 px-2 sm:px-3 border border-transparent rounded-lg font-semibold text-xs sm:text-sm transition duration-200 shadow-sm hover:shadow";
+    "page-link relative block py-1 px-2 sm:px-3 border border-transparent rounded-2xl font-semibold text-xs sm:text-sm transition duration-200 shadow-six-soft hover:shadow";
   const inactiveItemClass =
-    "bg-white text-slate-700 hover:bg-slate-100 dark:bg-tournament-dark-muted dark:text-white dark:hover:bg-tournament-dark-border";
+    "bg-six-surface text-six-ink hover:bg-six-ink/10";
   const activeItemClass =
-    "bg-purple-600 text-white hover:bg-purple-600 dark:bg-purple-500 dark:text-white shadow-lg border-purple-600 dark:border-purple-400";
+    "bg-six-vio text-white hover:bg-six-vio shadow-lg border-six-vio";
 
   const renderPageItem = (pageNumber: number | string) => {
     if (pageNumber === "...") {
       return (
-        <span className="page-link relative block py-1 px-2 sm:px-3 border border-transparent text-xs sm:text-sm text-slate-400 dark:text-slate-400">
+        <span className="page-link relative block py-1 px-2 sm:px-3 border border-transparent text-xs sm:text-sm text-six-mut">
           {pageNumber}
         </span>
       );
@@ -78,7 +78,7 @@ export const PaginationLine = ({
 
     if (pageNumber === "...") {
       return (
-        <span className="page-link relative block py-1 px-2 sm:px-3 border-0 text-xs sm:text-sm text-gray-500">
+        <span className="page-link relative block py-1 px-2 sm:px-3 border-0 text-xs sm:text-sm text-six-mut">
           {pageNumber}
         </span>
       );
@@ -124,7 +124,10 @@ export const PaginationLine = ({
     targetPage: number
   ) => {
     const sharedClass =
-      "page-link relative block h-7 w-7 sm:h-10 sm:w-10 flex items-center justify-center text-slate-700 rounded-lg hover:bg-slate-100 dark:border-tournament-dark-border dark:text-white dark:hover:bg-tournament-dark-border focus:outline-none shadow-sm";
+      "page-link relative block h-7 w-7 sm:h-10 sm:w-10 flex items-center justify-center text-six-ink rounded-2xl hover:bg-six-ink/10 focus:outline-none shadow-six-soft";
+
+    const arrowTitle =
+      direction === "prev" ? "Ir a la página anterior" : "Ir a la página siguiente";
 
     if (isControlled) {
       return (
@@ -132,14 +135,13 @@ export const PaginationLine = ({
           type="button"
           className={sharedClass}
           onClick={() => handleControlledChange(targetPage)}
+          aria-label={arrowTitle}
+          title={arrowTitle}
         >
           {icon}
         </button>
       );
     }
-
-    const arrowTitle =
-      direction === "prev" ? "Ir a la pagina anterior" : "Ir a la pagina siguiente";
 
     return (
       <Link
@@ -147,6 +149,7 @@ export const PaginationLine = ({
         href={createPageUrl(targetPage)}
         scroll={false}
         title={arrowTitle}
+        aria-label={arrowTitle}
       >
         {icon}
       </Link>
@@ -213,7 +216,7 @@ export const PaginationLine = ({
                   </li>
                 )}
               </ul>
-              <span className="text-xs text-slate-600 dark:text-slate-300">
+              <span className="text-xs text-six-mut">
                 Pag. {currentPage} de {totalPages}
               </span>
             </div>

@@ -19,7 +19,7 @@ export function ObsidianaHeroSection() {
                 />
               </div>
               <div className="-mt-4 space-y-3 sm:-mt-6">
-                <p className="text-base font-semibold uppercase tracking-widest text-[#5fe1d4] sm:text-lg">
+                <p className="inline-block -rotate-1 rounded-md bg-[#65eadc] px-2.5 py-1 font-label text-xs text-[#061f2a] sm:text-sm">
                   La Guerra que Dio Forma al Mundo
                 </p>
                 <p className="mx-auto max-w-xl text-sm leading-relaxed text-slate-100 sm:text-base">
@@ -29,7 +29,7 @@ export function ObsidianaHeroSection() {
                   una lucha por el dominio del mundo, desatando fuerzas capaces
                   de destruir una era y dar origen a la siguiente.
                 </p>
-                <p className="text-xl font-black uppercase text-[#65eadc] sm:text-3xl">
+                <p className="text-xl font-extrabold leading-none tracking-[-0.04em] text-[#65eadc] sm:text-3xl">
                   Ya disponible
                 </p>
               </div>

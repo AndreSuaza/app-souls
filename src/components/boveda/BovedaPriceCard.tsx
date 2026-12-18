@@ -7,11 +7,11 @@ interface Props {
 
 export function BovedaPriceCard({ priceLabel, priceValue }: Props) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-      <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+    <div className="rounded-2xl border border-six-ink/10 bg-six-surface p-5 shadow-six-soft">
+      <p className="font-label text-[11px] text-six-mut">
         {priceLabel}
       </p>
-      <p className="mt-3 text-4xl font-extrabold text-purple-600 dark:text-purple-300">
+      <p className="mt-3 text-4xl font-extrabold text-six-mag">
         {priceValue}
       </p>
     </div>

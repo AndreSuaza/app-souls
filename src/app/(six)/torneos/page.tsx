@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getPublicTournaments } from "@/actions/tournaments/get-public-tournaments.action";
 import { Metadata } from "next";
+import { SixPageHeader } from "@/components/ui/six/SixPageHeader";
 import { PublicTournamentsHero } from "@/components/tournaments/public/PublicTournamentsHero";
 import { PublicTournamentsHighlights } from "@/components/tournaments/public/PublicTournamentsHighlights";
 import { PublicTournamentsList } from "@/components/tournaments/public/PublicTournamentsList";
@@ -77,9 +78,14 @@ export default async function EventosPage() {
   }));
 
   return (
-    <div className="bg-slate-50 text-slate-900 dark:bg-tournament-dark-bg dark:text-white">
-      <div className="mx-auto flex min-h-screen flex-col gap-12 pb-16 pt-0 sm:pt-8">
-        <div className="px-0 sm:px-6 md:px-10 lg:px-16">
+    <div className="bg-six-paper font-display text-six-ink">
+      <SixPageHeader
+        title="Torneos"
+        tag="Circuito competitivo"
+        description="Torneos oficiales en los hobby centers, resultados y los mejores jugadores del circuito."
+      />
+      <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-12 pb-16 pt-8">
+        <div className="px-4 sm:px-6 lg:px-8">
           <PublicTournamentsHero
             tournament={
               resolvedHeroTournament
@@ -94,10 +100,10 @@ export default async function EventosPage() {
           />
         </div>
 
-        <div className="px-3 sm:px-6 md:px-10 lg:px-16">
+        <div className="px-4 sm:px-6 lg:px-8">
           <Suspense
             fallback={
-              <div className="rounded-xl border border-dashed border-tournament-dark-accent bg-white p-6 text-center text-sm text-slate-500 dark:border-tournament-dark-accent dark:bg-tournament-dark-surface dark:text-slate-300">
+              <div className="rounded-xl border border-dashed border-six-ink/15 bg-six-surface p-6 text-center text-sm text-six-mut">
                 Cargando destacados...
               </div>
             }
@@ -109,10 +115,10 @@ export default async function EventosPage() {
           </Suspense>
         </div>
 
-        <div className="px-3 sm:px-6 md:px-10 lg:px-16 md:mt-6">
+        <div className="px-4 sm:px-6 lg:px-8">
           <Suspense
             fallback={
-              <div className="rounded-xl border border-dashed border-tournament-dark-accent bg-white p-6 text-center text-sm text-slate-500 dark:border-tournament-dark-accent dark:bg-tournament-dark-surface dark:text-slate-300">
+              <div className="rounded-xl border border-dashed border-six-ink/15 bg-six-surface p-6 text-center text-sm text-six-mut">
                 Cargando torneos...
               </div>
             }

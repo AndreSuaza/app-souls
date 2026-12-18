@@ -448,7 +448,7 @@ export const CardFinder = ({
         ? isCompactSearchLayout
           ? "pl-2 pr-0 pb-6 pt-4 sm:pl-5 sm:pr-0"
           : "px-4 pb-6 pt-4 sm:px-5"
-        : "px-4 pb-10 pt-5 sm:px-6 min-h-[100vh] bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200 dark:from-tournament-dark-bg dark:via-tournament-dark-muted dark:to-tournament-dark-bg",
+        : "px-4 pb-10 pt-5 sm:px-6 min-h-[100vh] bg-six-paper",
     );
 
     return (

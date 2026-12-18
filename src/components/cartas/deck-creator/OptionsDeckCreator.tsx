@@ -426,9 +426,9 @@ export const OptionsDeckCreator = ({
   };
 
   const actionButtonClass =
-    "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition hover:border-purple-400 hover:text-purple-600 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:text-purple-300";
+    "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-six-ink/10 bg-six-surface p-2 text-six-mut shadow-six-soft transition hover:border-six-vio hover:text-six-mag";
   const primaryActionButtonClass =
-    "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-amber-100 p-2 text-amber-700 shadow-sm transition hover:border-purple-400 dark:border-tournament-dark-border dark:bg-amber-400/10 dark:text-amber-300";
+    "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-six-ink/10 bg-amber-100 p-2 text-amber-700 shadow-six-soft transition hover:border-six-vio dark:bg-amber-400/10 dark:text-amber-300";
   const resolvedDeckId =
     saveMode === "clone"
       ? undefined
@@ -534,7 +534,7 @@ export const OptionsDeckCreator = ({
                     type="button"
                     onClick={handleDeleteDeck}
                     title="Eliminar mazo"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-red-200 bg-red-600 text-white shadow-sm transition hover:bg-red-500 dark:border-red-500/40 dark:bg-red-500/20 dark:text-red-200"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-red-200 bg-red-600 text-white shadow-six-soft transition hover:bg-red-500 dark:border-red-500/40 dark:bg-red-500/20 dark:text-red-200"
                   >
                     <IoTrash className="h-4 w-4" />
                   </button>
@@ -544,7 +544,7 @@ export const OptionsDeckCreator = ({
                     type="button"
                     onClick={() => openSaveModal("edit")}
                     title="Editar mazo"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-blue-200 bg-blue-600 text-white shadow-sm transition hover:bg-blue-500 dark:border-blue-500/40 dark:bg-blue-500/20 dark:text-blue-200"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-blue-200 bg-blue-600 text-white shadow-six-soft transition hover:bg-blue-500 dark:border-blue-500/40 dark:bg-blue-500/20 dark:text-blue-200"
                   >
                     <IoCreateOutline className="h-4 w-4" />
                   </button>
@@ -554,7 +554,7 @@ export const OptionsDeckCreator = ({
                     type="button"
                     onClick={() => openSaveModal("clone")}
                     title="Clonar mazo"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-purple-200 bg-purple-600 text-white shadow-sm transition hover:bg-purple-500 dark:border-purple-500/40 dark:bg-purple-500/20 dark:text-purple-200"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-six-vio/40 bg-six-vio text-white shadow-six-soft transition hover:bg-six-vio"
                   >
                     <GiCardExchange className="h-4 w-4" />
                   </button>
@@ -564,7 +564,7 @@ export const OptionsDeckCreator = ({
                     type="button"
                     onClick={handleQuickSave}
                     title="Guardar cambios"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-600 text-white shadow-sm transition hover:bg-emerald-500 dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-200"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-600 text-white shadow-six-soft transition hover:bg-emerald-500 dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-200"
                   >
                     <IoSaveOutline className="h-4 w-4" />
                   </button>
@@ -576,7 +576,7 @@ export const OptionsDeckCreator = ({
                   <Link
                     href={editDeckUrl}
                     title="Editar mazo"
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-600 px-3 text-xs font-semibold leading-none text-white shadow-sm transition hover:bg-blue-500 dark:border-blue-500/40 dark:bg-blue-500/20 dark:text-blue-200"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-600 px-3 text-xs font-semibold leading-none text-white shadow-six-soft transition hover:bg-blue-500 dark:border-blue-500/40 dark:bg-blue-500/20 dark:text-blue-200"
                   >
                     Editar
                     <IoCreateOutline className="h-4 w-4" />
@@ -586,7 +586,7 @@ export const OptionsDeckCreator = ({
                   <Link
                     href={cloneDeckUrl}
                     title="Clonar mazo"
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-purple-200 bg-purple-600 px-3 text-xs font-semibold leading-none text-white shadow-sm transition hover:bg-purple-500 dark:border-purple-500/40 dark:bg-purple-500/20 dark:text-purple-200"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-six-vio/40 bg-six-vio px-3 text-xs font-semibold leading-none text-white shadow-six-soft transition hover:bg-six-vio"
                   >
                     Clonar
                     <GiCardExchange className="h-4 w-4" />
@@ -596,7 +596,7 @@ export const OptionsDeckCreator = ({
                   <button
                     type="button"
                     onClick={handleOpenSave}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-600 px-3 text-xs font-semibold leading-none text-white shadow-sm transition hover:bg-emerald-500 dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-200"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-600 px-3 text-xs font-semibold leading-none text-white shadow-six-soft transition hover:bg-emerald-500 dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-200"
                   >
                     Guardar
                     <IoSaveOutline className="h-4 w-4" />
@@ -618,22 +618,22 @@ export const OptionsDeckCreator = ({
       )}
       {showSharedDeck && (
         <Modal
-          className="left-1/2 top-1/2 w-[92%] max-w-xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-slate-200 bg-white shadow-2xl transition-all dark:border-tournament-dark-border dark:bg-tournament-dark-surface overflow-hidden"
+          className="left-1/2 top-1/2 w-[92%] max-w-xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-six-ink/10 bg-six-surface shadow-2xl transition-all overflow-hidden"
           close={() => setSharedDeck(false)}
         >
           <div className="flex max-h-[80vh] w-full flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
-              <h1 className="text-lg font-bold text-slate-900 dark:text-white sm:text-2xl">
+            <div className="flex items-center justify-between border-b border-six-ink/10 bg-six-paper px-5 py-4">
+              <h1 className="text-lg font-bold text-six-ink sm:text-2xl">
                 Enlace de tu mazo
               </h1>
             </div>
             <div className="flex flex-col gap-4 px-5 pb-6 pt-5 text-center">
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 sm:text-base">
+              <p className="text-sm font-semibold text-six-ink sm:text-base">
                 Comparte el enlace de tu mazo con tus amigos.
               </p>
               <div className="flex flex-col items-center justify-center gap-3">
                 <button
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-500"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-six-vio px-4 py-2 text-sm font-semibold text-white shadow-six-soft transition hover:bg-six-vio"
                   onClick={copyToClipboard}
                 >
                   <IoCopyOutline className="h-5 w-5" />
@@ -646,7 +646,7 @@ export const OptionsDeckCreator = ({
                   portapapeles.
                 </p>
               )}
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-semibold text-slate-600 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200">
+              <div className="rounded-lg border border-six-ink/10 bg-six-paper p-3 text-sm font-semibold text-six-mut">
                 <Link href={deckList} className="break-words">
                   {deckList}
                 </Link>
@@ -657,19 +657,19 @@ export const OptionsDeckCreator = ({
       )}
       {showHandTest && (
         <Modal
-          className="left-1/2 top-1/2 w-[94%] max-w-4xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-slate-200 bg-white shadow-2xl transition-all dark:border-tournament-dark-border dark:bg-tournament-dark-surface overflow-hidden"
+          className="left-1/2 top-1/2 w-[94%] max-w-4xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-six-ink/10 bg-six-surface shadow-2xl transition-all overflow-hidden"
           close={() => setShowHandTest(false)}
         >
           <div className="flex max-h-[80vh] w-full flex-col overflow-hidden text-center">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
-              <h1 className="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
+            <div className="flex items-center justify-between border-b border-six-ink/10 bg-six-paper px-5 py-4">
+              <h1 className="text-lg font-bold text-six-ink sm:text-xl">
                 Prueba las manos de tu mazo
               </h1>
             </div>
 
             <div className="px-5 pb-6 pt-6">
               {mazoTest.length === 0 ? (
-                <div className="rounded-lg border border-slate-200 bg-slate-50 py-10 text-sm font-semibold text-slate-600 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200">
+                <div className="rounded-lg border border-six-ink/10 bg-six-paper py-10 text-sm font-semibold text-six-mut">
                   No hay cartas en el mazo para mostrar una mano.
                 </div>
               ) : (
@@ -698,7 +698,7 @@ export const OptionsDeckCreator = ({
 
             <div className="px-5 pb-6">
               <button
-                className="inline-flex items-center justify-center rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-500"
+                className="inline-flex items-center justify-center rounded-lg bg-six-vio px-4 py-2 text-sm font-semibold text-white shadow-six-soft transition hover:bg-six-vio"
                 onClick={shuffleDeck}
               >
                 Volver a robar cartas
@@ -709,12 +709,12 @@ export const OptionsDeckCreator = ({
       )}
       {showSaveDeck && (
         <Modal
-          className="left-1/2 top-1/2 w-[92%] max-w-xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-slate-200 bg-white shadow-2xl transition-all dark:border-tournament-dark-border dark:bg-tournament-dark-surface overflow-hidden"
+          className="left-1/2 top-1/2 w-[92%] max-w-xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-six-ink/10 bg-six-surface shadow-2xl transition-all overflow-hidden"
           close={() => setShowSaveDeck(false)}
         >
           <div className="flex max-h-[80vh] w-full flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
-              <h1 className="text-lg font-bold text-slate-900 dark:text-white sm:text-2xl">
+            <div className="flex items-center justify-between border-b border-six-ink/10 bg-six-paper px-5 py-4">
+              <h1 className="text-lg font-bold text-six-ink sm:text-2xl">
                 {saveMode === "edit"
                   ? "Editar mazo"
                   : saveMode === "clone"
@@ -751,12 +751,12 @@ export const OptionsDeckCreator = ({
       )}
       {showUserDecks && (
         <Modal
-          className="left-1/2 top-1/2 w-[94%] max-w-5xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-slate-200 bg-white shadow-2xl transition-all dark:border-tournament-dark-border dark:bg-tournament-dark-surface overflow-hidden"
+          className="left-1/2 top-1/2 w-[94%] max-w-5xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-six-ink/10 bg-six-surface shadow-2xl transition-all overflow-hidden"
           close={() => setShowUserDecks(false)}
         >
           <div className="flex max-h-[80vh] w-full flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
-              <h1 className="text-lg font-bold text-slate-900 dark:text-white sm:text-2xl">
+            <div className="flex items-center justify-between border-b border-six-ink/10 bg-six-paper px-5 py-4">
+              <h1 className="text-lg font-bold text-six-ink sm:text-2xl">
                 Mis mazos
               </h1>
             </div>

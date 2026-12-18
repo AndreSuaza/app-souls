@@ -20,10 +20,10 @@ export function FilterOption({
       type="button"
       onClick={onClick}
       className={clsx(
-        "text-xs sm:text-sm font-medium transition rounded-lg px-3 py-1 border flex items-center gap-1 min-w-[90px] justify-center overflow-hidden",
+        "text-xs sm:text-sm font-medium transition rounded-2xl px-3 py-1 border flex items-center gap-1 min-w-[90px] justify-center overflow-hidden",
         active
-          ? "bg-purple-600 text-white border-transparent shadow-lg shadow-purple-600/40"
-          : "bg-white text-slate-700 dark:bg-tournament-dark-muted dark:text-slate-200 border-slate-300 dark:border-tournament-dark-border hover:border-purple-400",
+          ? "bg-six-vio text-white border-transparent shadow-lg"
+          : "bg-six-surface text-six-ink border-six-ink/10 hover:border-six-vio",
       )}
     >
       <span className="truncate">{label}</span>

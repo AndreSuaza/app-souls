@@ -49,7 +49,7 @@ export const NewsCarousel = ({ items }: Props) => {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-tournament-dark-accent bg-white p-6 text-center text-sm text-slate-500 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-300">
+      <div className="rounded-[1.75rem] bg-six-surface p-8 text-center text-six-mut shadow-six-soft">
         No hay noticias recomendadas.
       </div>
     );
@@ -69,7 +69,7 @@ export const NewsCarousel = ({ items }: Props) => {
             type="button"
             aria-label="Noticias anteriores"
             onClick={() => setStartIndex((current) => Math.max(0, current - 1))}
-            className="absolute -left-6 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg border border-purple-600 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/90 dark:text-white dark:hover:bg-tournament-dark-muted-hover"
+            className="absolute -left-5 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-six-yel text-six-night shadow-six-btn transition hover:-translate-x-0.5"
           >
             <IoChevronBack className="h-6 w-6" />
           </button>
@@ -83,14 +83,14 @@ export const NewsCarousel = ({ items }: Props) => {
                 Math.min(items.length - 3, current + 1),
               )
             }
-            className="absolute -right-6 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg border border-purple-600 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/90 dark:text-white dark:hover:bg-tournament-dark-muted-hover"
+            className="absolute -right-5 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-six-yel text-six-night shadow-six-btn transition hover:translate-x-0.5"
           >
             <IoChevronForward className="h-6 w-6" />
           </button>
         )}
 
         <div
-          className="overflow-hidden"
+          className="-my-4 overflow-hidden py-4"
         >
           <div
             className="flex w-max gap-6 transition-transform duration-500 ease-out"
@@ -124,7 +124,7 @@ export const NewsCarousel = ({ items }: Props) => {
                   Math.min(items.length, current + 3),
                 )
               }
-              className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+              className="h-11 rounded-full bg-six-surface px-6 text-sm font-bold text-six-ink ring-1 ring-six-ink/15 transition hover:ring-six-ink/40"
             >
               Cargar más
             </button>

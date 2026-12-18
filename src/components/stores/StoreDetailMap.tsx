@@ -98,10 +98,10 @@ export function StoreDetailMap({ store }: Props) {
           target="_blank"
           rel="noreferrer"
           title="Ver ruta a la tienda en Google Maps"
-          className="inline-flex items-center gap-2 rounded-lg border border-purple-600 bg-purple-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-purple-500"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-six-yel px-4 text-sm font-bold tracking-tight text-six-night shadow-six-btn transition hover:-translate-y-0.5"
         >
           <IoNavigateOutline />
-          Como llegar
+          Cómo llegar
         </a>
       </div>
     </div>

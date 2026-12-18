@@ -57,13 +57,13 @@ export const CardFinderPrices = ({ propertiesCards }: Props) => {
     onSubmit(filters);
   };
 
-  const labelClass = "text-xs font-semibold text-slate-500 dark:text-slate-400";
+  const labelClass = "font-label text-[11px] text-six-mut";
   const inputClass =
-    "w-full rounded-lg border border-tournament-dark-accent bg-white py-2 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white dark:placeholder:text-slate-500";
+    "w-full rounded-full border border-six-ink/15 bg-six-surface py-2 pl-10 pr-4 text-sm text-six-ink placeholder:text-six-mut focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/40";
   const selectClass =
-    "mt-1 w-full appearance-none rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 pr-10 text-sm text-slate-900 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30 cursor-pointer";
+    "mt-1 w-full appearance-none rounded-full border border-six-ink/15 bg-six-surface px-4 py-2 pr-10 text-sm text-six-ink placeholder:text-six-mut focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/40 cursor-pointer";
   const selectIconClass =
-    "pointer-events-none absolute right-3 top-1/2 -translate-y-[45%] text-slate-400 dark:text-slate-300";
+    "pointer-events-none absolute right-3 top-1/2 -translate-y-[45%] text-six-mut";
 
   const AutoSubmitText = ({
     values,
@@ -126,10 +126,11 @@ export const CardFinderPrices = ({ propertiesCards }: Props) => {
             <div className="flex w-full min-w-0 flex-col lg:w-auto lg:min-w-[220px] lg:flex-1 gap-1">
               <span className={labelClass}>Buscar</span>
               <div className="relative">
-                <IoSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-300" />
+                <IoSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-six-mut" />
                 <TextInput
                   name="text"
                   placeholder="Buscar por nombre, código o efecto"
+                  aria-label="Buscar cartas por nombre, código o efecto"
                   className={inputClass}
                   onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
                     if (event.key !== "Enter") return;
@@ -145,6 +146,7 @@ export const CardFinderPrices = ({ propertiesCards }: Props) => {
               <div className="relative">
                 <Field
                   as="select"
+                  aria-label="Producto"
                   name="product"
                   className={selectClass}
                   value={values.product}
@@ -170,6 +172,7 @@ export const CardFinderPrices = ({ propertiesCards }: Props) => {
               <div className="relative">
                 <Field
                   as="select"
+                  aria-label="Rareza"
                   name="rarity"
                   className={selectClass}
                   value={values.rarity}
@@ -195,6 +198,7 @@ export const CardFinderPrices = ({ propertiesCards }: Props) => {
               <div className="relative">
                 <Field
                   as="select"
+                  aria-label="Orden"
                   name="order"
                   className={selectClass}
                   value={values.order}
@@ -219,7 +223,7 @@ export const CardFinderPrices = ({ propertiesCards }: Props) => {
                   resetForm();
                   onSubmit({ text: "", product: "", rarity: "", order: "" });
                 }}
-                className="inline-flex h-[38px] items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-6 text-xs font-semibold text-slate-600 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-300 dark:hover:bg-tournament-dark-accent"
+                className="inline-flex h-[38px] items-center justify-center rounded-full border border-six-ink/10 bg-six-paper px-6 text-xs font-semibold text-six-mut transition hover:bg-six-ink/10"
               >
                 Borrar filtros
               </button>

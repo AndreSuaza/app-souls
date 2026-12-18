@@ -67,16 +67,15 @@ export default async function Page({ params }: Props) {
   }
 
   return (
-    <section className="bg-slate-50 text-slate-900 dark:bg-tournament-dark-bg dark:text-white">
-      <div className="mx-auto w-full px-4 py-8 lg:px-8">
-        <h1 className="sr-only">{detail.store.name}</h1>
-        <div className="grid gap-6 lg:min-h-[calc(100vh-72px)] lg:grid-cols-2 lg:items-start">
+    <section className="bg-six-paper font-display text-six-ink">
+      <div className="mx-auto w-full max-w-[1400px] px-3 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
           <StoreDetailInfo
             store={detail.store}
             tournaments={detail.tournaments}
           />
 
-          <div className="relative h-[60vh] overflow-hidden rounded-lg border border-slate-200 shadow-sm dark:border-tournament-dark-border lg:h-[calc(100vh-72px)]">
+          <div className="relative h-[60vh] overflow-hidden rounded-[2rem] shadow-six-pop lg:sticky lg:top-[88px] lg:h-[calc(100vh-120px)]">
             <StoreDetailMap store={detail.store} />
           </div>
         </div>

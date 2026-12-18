@@ -4,7 +4,7 @@ import { toAssetUrl } from "@/utils/asset-path";
 
 export function CataclismoSplitSection() {
   return (
-    <section className="w-full bg-[#120816] py-16 md:py-20">
+    <section className="mx-3 my-4 overflow-hidden rounded-[2rem] sm:mx-6 lg:mx-8 bg-[#120816] py-16 md:py-20">
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-6 text-center lg:grid-cols-[1fr_2fr] lg:text-left lg:px-10">
         <div className="flex justify-center">
           <TiltCard className="w-full max-w-[260px]">
@@ -19,7 +19,7 @@ export function CataclismoSplitSection() {
           </TiltCard>
         </div>
         <div className="space-y-4">
-          <h2 className="text-2xl font-black uppercase tracking-wide text-white sm:text-4xl">
+          <h2 className="text-3xl font-extrabold leading-none tracking-[-0.04em] text-white sm:text-5xl">
             Rareza Ascendida: más allá de lo imaginable
           </h2>
           <p className="text-sm leading-relaxed text-slate-200 sm:text-base">

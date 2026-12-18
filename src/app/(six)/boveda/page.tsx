@@ -1,5 +1,6 @@
 import { getPaginatedPricesCards } from "@/actions/cards/cards-prices-pagination";
 import { getPropertiesCards } from "@/actions/cards/cards-properties";
+import { SixPageHeader } from "@/components/ui/six/SixPageHeader";
 import { CardFinderPrices } from "@/components/finders/CardFinderPrices";
 import { Pagination } from "@/components/ui/pagination/pagination";
 import { PaginationStats } from "@/components/ui/pagination/PaginationStats";
@@ -85,19 +86,23 @@ export default async function BovedaPage({ searchParams }: Props) {
   const priceFormatter = new Intl.NumberFormat("es-CO");
 
   return (
-    <div className="bg-slate-50 text-slate-900 dark:bg-tournament-dark-bg dark:text-white pb-10 space-y-4 -mt-4">
-      <h1 className="sr-only">Boveda de precios de cartas</h1>
-      <div className="px-4 sm:px-6 md:px-10 lg:px-16 pt-6">
+    <div className="space-y-4 bg-six-paper pb-10 font-display text-six-ink">
+      <SixPageHeader
+        title="Bóveda"
+        tag={`${resolvedTotal} cartas con precio de referencia`}
+        description="Consulta cuánto vale cada carta y compara por expansión o rareza."
+      />
+      <div className="mx-auto w-full max-w-7xl px-4 pt-2 sm:px-6 lg:px-8">
         <CardFinderPrices propertiesCards={propertiesCards} />
       </div>
 
       <Pagination totalPages={totalPage}>
-        <div className="px-4 sm:px-6 md:px-10 lg:px-16">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-end pb-3">
             <PaginationStats rangeText={statsRangeText} entityLabel="cartas" />
           </div>
 
-          <ul className="grid gap-4 pb-10 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 pb-10 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {cards.map((card) => {
               const rarityText = card.rarities
                 .map((rarity) => rarity.name)
@@ -109,44 +114,51 @@ export default async function BovedaPage({ searchParams }: Props) {
                   <Link
                     href={`/boveda/${card.slug}`}
                     title={`Ver detalles de ${card.name}`}
-                    className="grid grid-cols-[140px_1fr] sm:grid-cols-[160px_1fr] gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition hover:border-purple-300 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:hover:border-purple-400/40"
+                    className="group flex h-full flex-col rounded-3xl bg-six-surface p-2.5 shadow-six-soft transition duration-200 hover:-translate-y-1.5 hover:shadow-six-pop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
                   >
-                    <Image
-                      src={imageSrc}
-                      alt={card.name}
-                      title={card.name}
-                      placeholder="blur"
-                      blurDataURL={cardImageBlurDataURL}
-                      className="h-full w-full object-cover rounded-lg"
-                      width={500}
-                      height={718}
-                    />
-                    <div className="flex flex-col gap-2">
-                      <h4 className="text-base font-semibold text-slate-900 dark:text-white line-clamp-2">
-                        {card.name}
-                      </h4>
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
-                        {card.product.name}
-                      </span>
+                    <span className="relative block">
+                      <Image
+                        src={imageSrc}
+                        alt={card.name}
+                        title={card.name}
+                        placeholder="blur"
+                        blurDataURL={cardImageBlurDataURL}
+                        className="h-auto w-full rounded-2xl"
+                        width={500}
+                        height={718}
+                        sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                      />
                       {rarityText && (
-                        <span className="w-fit rounded-full border border-purple-200 bg-purple-50 px-2 py-1 text-[11px] font-semibold text-purple-700 dark:border-purple-400/30 dark:bg-purple-500/10 dark:text-purple-200">
+                        <span className="absolute -bottom-2 left-2 -rotate-2 rounded-md bg-six-yel px-2 py-1 font-label text-[11px] leading-none text-six-night shadow-six-soft">
                           {rarityText}
                         </span>
                       )}
-                      <p className="text-xs text-slate-400 dark:text-slate-500">
+                    </span>
+                    <span className="flex flex-1 flex-col px-1.5 pb-1.5 pt-4">
+                      <span className="line-clamp-2 text-base font-extrabold leading-tight tracking-[-0.03em] text-six-ink">
+                        {card.name}
+                      </span>
+                      <span className="mt-1 truncate font-label text-[11px] text-six-mut">
                         {card.code}-{card.idd}
-                      </p>
-                      <div className="mt-auto">
-                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      </span>
+                      <span className="truncate text-xs text-six-mut">
+                        {card.product.name}
+                      </span>
+                      <span className="mt-auto flex items-baseline justify-between gap-2 pt-3">
+                        <span className="font-label text-[11px] text-six-mut">
                           Precio
-                        </p>
-                        <p className="text-lg font-bold text-purple-600 dark:text-purple-300">
-                          {card.price != null
-                            ? `$${priceFormatter.format(card.price)}`
-                            : "Sin precio"}
-                        </p>
-                      </div>
-                    </div>
+                        </span>
+                        {card.price != null ? (
+                          <span className="whitespace-nowrap text-xl font-extrabold tracking-[-0.04em] text-six-ink">
+                            ${priceFormatter.format(card.price)}
+                          </span>
+                        ) : (
+                          <span className="whitespace-nowrap text-sm font-semibold text-six-mut">
+                            Sin precio
+                          </span>
+                        )}
+                      </span>
+                    </span>
                   </Link>
                 </li>
               );

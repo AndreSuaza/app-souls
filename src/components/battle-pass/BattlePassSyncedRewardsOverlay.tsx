@@ -85,25 +85,25 @@ export const BattlePassSyncedRewardsOverlay = ({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[140] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[140] flex items-center justify-center bg-six-night/70 p-4 font-display backdrop-blur-sm"
     >
-      <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-[#ddb7ff]/50 bg-[#180f21]/95 p-5 text-center shadow-[0_0_55px_rgba(124,3,211,0.58)] sm:p-6">
+      <div className="relative w-full max-w-4xl overflow-hidden rounded-[2rem] bg-six-surface p-6 text-center text-six-ink shadow-six-pop sm:p-8">
         <button
           type="button"
           onClick={onClose}
           aria-label="Cerrar recompensas entregadas"
-          className="absolute right-4 top-4 rounded-full p-2 text-[#cfc2d6] transition hover:bg-white/10 hover:text-white"
+          className="absolute right-4 top-4 rounded-full bg-six-ink p-2 text-six-paper transition hover:scale-110"
         >
           <IoCloseOutline className="h-5 w-5" />
         </button>
 
-        <p className="text-[10px] font-black uppercase tracking-[0.24em] text-[#4edea3]">
+        <p className="font-label text-xs text-six-mag">
           {eyebrow}
         </p>
-        <h3 className="mt-2 font-['Bebas_Neue'] text-4xl leading-none text-white sm:text-5xl">
+        <h3 className="mt-2 text-4xl font-extrabold leading-none tracking-[-0.05em] sm:text-5xl">
           {title}
         </h3>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-[#cfc2d6]">
+        <p className="mx-auto mt-3 max-w-xl text-sm text-six-mut">
           {description}
         </p>
 
@@ -117,15 +117,15 @@ export const BattlePassSyncedRewardsOverlay = ({
             return (
               <article
                 key={reward.id}
-                className="grid w-40 shrink-0 justify-items-center rounded-2xl border border-[#362348] bg-[#130a1c]/85 p-3 text-center shadow-lg shadow-purple-950/25"
+                className="grid w-40 shrink-0 justify-items-center rounded-3xl bg-six-ink/5 p-3 text-center"
               >
                 <div
                   className={clsx(
-                    "relative flex h-24 w-24 items-center justify-center overflow-hidden bg-[#21182a]",
+                    "relative flex h-24 w-24 items-center justify-center overflow-hidden bg-six-paper",
                     reward.rewardType === "AVATAR"
-                      ? "rounded-full border border-[#ddb7ff]/60"
+                      ? "rounded-full"
                       : reward.rewardType === "BANNER"
-                        ? "w-full rounded-xl border border-cyan-200/60"
+                        ? "w-full rounded-xl"
                         : "rounded-xl",
                   )}
                 >
@@ -142,16 +142,16 @@ export const BattlePassSyncedRewardsOverlay = ({
                       )}
                     />
                   ) : (
-                    <IoGiftOutline className="h-10 w-10 text-[#ddb7ff]" />
+                    <IoGiftOutline className="h-10 w-10 text-six-mag" />
                   )}
                 </div>
-                <p className="mt-3 text-[10px] font-black uppercase tracking-[0.16em] text-[#988d9f]">
+                <p className="mt-3 font-label text-[11px] text-six-mut">
                   Nivel {reward.levelNumber}
                 </p>
-                <h4 className="mt-1 line-clamp-2 min-h-10 text-sm font-black leading-5 text-white">
+                <h4 className="mt-1 line-clamp-2 min-h-10 text-sm font-bold leading-5">
                   {rewardLabel(reward)}
                 </h4>
-                <span className="mt-2 rounded-md bg-[#7c03d3]/25 px-2 py-1 text-[10px] font-black uppercase text-[#ddb7ff]">
+                <span className="mt-2 rounded-full bg-six-yel px-3 py-1 text-[11px] font-bold text-six-night">
                   {rewardTypeLabels[reward.rewardType]}
                 </span>
               </article>

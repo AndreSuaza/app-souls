@@ -16,7 +16,7 @@ export const ProfileSectionsStack = ({ sections }: Props) => {
       {visibleSections.map((section, index) => (
         <div key={section.id} className="space-y-8">
           {index > 0 && (
-            <div className="h-px w-full bg-gradient-to-r from-transparent via-purple-500/40 to-transparent" />
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-six-vio to-transparent" />
           )}
           {section.content}
         </div>

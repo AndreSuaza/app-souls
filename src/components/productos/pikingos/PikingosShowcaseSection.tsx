@@ -34,7 +34,7 @@ export function PikingosShowcaseSection() {
   return (
     <>
       {/* Referencia modo light: bg-white/10, text-slate-900, text-slate-700, dots border-slate-300 bg-slate-200 */}
-      <section className="w-full bg-purple-950/40 py-16 md:py-20 backdrop-blur-sm">
+      <section className="mx-3 my-4 overflow-hidden rounded-[2rem] sm:mx-6 lg:mx-8 bg-purple-950/40 py-16 md:py-20 backdrop-blur-sm">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-0 lg:px-10">
           <div className="order-2 flex flex-col items-center justify-center lg:order-none lg:items-start">
             <div className="flex w-full max-w-[300px] flex-col items-center sm:max-w-[360px] lg:items-start">
@@ -91,7 +91,7 @@ export function PikingosShowcaseSection() {
           </div>
 
           <div className="order-1 text-center lg:order-none lg:text-left px-4 sm:px-10 lg:px-0">
-            <h2 className="text-2xl font-black uppercase tracking-wide text-white sm:text-4xl">
+            <h2 className="text-3xl font-extrabold leading-none tracking-[-0.04em] text-white sm:text-5xl">
               Unidades tenaces en la batalla por alcanzar el val Ala. 
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-slate-200 sm:text-base">

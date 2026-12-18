@@ -27,10 +27,10 @@ const cards = [
 
 export function CataclismoQuadCardsSection() {
   return (
-    <section className="w-full bg-[#1f0a12]/70 py-16 backdrop-blur-sm md:py-20">
+    <section className="mx-3 my-4 overflow-hidden rounded-[2rem] sm:mx-6 lg:mx-8 bg-[#1f0a12]/70 py-16 backdrop-blur-sm md:py-20">
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-10 px-6 text-center lg:px-10">
         <div className="space-y-4">
-          <h2 className="text-2xl font-black uppercase tracking-wide text-white sm:text-4xl">
+          <h2 className="text-3xl font-extrabold leading-none tracking-[-0.04em] text-white sm:text-5xl">
             Pikingos: la furia alza vuelo
           </h2>
           <p className="text-sm leading-relaxed text-slate-200 sm:text-base">

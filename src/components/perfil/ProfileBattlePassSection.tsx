@@ -25,6 +25,7 @@ import {
 import { BattlePassSyncedRewardsOverlay } from "@/components/battle-pass/BattlePassSyncedRewardsOverlay";
 import { useToastStore, useUIStore } from "@/store";
 import { toAssetStorageUrl } from "@/utils/asset-path";
+import { SixTag } from "@/components/ui/six/SixTag";
 
 type Props = {
   initialData: PlayerBattlePassData | null;
@@ -84,27 +85,19 @@ const getStatusIcon = (level: PlayerBattlePassLevel) => {
 
 const getFrameClassName = (level: PlayerBattlePassLevel, selected = false) =>
   clsx(
-    "relative bg-[#130a1c] transition duration-200",
-    selected && "scale-[1.03]",
-    level.rewardType === "AVATAR" &&
-      "border border-[#b76dff] shadow-[0_0_24px_rgba(183,109,255,0.28)]",
-    level.rewardType === "BANNER" &&
-      "border border-cyan-300 shadow-[0_0_24px_rgba(34,211,238,0.24)]",
-    level.rewardType === "PV" && "shadow-[0_0_24px_rgba(251,191,36,0.18)]",
-    level.rewardType === "MANUAL" && "shadow-[0_0_24px_rgba(78,222,163,0.16)]",
+    "relative bg-white/10 transition duration-200",
+    selected
+      ? "scale-105 ring-4 ring-six-yel"
+      : "ring-1 ring-white/15 group-hover:ring-white/50",
+    !level.unlocked && !selected && "opacity-60",
   );
 
 const getBadgeClassName = (level: PlayerBattlePassLevel) =>
   clsx(
-    "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-black uppercase tracking-[0.16em]",
-    level.rewardType === "AVATAR" &&
-      "border-[#b76dff]/50 bg-[#7c03d3]/20 text-[#ddb7ff]",
-    level.rewardType === "BANNER" &&
-      "border-cyan-300/50 bg-cyan-500/15 text-cyan-100",
-    level.rewardType === "PV" &&
-      "border-amber-300/50 bg-amber-500/15 text-amber-100",
-    level.rewardType === "MANUAL" &&
-      "border-[#4edea3]/50 bg-emerald-500/15 text-[#4edea3]",
+    "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-label text-xs",
+    level.rewardType === "PV"
+      ? "bg-six-yel text-six-night"
+      : "bg-white text-six-night",
   );
 
 export const ProfileBattlePassSection = ({
@@ -396,14 +389,14 @@ export const ProfileBattlePassSection = ({
     return (
       <>
         <div className="flex min-h-[calc(100dvh-72px)] items-center justify-center px-4 py-10">
-          <section className="w-full max-w-2xl rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-            <IoTicketOutline className="mx-auto h-10 w-10 text-purple-500" />
-            <h3 className="mt-4 text-xl font-semibold text-slate-900 dark:text-white">
+          <section className="w-full max-w-2xl rounded-[2rem] bg-six-surface p-10 text-center font-display shadow-six-soft">
+            <IoTicketOutline className="mx-auto h-10 w-10 text-six-mag" />
+            <h3 className="mt-4 text-3xl font-extrabold tracking-[-0.04em] text-six-ink">
               No hay pase activo
             </h3>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-slate-500 dark:text-slate-400">
-              Cuando el administrador active un pase de batalla, tu progreso por
-              torneos finalizados aparecera aqui.
+            <p className="mx-auto mt-2 max-w-xl text-sm text-six-mut">
+              Cuando se active un pase de batalla, aquí verás tu progreso por
+              torneos finalizados.
             </p>
           </section>
         </div>
@@ -423,13 +416,13 @@ export const ProfileBattlePassSection = ({
   if (data.levels.length === 0) {
     return (
       <>
-        <section className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-          <IoSparklesOutline className="mx-auto h-10 w-10 text-purple-500" />
-          <h3 className="mt-4 text-xl font-semibold text-slate-900 dark:text-white">
-            Pase en preparacion
+        <section className="rounded-2xl border border-dashed border-six-ink/10 bg-six-surface p-8 text-center shadow-six-soft">
+          <IoSparklesOutline className="mx-auto h-10 w-10 text-six-mag" />
+          <h3 className="mt-4 text-xl font-semibold text-six-ink">
+            Pase en preparación
           </h3>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-slate-500 dark:text-slate-400">
-            El pase ya esta activo, pero aun no tiene niveles configurados.
+          <p className="mx-auto mt-2 max-w-xl text-sm text-six-mut">
+            El pase ya está activo, pero todavía no tiene niveles.
           </p>
         </section>
         <BattlePassSyncedRewardsOverlay
@@ -453,7 +446,7 @@ export const ProfileBattlePassSection = ({
   return (
     <section
       className={clsx(
-        "relative isolate overflow-hidden bg-[#180f21] text-[#edddf7] shadow-2xl",
+        "relative isolate overflow-hidden bg-six-night font-display text-white",
         variant === "dedicated"
           ? "min-h-[calc(100dvh-72px)]"
           : "min-h-[calc(100dvh-72px)]",
@@ -469,31 +462,30 @@ export const ProfileBattlePassSection = ({
           className="-z-20 object-cover"
         />
       ) : (
-        <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_50%_15%,rgba(78,222,163,0.24),transparent_30%),radial-gradient(circle_at_74%_28%,rgba(124,3,211,0.32),transparent_32%),linear-gradient(135deg,#130a1c_0%,#1c1028_45%,#061a19_100%)]" />
+        <div className="absolute inset-0 -z-20 bg-six-pulse opacity-40" />
       )}
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(19,10,28,0.42)_0%,rgba(19,10,28,0.74)_52%,rgba(19,10,28,0.95)_100%)]" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-2/5 bg-gradient-to-t from-[#130a1c] via-[#130a1c]/88 to-transparent" />
-
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-six-night/40 via-six-night/75 to-six-night" />
+      
       <div className="flex min-h-[calc(100dvh-72px)] flex-col px-4 pb-4 pt-3 sm:px-6 lg:px-10 lg:pb-5 lg:pt-4">
         <div className="flex shrink-0 items-start justify-between gap-4">
           {showBackLink ? (
             <Link
               href="/perfil"
-              className="inline-flex items-center gap-2 rounded-lg px-1 py-2 text-sm font-bold text-[#cfc2d6] transition hover:bg-white/5 hover:text-white"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-six-night transition hover:-translate-y-0.5"
             >
               <IoArrowBackOutline className="h-4 w-4" />
-              Volver
+              Volver al perfil
             </Link>
           ) : (
             <span aria-hidden="true" />
           )}
 
           <div className="flex max-w-sm items-center justify-end gap-3">
-            <p className="max-w-[9rem] text-right text-[10px] font-semibold leading-4 text-[#cfc2d6] sm:max-w-[18rem] sm:text-[11px]">
+            <p className="max-w-[9rem] text-right text-xs leading-4 text-white/70 sm:max-w-[18rem]">
               Estos puntos servirán para reclamar recompensas en el torneo
               nacional.
             </p>
-            <div className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#130a1c]/55 px-3 py-2 shadow-lg shadow-purple-950/30 backdrop-blur">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full bg-six-yel py-1.5 pl-2 pr-4 text-six-night">
               <span className="relative h-[35px] w-[35px]">
                 <Image
                   src={BATTLE_PASS_PV_IMAGE}
@@ -503,7 +495,7 @@ export const ProfileBattlePassSection = ({
                   className="object-contain"
                 />
               </span>
-              <span className="text-2xl font-black text-white">
+              <span className="text-2xl font-extrabold tracking-[-0.04em]">
                 {formatNumber(data.victoryPoints)}
               </span>
             </div>
@@ -513,32 +505,30 @@ export const ProfileBattlePassSection = ({
         {selectedLevel && (
           <section className="grid flex-1 gap-6 py-6 lg:grid-cols-[minmax(240px,0.9fr)_minmax(320px,1fr)_minmax(260px,0.85fr)] lg:items-center lg:gap-8 lg:py-8">
             <div className="min-w-0 self-center lg:pl-4 xl:pl-8">
-              <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#4edea3]">
-                Temporada {data.seasonNumber}
-              </p>
-              <h2 className="mt-1 font-['Bebas_Neue'] text-4xl leading-none text-white drop-shadow sm:text-5xl lg:text-6xl">
+              <SixTag tone="yellow">Temporada {data.seasonNumber}</SixTag>
+              <h2 className="mt-3 text-4xl font-extrabold leading-[0.9] tracking-[-0.05em] text-white sm:text-5xl lg:text-6xl">
                 {data.title}
               </h2>
               {data.description && (
-                <p className="mt-2 max-w-3xl text-sm leading-5 text-[#cfc2d6] lg:line-clamp-2">
+                <p className="mt-3 max-w-3xl text-sm leading-5 text-white/75 lg:line-clamp-2">
                   {data.description}
                 </p>
               )}
-              <div className="mt-4 max-w-[14rem]">
+              <div className="mt-5 max-w-[16rem]">
                 <div className="flex items-end gap-2">
-                  <span className="font-['Bebas_Neue'] text-3xl leading-none text-white">
-                    Nv.{currentLevelNumber}
+                  <span className="text-3xl font-extrabold leading-none tracking-[-0.04em] text-white">
+                    Nivel {currentLevelNumber}
                   </span>
-                  <span className="font-mono text-sm font-bold text-[#4edea3]">
+                  <span className="font-label text-sm text-six-yel">
                     {formatNumber(cappedProgress)}
                   </span>
-                  <span className="text-sm font-semibold text-[#988d9f]">
+                  <span className="font-label text-sm text-white/60">
                     / {formatNumber(data.maxLevel)}
                   </span>
                 </div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full border border-[#362348] bg-[#130a1c]/80">
+                <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/15">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#4edea3] via-[#7c03d3] to-[#b76dff]"
+                    className="h-full rounded-full bg-six-yel"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -548,16 +538,16 @@ export const ProfileBattlePassSection = ({
                     onClick={handleClaimAll}
                     disabled={claimableLevels.length === 0}
                     className={clsx(
-                      "mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-black uppercase tracking-[0.12em] transition",
+                      "mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition",
                       claimableLevels.length > 0
-                        ? "border-[#4edea3]/60 bg-gradient-to-r from-[#00a572] to-[#7c03d3] text-white shadow-[0_0_22px_rgba(78,222,163,0.28)] hover:from-[#13bf86] hover:to-[#8b05ea]"
-                        : "cursor-not-allowed border-[#362348] bg-[#130a1c]/55 text-[#988d9f]",
+                        ? "bg-six-yel text-six-night shadow-six-btn hover:brightness-105"
+                        : "cursor-not-allowed bg-white/10 text-white/50",
                     )}
                   >
                     <IoSparklesOutline className="h-4 w-4" />
                     Reclamar todo
                     {claimableLevels.length > 0 && (
-                      <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px]">
+                      <span className="rounded-full bg-six-night px-2 py-0.5 text-xs text-white">
                         {claimableLevels.length}
                       </span>
                     )}
@@ -571,9 +561,9 @@ export const ProfileBattlePassSection = ({
                 className={clsx(
                   "relative overflow-hidden",
                   selectedLevel.rewardType === "BANNER"
-                    ? "h-44 w-full max-w-[520px] rounded-2xl border border-cyan-200/65 shadow-[0_0_28px_rgba(34,211,238,0.18)] sm:h-56 lg:h-52"
+                    ? "h-44 w-full max-w-[520px] rounded-[2rem] shadow-six-pop ring-4 ring-white sm:h-56 lg:h-52"
                     : selectedLevel.rewardType === "AVATAR"
-                      ? "h-56 w-56 rounded-full border border-[#ddb7ff]/70 shadow-[0_0_28px_rgba(183,109,255,0.22)] sm:h-72 sm:w-72 lg:h-64 lg:w-64"
+                      ? "h-56 w-56 rounded-full shadow-six-pop ring-4 ring-white sm:h-72 sm:w-72 lg:h-64 lg:w-64"
                       : "h-56 w-56 sm:h-72 sm:w-72 lg:h-64 lg:w-64",
                 )}
               >
@@ -587,7 +577,7 @@ export const ProfileBattlePassSection = ({
                     }
                     className={clsx(
                       selectedLevel.rewardType === "BANNER"
-                        ? "rounded-2xl object-cover object-center"
+                        ? "rounded-[2rem] object-cover object-center"
                         : selectedLevel.rewardType === "AVATAR"
                           ? "rounded-full object-cover object-center"
                           : selectedLevel.rewardType === "PV"
@@ -597,14 +587,14 @@ export const ProfileBattlePassSection = ({
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center">
-                    <IoGiftOutline className="h-24 w-24 text-[#ddb7ff]" />
+                    <IoGiftOutline className="h-24 w-24 text-white/70" />
                   </div>
                 )}
               </div>
             </div>
 
             <div className="min-w-0 self-center text-center lg:pr-4 lg:text-left xl:pr-8">
-              <h3 className="font-['Bebas_Neue'] text-5xl leading-none text-white drop-shadow sm:text-6xl">
+              <h3 className="text-4xl font-extrabold leading-[0.9] tracking-[-0.05em] text-white sm:text-6xl">
                 {rewardLabel(selectedLevel)}
               </h3>
               <div className="mt-3 flex justify-center lg:justify-start">
@@ -613,13 +603,13 @@ export const ProfileBattlePassSection = ({
                 </span>
               </div>
               {selectedLevel.description && (
-                <p className="mt-4 max-w-md text-sm leading-6 text-[#cfc2d6]">
+                <p className="mt-4 max-w-md text-sm leading-6 text-white/75">
                   {selectedLevel.description}
                 </p>
               )}
 
               {selectedLevel.rewardType === "MANUAL" ? (
-                <div className="mt-6 w-full max-w-xs rounded-xl border border-[#4edea3]/40 bg-emerald-500/10 px-5 py-3 text-center text-sm font-bold text-[#4edea3]" role="status">
+                <div className="mt-6 w-full max-w-xs rounded-full bg-white/10 px-5 py-3 text-center text-sm font-bold text-white ring-1 ring-white/25" role="status">
                   {selectedLevel.claimStatus === "FULFILLED"
                     ? "Entregada"
                     : selectedLevel.claimStatus === "PENDING_FULFILLMENT"
@@ -632,21 +622,25 @@ export const ProfileBattlePassSection = ({
                   onClick={() => handleClaim(selectedLevel)}
                   disabled={!selectedLevel.unlocked || selectedLevel.claimed}
                   className={clsx(
-                    "mt-6 inline-flex w-full max-w-xs items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-black uppercase tracking-wide transition",
+                    "mt-6 inline-flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-full px-6 text-sm font-bold transition",
                     selectedLevel.claimed
-                      ? "cursor-default border border-[#4edea3]/40 bg-emerald-500/15 text-[#4edea3]"
+                      ? "cursor-default bg-white/10 text-white ring-1 ring-white/25"
                       : selectedLevel.unlocked
-                        ? "border border-[#ddb7ff]/60 bg-gradient-to-r from-[#7c03d3] to-[#b76dff] text-white shadow-[0_0_25px_rgba(124,3,211,0.55)] hover:from-[#8b05ea] hover:to-[#c685ff]"
-                        : "cursor-not-allowed border border-[#362348] bg-[#21182a] text-[#988d9f]",
+                        ? "bg-six-yel text-six-night shadow-six-btn hover:brightness-105"
+                        : "cursor-not-allowed bg-white/10 text-white/50",
                   )}
                 >
                   <SelectedStatusIcon className="h-5 w-5" />
-                  {selectedLevel.claimed ? "Reclamado" : "Reclamar"}
+                  {selectedLevel.claimed
+                    ? "Reclamada"
+                    : selectedLevel.unlocked
+                      ? "Reclamar"
+                      : "Bloqueada"}
                 </button>
               ) : (
                 <Link
                   href="/perfil/pase-batalla"
-                  className="mt-6 inline-flex w-full max-w-xs items-center justify-center gap-2 rounded-xl border border-[#ddb7ff]/60 bg-gradient-to-r from-[#7c03d3] to-[#b76dff] px-5 py-3 text-sm font-black uppercase tracking-wide text-white shadow-[0_0_25px_rgba(124,3,211,0.45)] transition hover:from-[#8b05ea] hover:to-[#c685ff]"
+                  className="mt-6 inline-flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-six-yel px-6 text-sm font-bold text-six-night shadow-six-btn transition hover:brightness-105"
                 >
                   <IoGiftOutline className="h-5 w-5" />
                   Ver pase
@@ -656,16 +650,16 @@ export const ProfileBattlePassSection = ({
           </section>
         )}
 
-        <section className="shrink-0 bg-transparent px-0 py-2 lg:px-4">
+        <section className="shrink-0 rounded-[2rem] bg-white/5 px-0 py-3 ring-1 ring-white/10 lg:px-4">
           <div className="relative block">
             <div
               ref={timelineScrollRef}
               className="w-full min-w-0 overflow-x-auto overflow-y-hidden pb-3 pt-1 scroll-smooth"
             >
               <div className="relative flex min-w-full w-max items-start justify-center gap-6 px-6 sm:gap-8 sm:px-8 md:gap-9">
-                <div className="pointer-events-none absolute left-10 right-10 top-[104px] h-1.5 overflow-hidden rounded-full border border-[#362348] bg-[#130a1c]/80 md:left-12 md:right-12 md:top-[124px] md:h-2">
+                <div className="pointer-events-none absolute left-10 right-10 top-[104px] h-1.5 overflow-hidden rounded-full bg-white/15 md:left-12 md:right-12 md:top-[124px] md:h-2">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#4edea3] via-[#7c03d3] to-[#b76dff] shadow-[0_0_14px_rgba(124,3,211,0.65)]"
+                    className="h-full rounded-full bg-six-yel"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -688,11 +682,7 @@ export const ProfileBattlePassSection = ({
                       <span
                         className={clsx(
                           getFrameClassName(level, isSelected),
-                          "flex h-[82px] w-[82px] items-center justify-center rounded-xl md:h-[100px] md:w-[100px]",
-                          isSelected &&
-                            (level.rewardType === "AVATAR" ||
-                              level.rewardType === "BANNER") &&
-                            "ring-2 ring-[#ddb7ff]",
+                          "flex h-[82px] w-[82px] items-center justify-center rounded-2xl md:h-[100px] md:w-[100px]",
                         )}
                       >
                         {image ? (
@@ -709,30 +699,30 @@ export const ProfileBattlePassSection = ({
                             )}
                           />
                         ) : (
-                          <IoStarOutline className="h-8 w-8 text-[#ddb7ff]" />
+                          <IoStarOutline className="h-8 w-8 text-white/70" />
                         )}
                         {level.claimed && (
-                          <span className="absolute right-1 top-1 rounded-full bg-[#130a1c]/85 p-1">
-                            <IoCheckmarkCircleOutline className="h-3.5 w-3.5 text-[#4edea3] md:h-4 md:w-4" />
+                          <span className="absolute -right-1.5 -top-1.5 rounded-full bg-six-grn p-1 text-six-night">
+                            <IoCheckmarkCircleOutline className="h-3.5 w-3.5 md:h-4 md:w-4" />
                           </span>
                         )}
                         {!level.claimed && level.unlocked && (
-                          <span className="absolute right-1 top-1 rounded-full bg-[#130a1c]/85 p-1">
-                            <IoGiftOutline className="h-3.5 w-3.5 text-[#ddb7ff] md:h-4 md:w-4" />
+                          <span className="absolute -right-1.5 -top-1.5 rounded-full bg-six-yel p-1 text-six-night motion-safe:animate-bounce">
+                            <IoGiftOutline className="h-3.5 w-3.5 md:h-4 md:w-4" />
                           </span>
                         )}
                         {!level.claimed && !level.unlocked && (
-                          <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-amber-300/70 bg-[#130a1c]/95 p-1.5 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.35)]">
+                          <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-six-night p-1.5 text-white/70 ring-1 ring-white/25">
                             <StatusIcon className="h-3.5 w-3.5 md:h-4 md:w-4" />
                           </span>
                         )}
                       </span>
                       <span
                         className={clsx(
-                          "mt-8 rounded-md border px-2 py-0.5 text-xs font-black md:mt-9 md:text-sm",
+                          "mt-8 rounded-full px-2.5 py-0.5 font-label text-xs md:mt-9 md:text-sm",
                           isSelected
-                            ? "border-[#ddb7ff] bg-[#7c03d3]/35 text-white"
-                            : "border-[#362348] bg-[#130a1c] text-[#988d9f]",
+                            ? "bg-six-yel text-six-night"
+                            : "bg-white/10 text-white/70",
                         )}
                       >
                         {level.levelNumber}
@@ -752,7 +742,7 @@ export const ProfileBattlePassSection = ({
           aria-live="polite"
           className="fixed inset-0 z-[120] flex items-center justify-center bg-black/65 p-6 backdrop-blur-sm"
         >
-          <div className="w-full max-w-xs rounded-3xl border border-[#ddb7ff]/50 bg-[#180f21]/95 p-5 text-center shadow-[0_0_45px_rgba(124,3,211,0.55)]">
+          <div className="w-full max-w-xs rounded-[2rem] bg-six-surface p-6 text-center font-display text-six-ink shadow-six-pop">
             <div className="mx-auto flex h-28 w-28 animate-bounce items-center justify-center">
               {getRewardImage(claimedRewardLevel) ? (
                 <div className="relative h-28 w-28">
@@ -769,16 +759,16 @@ export const ProfileBattlePassSection = ({
                   />
                 </div>
               ) : (
-                <IoGiftOutline className="h-20 w-20 text-[#ddb7ff]" />
+                <IoGiftOutline className="h-20 w-20 text-six-mag" />
               )}
             </div>
-            <p className="mt-4 text-[10px] font-black uppercase tracking-[0.22em] text-[#4edea3]">
+            <p className="mt-4 font-label text-xs text-six-mag">
               Recompensa obtenida
             </p>
-            <h3 className="mt-2 font-['Bebas_Neue'] text-4xl leading-none text-white">
+            <h3 className="mt-2 text-4xl font-extrabold leading-none tracking-[-0.04em]">
               {rewardLabel(claimedRewardLevel)}
             </h3>
-            <p className="mt-2 text-xs font-semibold text-[#cfc2d6]">
+            <p className="mt-2 text-sm text-six-mut">
               {claimedRewardLevel.claimStatus === "PENDING_FULFILLMENT"
                 ? "Registrada para entrega en tienda."
                 : "Ya puedes usarla en tu perfil."}

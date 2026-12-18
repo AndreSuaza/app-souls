@@ -220,7 +220,7 @@ export const ProfileCurrentTournament = ({
   // Render simple VS para rondas no finalizadas en vista publica/perfil
   const renderVS = () => (
     <div className="flex items-center justify-center w-full">
-      <span className="text-sm font-semibold text-slate-400 dark:text-slate-500">
+      <span className="text-sm font-semibold text-six-mut">
         VS
       </span>
     </div>
@@ -272,11 +272,11 @@ export const ProfileCurrentTournament = ({
       <div className="space-y-6">
         {tournament && (
           <div className="space-y-4">
-            <div className="rounded-xl border border-tournament-dark-accent bg-white p-4 dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+            <div className="rounded-xl border border-six-ink/15 bg-six-surface p-4">
               <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-xs uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-six-mut">
                       Torneo
                     </p>
                     <span
@@ -295,7 +295,7 @@ export const ProfileCurrentTournament = ({
                           : "Pendiente"}
                     </span>
                   </div>
-                  <h2 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-2xl md:text-3xl font-bold text-six-ink">
                     {tournament.title}
                   </h2>
                 </div>
@@ -306,7 +306,7 @@ export const ProfileCurrentTournament = ({
                       title="Asociar mazo"
                       aria-label="Asociar mazo"
                       onClick={handleOpenDeckModal}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-yellow-300 bg-yellow-400 px-3 text-xs font-semibold leading-none text-slate-900 shadow-sm transition hover:bg-yellow-300 dark:border-yellow-300 dark:bg-yellow-400 dark:text-slate-900 dark:hover:bg-yellow-300"
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-2xl border border-yellow-300 bg-yellow-400 px-3 text-xs font-semibold leading-none text-six-ink shadow-six-soft transition hover:bg-yellow-300 dark:border-yellow-300 dark:bg-yellow-400 dark:hover:bg-yellow-300"
                     >
                       <GiCardDraw className="h-5 w-5" />
                       Asociar mazo
@@ -318,7 +318,7 @@ export const ProfileCurrentTournament = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       title="Ver mazo asociado en el laboratorio"
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-yellow-300 bg-yellow-400 px-3 text-xs font-semibold leading-none text-slate-900 shadow-sm transition hover:bg-yellow-300 dark:border-yellow-300 dark:bg-yellow-400 dark:text-slate-900 dark:hover:bg-yellow-300"
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-2xl border border-yellow-300 bg-yellow-400 px-3 text-xs font-semibold leading-none text-six-ink shadow-six-soft transition hover:bg-yellow-300 dark:border-yellow-300 dark:bg-yellow-400 dark:hover:bg-yellow-300"
                     >
                       <TbCardsFilled className="h-5 w-5" />
                       Ver mazo
@@ -330,7 +330,7 @@ export const ProfileCurrentTournament = ({
                         type="button"
                         title="Actualizar torneo"
                         onClick={() => onRefreshTournament()}
-                        className="rounded-full p-1 text-slate-500 transition hover:bg-slate-100 hover:text-purple-600 dark:text-slate-300 dark:hover:bg-tournament-dark-muted dark:hover:text-purple-300"
+                        className="rounded-full p-1 text-six-mut transition hover:bg-six-ink/10 hover:text-six-mag"
                       >
                         <FiRefreshCw className="h-4 w-4" />
                       </button>
@@ -341,7 +341,7 @@ export const ProfileCurrentTournament = ({
 
             {showCurrentRoundSection && (
               <>
-                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-200">
+                <h3 className="text-base font-semibold text-six-ink">
                   Ronda actual
                 </h3>
 
@@ -363,7 +363,7 @@ export const ProfileCurrentTournament = ({
                     }
                   />
                 ) : (
-                  <div className="rounded-lg border border-dashed border-tournament-dark-accent bg-white p-6 text-sm text-slate-500 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-300">
+                  <div className="rounded-2xl border border-dashed border-six-ink/15 bg-six-surface p-6 text-sm text-six-mut">
                     {currentRound
                       ? "Aún no tienes un match asignado en la ronda actual."
                       : "Aún no se ha generado la ronda actual."}
@@ -377,7 +377,7 @@ export const ProfileCurrentTournament = ({
 
       {tournament && (
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-200">
+          <h3 className="text-lg font-semibold text-six-ink">
             Clasificación general
           </h3>
 
@@ -394,13 +394,13 @@ export const ProfileCurrentTournament = ({
 
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-200">
+          <h3 className="text-lg font-semibold text-six-ink">
             Historial de rondas
           </h3>
           <button
             type="button"
             onClick={() => setShowRounds((prev) => !prev)}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-purple-300 hover:text-purple-600 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-purple-300"
+            className="inline-flex items-center gap-2 rounded-full border border-six-ink/10 px-4 py-1.5 text-xs font-semibold text-six-mut transition hover:border-six-vio/40 hover:text-six-mag"
           >
             {showRounds ? "Ocultar rondas" : "Mostrar rondas"}
             {showRounds ? (
@@ -412,23 +412,23 @@ export const ProfileCurrentTournament = ({
         </div>
 
         {!showRounds ? (
-          <div className="rounded-lg border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-200">
+          <div className="rounded-2xl border border-six-ink/10 bg-six-surface px-5 py-4 text-sm text-six-mut">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-purple-600 dark:bg-tournament-dark-muted dark:text-purple-200">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-six-paper text-six-mag">
                 <IoInformationCircleOutline className="h-4 w-4" />
               </span>
               <div>
-                <p className="text-sm font-semibold text-slate-800 dark:text-purple-100">
+                <p className="text-sm font-semibold text-six-ink">
                   Rondas ocultas
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-300">
+                <p className="text-xs text-six-mut">
                   Pulsa “Mostrar rondas” para ver el historial completo.
                 </p>
               </div>
             </div>
           </div>
         ) : historyRounds.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-tournament-dark-accent bg-white p-6 text-sm text-slate-500 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-300">
+          <div className="rounded-2xl border border-dashed border-six-ink/15 bg-six-surface p-6 text-sm text-six-mut">
             Aún no se han generado rondas.
           </div>
         ) : (
@@ -467,12 +467,12 @@ export const ProfileCurrentTournament = ({
 
       {isDeckModalOpen && (
         <Modal
-          className="left-1/2 top-1/2 w-[94%] max-w-5xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-slate-200 bg-white shadow-2xl transition-all dark:border-tournament-dark-border dark:bg-tournament-dark-surface overflow-hidden"
+          className="left-1/2 top-1/2 w-[94%] max-w-5xl -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-six-ink/10 bg-six-surface shadow-2xl transition-all overflow-hidden"
           close={() => setIsDeckModalOpen(false)}
         >
           <div className="flex max-h-[80vh] w-full flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
-              <h1 className="text-lg font-bold text-slate-900 dark:text-white sm:text-2xl">
+            <div className="flex items-center justify-between border-b border-six-ink/10 bg-six-paper px-5 py-4">
+              <h1 className="text-lg font-bold text-six-ink sm:text-2xl">
                 Mis mazos
               </h1>
             </div>

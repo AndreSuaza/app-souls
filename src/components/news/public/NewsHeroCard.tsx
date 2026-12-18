@@ -22,6 +22,7 @@ const formatHeroDate = (value?: string | null) => {
   }).format(parsed);
 };
 
+// Noticia principal: la imagen ocupa toda la tarjeta y el texto va encima.
 export const NewsHeroCard = ({ item, className }: Props) => {
   const categoryLabel = item.categoryName ?? "Sin categoría";
   const formattedDate = formatHeroDate(item.publishedAt);
@@ -31,39 +32,40 @@ export const NewsHeroCard = ({ item, className }: Props) => {
       href={`/noticias/${item.slug}`}
       title={item.title}
       className={clsx(
-        "group relative grid h-full w-full overflow-hidden rounded-lg border border-tournament-dark-accent bg-white shadow-sm transition hover:border-purple-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface md:grid-cols-[1fr,1fr]",
+        "group relative isolate flex h-full min-h-[380px] w-full flex-col justify-end overflow-hidden rounded-[2rem] bg-six-night font-display text-white shadow-six-pop transition duration-300 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio lg:min-h-[460px]",
         className,
       )}
     >
-      <div className="relative min-h-[220px] w-full overflow-hidden md:min-h-0">
-        <FallbackImage
-          src={item.cardImage}
-          fallbackSrc={newsImageFallbacks.cards}
-          alt={item.title}
-          title={item.title}
-          fill
-          sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent opacity-80" />
-        <span className="absolute left-4 top-4 inline-flex cursor-default rounded-md bg-purple-600 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white shadow-sm">
-          {categoryLabel}
-        </span>
-      </div>
+      <FallbackImage
+        src={item.cardImage}
+        fallbackSrc={newsImageFallbacks.cards}
+        alt={item.title}
+        title={item.title}
+        fill
+        priority
+        sizes="(max-width: 1024px) 100vw, 66vw"
+        className="-z-20 object-cover transition-transform duration-700 group-hover:scale-105"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-gradient-to-t from-six-night via-six-night/55 to-transparent"
+      />
 
-      <div className="flex flex-col justify-center gap-4 px-6 py-8">
-        <span className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-300">
-          {formattedDate}
+      <div className="flex flex-col gap-3 p-5 md:p-8">
+        <span className="flex flex-wrap items-center gap-2.5">
+          <span className="-rotate-2 rounded-md bg-six-yel px-2 py-1 font-label text-[11px] leading-none text-six-night">
+            {categoryLabel}
+          </span>
+          <span className="font-label text-xs text-white/85">
+            {formattedDate}
+          </span>
         </span>
-        <h2 className="text-xl font-semibold text-slate-900 line-clamp-2 dark:text-white md:text-2xl">
+        <h2 className="line-clamp-3 max-w-3xl text-3xl font-extrabold leading-[1.02] tracking-[-0.04em] md:text-5xl">
           {item.title}
         </h2>
-        <p className="text-base text-slate-600 line-clamp-4 dark:text-slate-300 md:text-lg">
+        <p className="line-clamp-2 max-w-2xl text-base text-white/85 md:text-lg">
           {item.shortSummary}
         </p>
-        <span className="mt-4 inline-flex w-fit items-center justify-center rounded-lg border border-purple-500/70 bg-purple-600 px-6 py-2 text-base font-semibold text-white shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-purple-400 group-hover:bg-purple-500 group-hover:shadow-lg">
-          Leer más
-        </span>
       </div>
     </Link>
   );

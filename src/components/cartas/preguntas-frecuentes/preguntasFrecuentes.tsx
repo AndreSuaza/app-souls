@@ -109,12 +109,12 @@ export const PreguntasFrecuentes = () => {
   const toggle = (id: number) => setOpenId((prev) => (prev === id ? null : id));
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black text-gray-100 p-6">
-      <div className="max-w-4xl mx-auto bg-gray-800/60 rounded-2xl p-6 shadow-lg">
+    <div className="min-h-screen bg-six-paper font-display text-six-ink px-4 py-10 sm:px-6">
+      <div className="max-w-4xl mx-auto">
         <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-purple-300">Preguntas Frecuentes</h1>
-            <p className="text-sm text-gray-400 mt-1">Reglas y aclaraciones rápidas del juego</p>
+            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-[-0.05em] text-six-ink">Preguntas Frecuentes</h1>
+            <p className="text-base text-six-mut mt-2">Reglas y aclaraciones rápidas del juego</p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -123,9 +123,10 @@ export const PreguntasFrecuentes = () => {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar pregunta o respuesta..."
-                className="bg-gray-900 border border-gray-700 px-3 py-2 rounded-lg w-72 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                aria-label="Buscar en las preguntas frecuentes"
+                className="bg-six-surface text-six-ink border border-six-ink/15 px-5 py-3 rounded-full w-full sm:w-72 focus:outline-none focus:ring-2 focus:ring-six-vio"
               />
-              <FaSearch className="absolute right-3 top-2.5 text-gray-400" />
+              <FaSearch className="absolute right-4 top-4 text-six-mut" />
             </div>
 
           </div>
@@ -133,7 +134,7 @@ export const PreguntasFrecuentes = () => {
 
         <main className="mt-6">
           {filtered.length === 0 ? (
-            <p className="text-center text-gray-400 py-8">No se encontraron resultados.</p>
+            <p className="text-center text-six-mut py-8">No se encontraron resultados.</p>
           ) : (
             <ul className="space-y-3">
               {filtered.map((item) => {
@@ -141,31 +142,31 @@ export const PreguntasFrecuentes = () => {
                 return (
                   <li
                     key={item.id}
-                    className="bg-gray-900/60 border border-gray-700 rounded-lg overflow-hidden"
+                    className="bg-six-surface rounded-3xl shadow-six-soft overflow-hidden"
                   >
                     <button
                       onClick={() => toggle(item.id)}
                       aria-expanded={isOpen}
-                      className="w-full text-left px-4 py-3 flex items-start justify-between gap-4"
+                      className="w-full text-left px-5 py-4 flex items-start justify-between gap-4"
                     >
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-100">{item.q}</h3>
-                        <p className="text-xs text-gray-400 mt-1 line-clamp-2">
+                        <h3 className="font-bold text-six-ink">{item.q}</h3>
+                        <p className="text-xs text-six-mut mt-1 line-clamp-2">
                           {item.a}
                         </p>
                       </div>
 
                       <div className="flex flex-col items-end justify-center gap-2">
-                        <div className="text-xs text-gray-400">{isOpen ? "Ocultar" : "Ver"}</div>
-                        <div className="text-purple-400">
+                        <div className="text-xs text-six-mut">{isOpen ? "Ocultar" : "Ver"}</div>
+                        <div className="text-six-mag">
                           {isOpen ? <FaChevronUp /> : <FaChevronDown />}
                         </div>
                       </div>
                     </button>
 
                     {isOpen && (
-                      <div className="px-4 pb-4 pt-1 bg-gray-800/40">
-                        <p className="text-sm text-gray-200 whitespace-pre-line">{item.a}</p>
+                      <div className="px-5 pb-5 pt-3 bg-six-ink/5">
+                        <p className="text-sm text-six-ink whitespace-pre-line">{item.a}</p>
                         <div className="mt-3 flex gap-2">
                         </div>
                       </div>
@@ -177,7 +178,7 @@ export const PreguntasFrecuentes = () => {
           )}
         </main>
 
-        <footer className="mt-6 text-xs text-gray-500">
+        <footer className="mt-6 text-xs text-six-mut">
           <p>
             Si necesitas aclaraciones adicionales, contacta al equipo de reglas de Souls In Xtinction.
           </p>

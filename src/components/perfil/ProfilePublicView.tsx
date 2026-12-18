@@ -13,6 +13,7 @@ import { ProfilePublicDecksSection } from "./ProfilePublicDecksSection";
 import { ProfileAvatarFrame } from "./ProfileAvatarFrame";
 import { getAvatarUrl } from "@/utils/avatar-image";
 import { getProfileBannerUrl } from "@/utils/profile-banner";
+import { ProfileStatCard } from "./ProfileStatCard";
 import type { Deck, DeckPagination } from "@/interfaces";
 
 type TournamentStatus = "pending" | "in_progress" | "finished" | "cancelled";
@@ -69,10 +70,10 @@ export const ProfilePublicView = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-tournament-dark-bg dark:text-white">
+    <div className="min-h-screen bg-six-paper font-display text-six-ink">
       <div className="mx-auto flex w-full max-w-[1300px] flex-col gap-8 px-4 pb-10 pt-6">
-        <section className="relative min-h-[320px] overflow-visible rounded-2xl border border-slate-200 bg-white/80 shadow-xl sm:min-h-[360px] lg:min-h-[400px] dark:border-tournament-dark-border dark:bg-tournament-dark-surface/70">
-          <div className="absolute inset-0 overflow-hidden rounded-2xl">
+        <section className="relative isolate min-h-[320px] overflow-visible rounded-[2rem] bg-six-night shadow-six-pop sm:min-h-[360px] lg:min-h-[400px]">
+          <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
             <Image
               src={getProfileBannerUrl(user.bannerImage)}
               alt="Banner de perfil"
@@ -81,12 +82,11 @@ export const ProfilePublicView = ({
               priority
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-50/95 via-slate-50/60 to-transparent dark:from-tournament-dark-bg/95 dark:via-tournament-dark-bg/60" />
+            <div className="absolute inset-0 bg-gradient-to-t from-six-night via-six-night/40 to-transparent" />
           </div>
 
           <div className="relative z-10 flex min-h-[320px] flex-row items-end justify-between gap-6 px-6 pb-6 pt-24 sm:min-h-[360px] sm:px-10 sm:pt-28 lg:min-h-[400px] lg:px-14 lg:pt-32">
-            <div className="flex flex-row items-end gap-7 sm:gap-8">
+            <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-end sm:gap-8">
               <ProfileAvatarFrame
                 avatarSrc={getAvatarUrl(user.image)}
                 avatarAlt={
@@ -103,20 +103,20 @@ export const ProfilePublicView = ({
                 className="cursor-crosshair"
               />
               <div className="space-y-2 text-left">
-                <h1 className="text-3xl font-semibold text-slate-900 sm:text-4xl dark:text-white">
+                <h1 className="break-all text-4xl font-extrabold leading-[0.9] tracking-[-0.05em] text-white sm:text-6xl">
                   {user.nickname}
                 </h1>
-                <p className="text-sm text-slate-600 sm:text-base dark:text-purple-200">
+                <p className="text-sm text-white/80 sm:text-base">
                   {[user.name, user.lastname].filter(Boolean).join(" ")}
                 </p>
-                <div className="flex flex-wrap gap-3 text-xs uppercase tracking-wide text-slate-500 dark:text-slate-300">
+                <div className="flex flex-wrap gap-3 text-xs text-six-mut">
                   <a
                     href="#public-tournaments"
                     title="Ver torneos jugados"
-                    className="inline-flex items-center gap-2 rounded-full border border-amber-300/60 bg-amber-100/70 px-3 py-1 text-amber-700 transition hover:bg-amber-200/70 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100 dark:hover:bg-amber-500/25"
+                    className="inline-flex items-center gap-2 rounded-full bg-six-yel px-3 py-1.5 text-six-night transition hover:-translate-y-0.5"
                   >
-                    <IoTrophyOutline className="h-4 w-4 text-amber-600 dark:text-amber-300" />
-                    <span className="text-xs font-semibold">
+                    <IoTrophyOutline className="h-4 w-4" />
+                    <span className="text-sm font-extrabold">
                       {tournamentsPlayed}
                     </span>
                     <span className="sr-only">Torneos jugados</span>
@@ -124,10 +124,10 @@ export const ProfilePublicView = ({
                   <a
                     href="#public-decks"
                     title="Ver mazos públicos"
-                    className="inline-flex items-center gap-2 rounded-full border border-purple-300/60 bg-purple-100/70 px-3 py-1 text-purple-700 transition hover:bg-purple-200/70 dark:border-purple-400/40 dark:bg-purple-500/15 dark:text-purple-100 dark:hover:bg-purple-500/25"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-six-night transition hover:-translate-y-0.5"
                   >
-                    <IoLayersOutline className="h-4 w-4 text-purple-600 dark:text-purple-300" />
-                    <span className="text-xs font-semibold">
+                    <IoLayersOutline className="h-4 w-4" />
+                    <span className="text-sm font-extrabold">
                       {publicDecksCount}
                     </span>
                     <span className="sr-only">Mazos públicos</span>
@@ -138,53 +138,13 @@ export const ProfilePublicView = ({
           </div>
         </section>
 
-        <section className="grid gap-4 md:grid-cols-3">
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface/80">
-            <div className="absolute left-1/2 top-0 h-1 w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-amber-400/90 to-transparent" />
-            <div className="flex items-center gap-2">
-              <FiTrendingUp className="h-4 w-4 text-amber-600 dark:text-amber-300" />
-              <p className="text-xs uppercase tracking-[0.3em] text-slate-500 dark:text-purple-300">
-                Win rate
-              </p>
-            </div>
-            <p className="mt-2 text-3xl font-semibold text-amber-600 dark:text-amber-200">
-              {winrate}%
-            </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Basado en {matchesPlayed} partidas
-            </p>
-          </div>
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface/80">
-            <div className="absolute left-1/2 top-0 h-1 w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-fuchsia-500/90 to-transparent" />
-            <div className="flex items-center gap-2">
-              <IoGameControllerOutline className="h-4 w-4 text-fuchsia-600 dark:text-fuchsia-300" />
-              <p className="text-xs uppercase tracking-[0.3em] text-slate-500 dark:text-purple-300">
-                Partidas jugadas
-              </p>
-            </div>
-            <p className="mt-2 text-3xl font-semibold text-fuchsia-600 dark:text-fuchsia-200">
-              {matchesPlayed}
-            </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Total registradas
-            </p>
-          </div>
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface/80">
-            <div className="absolute left-1/2 top-0 h-1 w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-indigo-400/90 to-transparent" />
-            <div className="flex items-center gap-2">
-              <IoTrophyOutline className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />
-              <p className="text-xs uppercase tracking-[0.3em] text-slate-500 dark:text-purple-300">
-                Elo
-              </p>
-            </div>
-            <p className="mt-2 text-3xl font-semibold text-indigo-600 dark:text-indigo-200">
-              {eloPoints}
-            </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Ranking actual
-            </p>
-          </div>
-        </section>
+        <ProfileStatCard
+          stats={[
+            { tone: "yellow", label: "Win rate", value: `${winrate}%`, hint: `Basado en ${matchesPlayed} partidas`, icon: <FiTrendingUp /> },
+            { tone: "pulse", label: "Partidas jugadas", value: matchesPlayed, hint: "Total registradas", icon: <IoGameControllerOutline /> },
+            { tone: "night", label: "ELO", value: eloPoints, hint: "Ranking actual", icon: <IoTrophyOutline /> },
+          ]}
+        />
 
         <ProfileSectionsStack
           sections={[

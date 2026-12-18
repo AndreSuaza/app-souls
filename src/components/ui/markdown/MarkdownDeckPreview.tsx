@@ -247,9 +247,9 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
   const sideCount = sortedSideDeck.reduce((acc, deck) => acc + deck.count, 0);
 
   const sectionBaseContainerClass =
-    "rounded-lg border border-l-4 bg-slate-100/80 text-slate-800 dark:bg-tournament-dark-surface/90 dark:text-slate-100";
+    "rounded-2xl border border-l-4 bg-six-paper text-six-ink";
   const sectionBaseHeaderClass =
-    "relative flex w-full flex-wrap items-start gap-2 border-b bg-slate-200/50 px-3 py-2 pr-6 text-left text-xs font-bold uppercase tracking-wide text-slate-700 transition hover:bg-slate-200/90 dark:bg-tournament-dark-muted/70 dark:text-slate-100 dark:hover:bg-purple-500/10 sm:text-sm";
+    "relative flex w-full flex-wrap items-start gap-2 border-b bg-six-ink/10 px-3 py-2 pr-6 text-left text-xs font-bold uppercase tracking-wide text-six-ink transition hover:bg-six-ink/10 sm:text-sm";
   const sectionStyles = {
     limbo: {
       container:
@@ -260,10 +260,10 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
     },
     main: {
       container:
-        "border-purple-200/80 border-l-purple-500 shadow-[inset_4px_0_10px_rgba(139,92,246,0.2)] dark:border-purple-500/30 dark:border-l-purple-400 dark:shadow-[inset_4px_0_12px_rgba(139,92,246,0.35)]",
+        "border-six-vio/40 border-l-purple-500 shadow-[inset_4px_0_10px_rgba(139,92,246,0.2)] dark:border-l-purple-400 dark:shadow-[inset_4px_0_12px_rgba(139,92,246,0.35)]",
       header: "border-b-purple-200/80 dark:border-b-purple-500/30",
-      title: "text-purple-600 dark:text-purple-300",
-      chevron: "text-purple-500 dark:text-purple-300",
+      title: "text-six-mag",
+      chevron: "text-six-mag",
     },
     side: {
       container:
@@ -277,8 +277,8 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
 
   if (isLoading) {
     return (
-      <div className="my-5 rounded-xl border border-tournament-dark-accent bg-white p-4 md:my-10 dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-        <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-sm text-slate-600 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-300">
+      <div className="my-5 rounded-xl border border-six-ink/15 bg-six-surface p-4 md:my-10">
+        <div className="rounded-2xl border border-dashed border-six-ink/10 bg-six-paper py-10 text-center text-sm text-six-mut">
           Cargando mazo...
         </div>
       </div>
@@ -287,8 +287,8 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
 
   if (hasError) {
     return (
-      <div className="my-5 rounded-xl border border-tournament-dark-accent bg-white p-4 md:my-10 dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-        <div className="rounded-lg border border-dashed border-rose-200 bg-rose-50 py-10 text-center text-sm text-rose-600 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200">
+      <div className="my-5 rounded-xl border border-six-ink/15 bg-six-surface p-4 md:my-10">
+        <div className="rounded-2xl border border-dashed border-rose-200 bg-rose-50 py-10 text-center text-sm text-rose-600 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200">
           No se pudo cargar el mazo.
         </div>
       </div>
@@ -296,7 +296,7 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
   }
 
   return (
-    <div className="my-5 w-full rounded-xl border border-tournament-dark-accent bg-white p-4 md:my-10 dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+    <div className="my-5 w-full rounded-xl border border-six-ink/15 bg-six-surface p-4 md:my-10">
       <div className="w-full space-y-4">
       {deck && (
         <DeckInfoPanel
@@ -324,9 +324,9 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
           titleClassName={sectionStyles.limbo.title}
           chevronClassName={sectionStyles.limbo.chevron}
           countClassName={clsx(
-            "rounded-md border bg-transparent px-2 py-0.5 text-[10px] font-semibold dark:shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-muted/80",
+            "rounded-xl border bg-transparent px-2 py-0.5 text-[10px] font-semibold dark:shadow-six-soft",
             sectionStyles.limbo.title,
-            "border-amber-300/70 dark:border-tournament-dark-border",
+            "border-amber-300/70",
           )}
           titleWrapperClassName="flex flex-1 flex-wrap items-center gap-1 min-w-0 sm:gap-2"
           bodyClassName={sectionBodyClass}
@@ -356,9 +356,9 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
           titleClassName={sectionStyles.main.title}
           chevronClassName={sectionStyles.main.chevron}
           countClassName={clsx(
-            "rounded-md border bg-transparent px-2 py-0.5 text-[10px] font-semibold shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-muted/80",
+            "rounded-xl border bg-transparent px-2 py-0.5 text-[10px] font-semibold shadow-six-soft",
             sectionStyles.main.title,
-            "border-purple-300/70 dark:border-tournament-dark-border",
+            "border-six-vio/40",
           )}
           titleWrapperClassName="flex flex-1 flex-wrap items-center gap-2 min-w-0"
           bodyClassName={sectionBodyClass}
@@ -388,9 +388,9 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
           titleClassName={sectionStyles.side.title}
           chevronClassName={sectionStyles.side.chevron}
           countClassName={clsx(
-            "rounded-md border bg-transparent px-2 py-0.5 text-[10px] font-semibold shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-muted/80",
+            "rounded-xl border bg-transparent px-2 py-0.5 text-[10px] font-semibold shadow-six-soft",
             sectionStyles.side.title,
-            "border-sky-300/70 dark:border-tournament-dark-border",
+            "border-sky-300/70",
           )}
           titleWrapperClassName="flex flex-1 flex-wrap items-center gap-2 min-w-0"
           bodyClassName={sectionBodyClass}

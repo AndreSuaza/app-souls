@@ -1,8 +1,11 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Image from "next/image";
 import { MdTimer } from "react-icons/md";
+import { IoArrowForward } from "react-icons/io5";
+import { SixButton } from "@/components/ui/six/SixButton";
+import { SixTag } from "@/components/ui/six/SixTag";
 
 type HeroTournament = {
   id: string;
@@ -69,46 +72,51 @@ export function PublicTournamentsHero({ tournament }: Props) {
   };
 
   return (
-    <section className="relative overflow-hidden rounded-none sm:rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-tournament-dark-border dark:bg-tournament-dark-hero">
-      <div className="absolute inset-0 bg-[url('/tournaments/SMCC-baner.jpg')] bg-cover bg-top" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/30 to-black/40 dark:from-black/50 dark:via-black/60 dark:to-black/70" />
+    <section className="relative isolate overflow-hidden rounded-[2rem] bg-six-pulse font-display text-white shadow-six-pop">
+      <div className="absolute inset-0 -z-10 bg-[url('/tournaments/SMCC-baner.jpg')] bg-cover bg-top opacity-35 mix-blend-luminosity" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-six-night/70 via-six-night/30 to-transparent" />
+      <Image
+        src="/global/RuedaSouls.svg"
+        alt=""
+        aria-hidden="true"
+        width={520}
+        height={520}
+        className="pointer-events-none absolute -right-20 top-1/2 -z-10 hidden w-[420px] -translate-y-1/2 opacity-30 motion-safe:animate-six-turn md:block"
+      />
 
-      <div className="relative flex md:w-1/2 flex-col items-start gap-4 px-6 py-12 text-left md:px-10">
-        <h1 className="text-3xl font-black text-white md:text-5xl">
+      <div className="flex flex-col items-start gap-5 px-6 py-10 md:w-2/3 md:px-12 md:py-14">
+        <SixTag>
+          {tournament?.status === "in_progress" ? "En curso" : "Próximo torneo"}
+        </SixTag>
+        <h2 className="text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] md:text-6xl">
           {tournament?.title ?? "Torneo nacional"}
-        </h1>
+        </h2>
 
-        <div className="grid grid-cols-[auto,1fr] items-center gap-3 rounded-xl border border-white/30 bg-white/90 px-4 py-3 text-slate-700 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-hero/70 dark:text-slate-200">
-          {/* Columna 1: Icono */}
-          <div className="flex items-start justify-center pt-1">
-            <MdTimer className="text-purple-600 text-2xl md:text-3xl" />
-          </div>
-
-          {/* Columna 2: Fecha + Countdown */}
-          <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 backdrop-blur">
+          <MdTimer aria-hidden="true" className="text-2xl text-six-yel md:text-3xl" />
+          <div className="flex flex-col">
             {tournament?.date && (
-              <div className="text-sm font-semibold">
+              <span className="font-label text-xs text-white/80">
                 {formatDateTime(tournament.date)}
-              </div>
+              </span>
             )}
-
-            <div className="text-base md:text-lg font-bold">
-              Inicia en: <span>{countdown}</span>
-            </div>
+            <span className="text-lg font-extrabold tracking-[-0.03em] md:text-xl">
+              Inicia en: {countdown}
+            </span>
           </div>
         </div>
 
-        <Link
+        <SixButton
           href={tournament?.id ? `/torneos/${tournament.id}` : "/torneos"}
           title={
             tournament?.title
               ? `Ver torneo ${tournament.title}`
               : "Ver torneos"
           }
-          className="rounded-lg bg-purple-600 px-6 py-2 font-semibold text-white shadow-lg shadow-purple-500/30 transition hover:bg-purple-700 dark:shadow-[0_0_20px_rgba(115,17,212,0.4)] dark:hover:shadow-[0_0_30px_rgba(115,17,212,0.6)]"
+          icon={<IoArrowForward />}
         >
-          Ver información
-        </Link>
+          Ver torneo
+        </SixButton>
       </div>
     </section>
   );

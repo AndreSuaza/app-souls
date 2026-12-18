@@ -29,7 +29,7 @@ export const CardItemDeckList = ({card, count, dropCard, addCard}:Props) => {
 
   return (
     <div 
-        className="shadow-sm mb-1 cursor-pointer overflow-hidden rounded-md"
+        className="shadow-six-soft mb-1 cursor-pointer overflow-hidden rounded-xl"
     >
         <div 
           className="h-9 z-0 "
@@ -45,7 +45,7 @@ export const CardItemDeckList = ({card, count, dropCard, addCard}:Props) => {
             /> */}
             <IoAddCircleOutline 
               className={
-                clsx( "w-6 h-6 mt-2 ml-1", { "text-gray-500": count > 1  })
+                clsx( "w-6 h-6 mt-2 ml-1", { "text-six-mut": count > 1  })
               }
               onClick={()=>addCard(card)}
             />
