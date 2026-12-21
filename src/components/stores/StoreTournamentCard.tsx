@@ -76,7 +76,7 @@ export function StoreTournamentCard({ tournament }: Props) {
   }, [expanded, tournament.id]);
 
   return (
-    <div className="flex flex-col gap-4 rounded-[1.5rem] bg-six-surface p-4 pb-8 shadow-six-soft">
+    <div className="flex flex-col gap-4 rounded-2xl bg-six-surface p-4 pb-8 shadow-six-soft">
       <div className="flex flex-wrap items-stretch justify-between gap-4">
         <div className="flex min-h-full flex-col items-start justify-between gap-4">
           <div className="space-y-1">

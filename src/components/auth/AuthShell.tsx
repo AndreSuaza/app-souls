@@ -95,7 +95,7 @@ export const AuthShell = ({
     <main className="flex items-start justify-center px-4 pb-10 pt-6 sm:px-8 lg:items-center lg:py-10">
       <div
         className={clsx(
-          "w-full rounded-[2rem] bg-six-surface p-6 shadow-six-pop sm:p-9 lg:shadow-six-soft",
+          "w-full rounded-2xl bg-six-surface p-6 shadow-six-pop sm:p-9 lg:shadow-six-soft",
           wide ? "max-w-2xl" : "max-w-md",
         )}
       >

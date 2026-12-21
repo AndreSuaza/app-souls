@@ -2,6 +2,7 @@ export interface DeckUser {
   nickname: string | null;
   name?: string | null;
   lastname?: string | null;
+  image?: string | null;
 }
 
 export interface DeckArchetype {

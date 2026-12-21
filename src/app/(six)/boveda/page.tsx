@@ -7,6 +7,7 @@ import { PaginationStats } from "@/components/ui/pagination/PaginationStats";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { IoPricetagOutline, IoCubeOutline } from "react-icons/io5";
 import { cardImageBlurDataURL } from "@/models/images.models";
 import { resolveCardImageUrl } from "@/utils/card-image";
 import { firstSearchParams } from "@/utils/search-params";
@@ -77,7 +78,7 @@ export default async function BovedaPage({ searchParams }: Props) {
     });
 
   const resolvedTotal = totalCount ?? cards.length;
-  const resolvedPerPage = perPage ?? 16;
+  const resolvedPerPage = perPage ?? 20;
   const resolvedPage = currentPage ?? page2;
   const start =
     resolvedTotal === 0 ? 0 : (resolvedPage - 1) * resolvedPerPage + 1;
@@ -89,8 +90,7 @@ export default async function BovedaPage({ searchParams }: Props) {
     <div className="space-y-4 bg-six-paper pb-10 font-display text-six-ink">
       <SixPageHeader
         title="Bóveda"
-        tag={`${resolvedTotal} cartas con precio de referencia`}
-        description="Consulta cuánto vale cada carta y compara por expansión o rareza."
+        tag="Precios de cartas"
       />
       <div className="mx-auto w-full max-w-7xl px-4 pt-2 sm:px-6 lg:px-8">
         <CardFinderPrices propertiesCards={propertiesCards} />
@@ -114,7 +114,7 @@ export default async function BovedaPage({ searchParams }: Props) {
                   <Link
                     href={`/boveda/${card.slug}`}
                     title={`Ver detalles de ${card.name}`}
-                    className="group flex h-full flex-col rounded-3xl bg-six-surface p-2.5 shadow-six-soft transition duration-200 hover:-translate-y-1.5 hover:shadow-six-pop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl bg-six-surface shadow-six-soft transition duration-200 hover:-translate-y-1.5 hover:shadow-six-pop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
                   >
                     <span className="relative block">
                       <Image
@@ -123,7 +123,7 @@ export default async function BovedaPage({ searchParams }: Props) {
                         title={card.name}
                         placeholder="blur"
                         blurDataURL={cardImageBlurDataURL}
-                        className="h-auto w-full rounded-2xl"
+                        className="h-auto w-full"
                         width={500}
                         height={718}
                         sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
@@ -134,22 +134,32 @@ export default async function BovedaPage({ searchParams }: Props) {
                         </span>
                       )}
                     </span>
-                    <span className="flex flex-1 flex-col px-1.5 pb-1.5 pt-4">
+                    <span className="flex flex-1 flex-col px-3 pb-3 pt-4">
                       <span className="line-clamp-2 text-base font-extrabold leading-tight tracking-[-0.03em] text-six-ink">
                         {card.name}
                       </span>
-                      <span className="mt-1 truncate font-label text-[11px] text-six-mut">
-                        {card.code}-{card.idd}
+                      <span className="mt-1.5 flex items-center gap-1.5 font-label text-[11px] text-six-mut">
+                        <IoPricetagOutline
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 shrink-0 text-six-vio"
+                        />
+                        <span className="truncate">
+                          {card.code}-{card.idd}
+                        </span>
                       </span>
-                      <span className="truncate text-xs text-six-mut">
-                        {card.product.name}
+                      <span className="mt-0.5 flex items-center gap-1.5 text-xs text-six-mut">
+                        <IoCubeOutline
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 shrink-0 text-six-vio"
+                        />
+                        <span className="truncate">{card.product.name}</span>
                       </span>
                       <span className="mt-auto flex items-baseline justify-between gap-2 pt-3">
                         <span className="font-label text-[11px] text-six-mut">
                           Precio
                         </span>
                         {card.price != null ? (
-                          <span className="whitespace-nowrap text-xl font-extrabold tracking-[-0.04em] text-six-ink">
+                          <span className="whitespace-nowrap text-xl font-extrabold tracking-[-0.04em] text-emerald-600 dark:text-six-grn">
                             ${priceFormatter.format(card.price)}
                           </span>
                         ) : (

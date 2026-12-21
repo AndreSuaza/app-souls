@@ -69,7 +69,7 @@ export function PublicTournamentCard({ tournament }: Props) {
     <Link
       href={`/torneos/${tournament.id}`}
       title={`Ver torneo ${tournament.title}`}
-      className="group flex h-full items-center gap-4 rounded-3xl bg-six-surface p-3 pr-4 shadow-six-soft transition duration-200 hover:-translate-y-1 hover:shadow-six-pop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
+      className="group flex h-full items-center gap-4 rounded-2xl bg-six-surface p-3 pr-4 shadow-six-soft transition duration-200 hover:-translate-y-1 hover:shadow-six-pop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
     >
       <span
         className={clsx(

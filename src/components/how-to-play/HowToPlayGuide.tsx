@@ -208,7 +208,6 @@ export const HowToPlayGuide = () => {
           <SixPageHeader
             title="Aprende a jugar"
             tag="Guía rápida"
-            description="Mazos, fases del turno, combate y conjuros: lo esencial para tu primera partida."
           >
             {MANUALS.map((manual, index) => (
               <SixButton
@@ -545,7 +544,7 @@ export const HowToPlayGuide = () => {
                 <StepNode number="05" />
               </div>
               <article
-                className={`${surface} mt-10 overflow-hidden rounded-[1.75rem] p-6 sm:p-8`}
+                className={`${surface} mt-10 overflow-hidden rounded-2xl p-6 sm:p-8`}
               >
                 <SectionHeading
                   eyebrow="Combate"
@@ -715,7 +714,7 @@ export const HowToPlayGuide = () => {
               id="resumen"
               className="relative z-10 scroll-mt-28 pb-20 pt-8"
             >
-              <div className="mx-auto max-w-3xl overflow-hidden rounded-[1.75rem] bg-six-surface shadow-six-pop ring-2 ring-six-pink">
+              <div className="mx-auto max-w-3xl overflow-hidden rounded-2xl bg-six-surface shadow-six-pop ring-2 ring-six-pink">
                 <div className="flex items-center justify-between gap-4 border-b border-six-ink/10 px-6 py-5">
                   <div className="flex items-center gap-3">
                     <FiRefreshCw className="h-7 w-7 text-six-mag dark:text-six-yel" />

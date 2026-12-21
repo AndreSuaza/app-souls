@@ -11,7 +11,7 @@ const features = [
 ];
 
 export const HomeSimulator = () => (
-  <section className="relative isolate overflow-hidden rounded-[2rem] bg-six-pulse text-white lg:rounded-[3rem]">
+  <section className="relative isolate overflow-hidden rounded-2xl bg-six-pulse text-white lg:rounded-[3rem]">
     <span
       aria-hidden="true"
       className="absolute -bottom-[30%] -left-[8%] -z-10 h-[46vmin] w-[46vmin] rounded-full bg-six-night opacity-70 blur-[60px] motion-safe:animate-six-blob"

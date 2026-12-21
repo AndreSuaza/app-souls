@@ -39,7 +39,7 @@ export const HomeNews = ({ news }: Props) => {
               <Link
                 href={`/noticias/${item.slug}`}
                 title={item.title}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl bg-six-surface shadow-six-soft transition duration-200 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl bg-six-surface shadow-six-soft transition duration-200 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
               >
                 <span
                   className={clsx(

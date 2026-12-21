@@ -160,7 +160,7 @@ export const ProfileActiveTournamentHeader = ({
 
   return (
     <>
-      <div className="w-full min-w-0 max-w-full overflow-hidden rounded-3xl border border-six-vio/40 bg-gradient-to-br from-six-vio to-amber-50 px-3 py-5 shadow-six-soft sm:p-5">
+      <div className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-six-vio/40 bg-gradient-to-br from-six-vio to-amber-50 px-3 py-5 shadow-six-soft sm:p-5">
         <div className="grid w-full min-w-0 max-w-full gap-4">
           <div className="flex w-full min-w-0 max-w-full flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="w-full min-w-0 max-w-full">

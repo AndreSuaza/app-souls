@@ -2,7 +2,7 @@ import { AvanceEtereoAscendidaStack } from "@/components/productos/avance-etereo
 
 export function AvanceEtereoSplitSection() {
   return (
-    <section className="mx-3 my-4 overflow-hidden rounded-[2rem] sm:mx-6 lg:mx-8 bg-[#081018] py-16 md:py-20">
+    <section className="mx-3 my-4 overflow-hidden rounded-2xl sm:mx-6 lg:mx-8 bg-[#081018] py-16 md:py-20">
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-6 text-center lg:grid-cols-[0.9fr_1.1fr] lg:px-10 lg:text-left">
         <AvanceEtereoAscendidaStack />
 

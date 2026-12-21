@@ -389,7 +389,7 @@ export const ProfileBattlePassSection = ({
     return (
       <>
         <div className="flex min-h-[calc(100dvh-72px)] items-center justify-center px-4 py-10">
-          <section className="w-full max-w-2xl rounded-[2rem] bg-six-surface p-10 text-center font-display shadow-six-soft">
+          <section className="w-full max-w-2xl rounded-2xl bg-six-surface p-10 text-center font-display shadow-six-soft">
             <IoTicketOutline className="mx-auto h-10 w-10 text-six-mag" />
             <h3 className="mt-4 text-3xl font-extrabold tracking-[-0.04em] text-six-ink">
               No hay pase activo
@@ -561,7 +561,7 @@ export const ProfileBattlePassSection = ({
                 className={clsx(
                   "relative overflow-hidden",
                   selectedLevel.rewardType === "BANNER"
-                    ? "h-44 w-full max-w-[520px] rounded-[2rem] shadow-six-pop ring-4 ring-white sm:h-56 lg:h-52"
+                    ? "h-44 w-full max-w-[520px] rounded-2xl shadow-six-pop ring-4 ring-white sm:h-56 lg:h-52"
                     : selectedLevel.rewardType === "AVATAR"
                       ? "h-56 w-56 rounded-full shadow-six-pop ring-4 ring-white sm:h-72 sm:w-72 lg:h-64 lg:w-64"
                       : "h-56 w-56 sm:h-72 sm:w-72 lg:h-64 lg:w-64",
@@ -577,7 +577,7 @@ export const ProfileBattlePassSection = ({
                     }
                     className={clsx(
                       selectedLevel.rewardType === "BANNER"
-                        ? "rounded-[2rem] object-cover object-center"
+                        ? "rounded-2xl object-cover object-center"
                         : selectedLevel.rewardType === "AVATAR"
                           ? "rounded-full object-cover object-center"
                           : selectedLevel.rewardType === "PV"
@@ -650,7 +650,7 @@ export const ProfileBattlePassSection = ({
           </section>
         )}
 
-        <section className="shrink-0 rounded-[2rem] bg-white/5 px-0 py-3 ring-1 ring-white/10 lg:px-4">
+        <section className="shrink-0 rounded-2xl bg-white/5 px-0 py-3 ring-1 ring-white/10 lg:px-4">
           <div className="relative block">
             <div
               ref={timelineScrollRef}
@@ -742,7 +742,7 @@ export const ProfileBattlePassSection = ({
           aria-live="polite"
           className="fixed inset-0 z-[120] flex items-center justify-center bg-black/65 p-6 backdrop-blur-sm"
         >
-          <div className="w-full max-w-xs rounded-[2rem] bg-six-surface p-6 text-center font-display text-six-ink shadow-six-pop">
+          <div className="w-full max-w-xs rounded-2xl bg-six-surface p-6 text-center font-display text-six-ink shadow-six-pop">
             <div className="mx-auto flex h-28 w-28 animate-bounce items-center justify-center">
               {getRewardImage(claimedRewardLevel) ? (
                 <div className="relative h-28 w-28">

@@ -24,7 +24,7 @@ const toneClassName: Record<Tone, string> = {
 // Marcador del perfil: las cifras van juntas en una sola franja, cada una
 // con su icono de color, para que se lean de un vistazo sin ocupar la pantalla.
 export const ProfileStatCard = ({ stats }: Props) => (
-  <section className="grid grid-cols-1 divide-y divide-six-ink/10 rounded-3xl bg-six-surface shadow-six-soft sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+  <section className="grid grid-cols-1 divide-y divide-six-ink/10 rounded-2xl bg-six-surface shadow-six-soft sm:grid-cols-3 sm:divide-x sm:divide-y-0">
     {stats.map((stat) => (
       <div key={stat.label} className="flex items-center gap-4 px-5 py-4 sm:px-6 sm:py-5">
         <span

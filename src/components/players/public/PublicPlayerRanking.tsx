@@ -3,10 +3,47 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { FiChevronRight, FiMapPin, FiSearch, FiTarget } from "react-icons/fi";
+import {
+  FiAward,
+  FiBarChart2,
+  FiChevronRight,
+  FiMapPin,
+  FiPlayCircle,
+  FiSearch,
+  FiTarget,
+  FiZap,
+} from "react-icons/fi";
 import type { PublicPlayerRankingItem } from "@/interfaces";
 import { SixPageHeader } from "@/components/ui/six/SixPageHeader";
 import { getAvatarUrl } from "@/utils/avatar-image";
+
+// Estadísticas de la tarjeta del campeón, cada una con su icono y color.
+const championStats = (player: PublicPlayerRankingItem) => [
+  {
+    label: "Victorias",
+    value: player.eloPoints,
+    icon: <FiZap />,
+    tone: "bg-six-yel text-six-night",
+  },
+  {
+    label: "Partidas",
+    value: player.matchesPlayed,
+    icon: <FiPlayCircle />,
+    tone: "bg-six-vio text-white",
+  },
+  {
+    label: "Torneos",
+    value: player.tournamentsPlayed,
+    icon: <FiAward />,
+    tone: "bg-six-pink text-white",
+  },
+  {
+    label: "Rendimiento",
+    value: `${player.winrate}%`,
+    icon: <FiBarChart2 />,
+    tone: "bg-six-grn text-six-night",
+  },
+];
 
 type Props = {
   players: PublicPlayerRankingItem[];
@@ -110,7 +147,6 @@ export const PublicPlayerRanking = ({ players }: Props) => {
       <SixPageHeader
         title="Jugadores"
         tag="Clasificación de Almas"
-        description="Los jugadores que lideran el circuito y la clasificación oficial del Top 100 por ELO."
       />
 
       <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-10 sm:px-6 lg:px-8">
@@ -181,22 +217,25 @@ export const PublicPlayerRanking = ({ players }: Props) => {
                     </div>
 
                     <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                      {[
-                        ["Victorias", champion.eloPoints],
-                        ["Partidas", champion.matchesPlayed],
-                        ["Torneos", champion.tournamentsPlayed],
-                        ["Rendimiento", `${champion.winrate}%`],
-                      ].map(([label, value]) => (
+                      {championStats(champion).map((stat) => (
                         <div
-                          key={label}
-                          className="rounded-2xl border-b border-six-ink/10 bg-six-paper p-4"
+                          key={stat.label}
+                          className="flex items-center gap-2 rounded-2xl bg-six-paper p-2.5 sm:gap-3 sm:p-4"
                         >
-                          <p className="text-[11px] font-label text-six-mut">
-                            {label}
-                          </p>
-                          <p className="mt-2 text-2xl font-bold text-six-ink">
-                            {value}
-                          </p>
+                          <span
+                            aria-hidden="true"
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-base sm:h-10 sm:w-10 sm:rounded-xl sm:text-lg ${stat.tone}`}
+                          >
+                            {stat.icon}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block font-display text-2xl font-extrabold leading-none tracking-[-0.04em] text-six-ink sm:text-3xl">
+                              {stat.value}
+                            </span>
+                            <span className="mt-1 block text-[10px] font-label text-six-mut sm:text-[11px]">
+                              {stat.label}
+                            </span>
+                          </span>
                         </div>
                       ))}
                     </div>

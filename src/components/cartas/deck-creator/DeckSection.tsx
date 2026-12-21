@@ -45,7 +45,13 @@ export function DeckSection({
         className={headerClassName}
         aria-label={ariaLabel}
       >
-        <div className={titleWrapperClassName}>
+        <div
+          className={clsx(
+            titleWrapperClassName,
+            // Reserva el espacio del botón de ordenar y la flecha, que van encima.
+            headerActions ? "pr-14" : "pr-6",
+          )}
+        >
           <span className={clsx("shrink-0", titleClassName)}>{title}</span>
           <span className={countClassName}>{count}</span>
         </div>

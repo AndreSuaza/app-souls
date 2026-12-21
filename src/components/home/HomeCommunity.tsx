@@ -17,7 +17,7 @@ export const HomeCommunity = () => (
         const figure = (
           <figure
             className={clsx(
-              "group relative h-full overflow-hidden rounded-3xl bg-six-surface shadow-six-soft",
+              "group relative h-full overflow-hidden rounded-2xl bg-six-surface shadow-six-soft",
               isLead ? "aspect-[4/3] lg:aspect-auto" : "aspect-[4/5]",
             )}
           >
@@ -48,7 +48,7 @@ export const HomeCommunity = () => (
               <Link
                 href={photo.href}
                 title={`Ver la noticia de ${photo.caption}`}
-                className="block h-full rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
+                className="block h-full rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
               >
                 {figure}
               </Link>

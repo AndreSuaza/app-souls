@@ -48,7 +48,6 @@ export default async function ProductosPage() {
       <SixPageHeader
         title="Productos"
         tag={`${visibleCount} ${visibleCount === 1 ? "producto" : "productos"}`}
-        description="Expansiones y mazos listos para jugar. Consíguelos en los hobby centers oficiales."
       />
       <ProductGrid products={products} />
     </div>

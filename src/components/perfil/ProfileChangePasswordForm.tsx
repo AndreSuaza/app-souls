@@ -142,7 +142,7 @@ export const ProfileChangePasswordForm = ({ disabled = false }: Props) => {
     confirmPassword.trim().length > 0;
 
   return (
-    <section className="mx-auto w-full max-w-4xl rounded-3xl border border-six-ink/10 bg-six-surface p-6 shadow-six-soft">
+    <section className="mx-auto w-full max-w-4xl rounded-2xl border border-six-ink/10 bg-six-surface p-6 shadow-six-soft">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <div>
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-six-vio/10 text-six-mag">

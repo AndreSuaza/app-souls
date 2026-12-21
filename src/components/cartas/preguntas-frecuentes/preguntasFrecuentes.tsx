@@ -142,7 +142,7 @@ export const PreguntasFrecuentes = () => {
                 return (
                   <li
                     key={item.id}
-                    className="bg-six-surface rounded-3xl shadow-six-soft overflow-hidden"
+                    className="bg-six-surface rounded-2xl shadow-six-soft overflow-hidden"
                   >
                     <button
                       onClick={() => toggle(item.id)}

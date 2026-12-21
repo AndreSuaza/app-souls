@@ -75,7 +75,7 @@ export default async function Page({ params }: Props) {
             tournaments={detail.tournaments}
           />
 
-          <div className="relative h-[60vh] overflow-hidden rounded-[2rem] shadow-six-pop lg:sticky lg:top-[88px] lg:h-[calc(100vh-120px)]">
+          <div className="relative h-[60vh] overflow-hidden rounded-2xl shadow-six-pop lg:sticky lg:top-[88px] lg:h-[calc(100vh-120px)]">
             <StoreDetailMap store={detail.store} />
           </div>
         </div>

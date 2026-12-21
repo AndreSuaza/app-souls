@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { IoCalendarOutline } from "react-icons/io5";
 import type { PublicEventListItem } from "@/interfaces/events.interface";
 import { eventImageFallbacks } from "@/models/media-fallbacks.models";
 import { SixTag } from "@/components/ui/six/SixTag";
+import { SixTitleText } from "@/components/ui/six/SixTitleText";
 import { FallbackImage } from "@/components/ui/image/FallbackImage";
 
 type Props = {
@@ -103,14 +105,13 @@ const buildEventMonthGroups = (
       return;
     }
 
-    const month = new Intl.DateTimeFormat("es-CO", { month: "short" })
-      .format(date)
-      .replace(".", "")
-      .toUpperCase();
+    const month = new Intl.DateTimeFormat("es-CO", { month: "long" }).format(
+      date,
+    );
 
     groups.set(key, {
       key,
-      label: `${month} ${date.getFullYear()}`,
+      label: `${month.charAt(0).toUpperCase()}${month.slice(1)} ${date.getFullYear()}`,
       events: [event],
     });
   });
@@ -120,10 +121,12 @@ const buildEventMonthGroups = (
 
 const EventMonthDivider = ({ label }: { label: string }) => (
   <div className="flex items-center gap-5">
-    <div className="h-px flex-1 bg-six-ink/10" />
-    <h2 className="event-calendar-glow shrink-0 font-display font-extrabold text-4xl leading-none tracking-[-0.04em] text-teal-700 dark:text-teal-200 md:text-5xl">
-      {label}
+    <h2>
+      <SixTag tone="yellow" className="!px-3 !py-2 !pr-12 !text-base md:!text-lg">
+        {label}
+      </SixTag>
     </h2>
+    <div className="h-px flex-1 bg-six-ink/15" />
   </div>
 );
 
@@ -165,22 +168,23 @@ const PastEventCard = ({
         sizes={compact ? "170px" : "(min-width: 1280px) 240px, 25vw"}
         className="object-cover object-top grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
       />
-      <div className="absolute inset-0 bg-gradient-to-t to-transparent" />
-      <span className="absolute right-2 top-2 rounded-md border border-six-ink/10 bg-six-surface/85 px-2 py-1 text-[11px] font-label text-six-ink dark:bg-black/70">
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+      <span className="absolute right-2 top-2 rounded-md bg-black/70 px-2 py-1 text-[11px] font-label text-white">
         Finalizado
       </span>
-    </div>
-    <div className="space-y-1 p-3">
-      <p className="text-[11px] font-label text-six-mut">
-        {formatEventDate(event.startsAt)}
-      </p>
-      <h3
-        className={`font-display font-extrabold leading-none tracking-[-0.04em] text-six-ink ${
-          compact ? "text-xl" : "text-2xl"
-        }`}
-      >
-        {event.title}
-      </h3>
+      <div className="absolute inset-x-0 bottom-0 space-y-1.5 p-3">
+        <h3
+          className={`font-display font-extrabold leading-none tracking-[-0.04em] text-white ${
+            compact ? "text-xl" : "text-2xl"
+          }`}
+        >
+          {event.title}
+        </h3>
+        <p className="flex items-center gap-1.5 text-[11px] font-label text-white/80">
+          <IoCalendarOutline aria-hidden="true" />
+          {formatEventDate(event.startsAt)}
+        </p>
+      </div>
     </div>
   </Link>
 );
@@ -326,7 +330,7 @@ export const PublicEventsCalendar = ({ events, referenceDate }: Props) => {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-six-paper font-display text-six-ink">
+    <div className="relative min-h-screen overflow-hidden bg-[#e9e9ee] font-display text-six-ink dark:bg-[#16161c]">
       <div className="event-calendar-nebula" />
 
       <main className="relative mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pt-12">
@@ -342,20 +346,24 @@ export const PublicEventsCalendar = ({ events, referenceDate }: Props) => {
             <path
               className="event-calendar-path"
               d="M600 0V150L980 310L240 560L920 760"
-              stroke={isPathHovered ? "#ffb95f" : "#d0bcff"}
+              stroke={isPathHovered ? "#c8c8d2" : "#d0bcff"}
               strokeWidth="2"
             />
           </svg>
         </div>
 
-        <header className="relative z-10 mb-10 md:mb-14">
-          <SixTag tone="pink">La ruta competitiva</SixTag>
-          <h1 className="mt-4 text-[clamp(2.75rem,9vw,6.5rem)] font-extrabold leading-[0.9] tracking-[-0.06em] text-six-ink motion-safe:animate-six-wipe">
-            Eventos
+        <header className="relative z-10 mb-10 pt-3 md:mb-14 md:pt-0">
+          <h1 className="relative inline-block text-[clamp(2.75rem,9vw,6.5rem)] font-extrabold leading-[0.95] tracking-[-0.06em]">
+            <span className="inline-block motion-safe:animate-six-wipe">
+              <SixTitleText text="Eventos" />
+            </span>
+            <SixTag
+              tone="pink"
+              className="absolute -top-7 left-0 whitespace-nowrap tracking-normal lg:-top-3 lg:left-auto lg:right-0 lg:translate-x-1/2"
+            >
+              La ruta competitiva
+            </SixTag>
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-six-mut md:text-lg">
-            Fechas, sedes y experiencias del circuito de Souls In Xtinction.
-          </p>
         </header>
 
         {availableCities.length > 0 && (
@@ -363,11 +371,11 @@ export const PublicEventsCalendar = ({ events, referenceDate }: Props) => {
             className="relative z-10 mb-10 md:mb-14"
             aria-label="Filtrar eventos por ciudad"
           >
-            <p className="mb-3 text-[11px] font-label text-six-mut">
+            <p className="mb-3 text-center text-[11px] font-label text-six-mut">
               Filtrar por ciudad
             </p>
             <div className="-mx-4 overflow-x-auto px-4 pb-2 md:mx-0 md:overflow-visible md:px-0">
-              <div className="flex min-w-max justify-start gap-2 md:min-w-0 md:flex-wrap md:gap-3">
+              <div className="mx-auto flex w-max min-w-full justify-center gap-2 md:w-auto md:min-w-0 md:flex-wrap md:gap-3">
                 {availableCities.map((city) => {
                   const isSelected = selectedCities.includes(city);
 
@@ -377,10 +385,10 @@ export const PublicEventsCalendar = ({ events, referenceDate }: Props) => {
                       type="button"
                       onClick={() => toggleCity(city)}
                       aria-pressed={isSelected}
-                      className={`whitespace-nowrap rounded border px-4 py-2 text-xs font-label transition duration-200 ${
+                      className={`whitespace-nowrap rounded-xl px-4 py-2 text-xs font-label transition duration-200 ${
                         isSelected
-                          ? "border-teal-500 bg-teal-500 text-six-ink shadow-[0_0_18px_rgba(45,212,191,0.35)] dark:border-teal-300 dark:bg-teal-300"
-                          : "border-six-ink/10 bg-six-surface/70 text-six-mut hover:border-six-vio hover:text-six-mag dark:bg-white/[0.04]"
+                          ? "bg-six-yel text-six-night shadow-six-btn"
+                          : "bg-six-night text-white/85 hover:bg-six-vio hover:text-white dark:bg-white/10"
                       }`}
                     >
                       {city}
@@ -432,13 +440,13 @@ export const PublicEventsCalendar = ({ events, referenceDate }: Props) => {
                               sizes="(min-width: 1280px) 280px, 25vw"
                               className="object-cover transition duration-700 group-hover:scale-110"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t to-transparent" />
-                            <div className="absolute inset-x-0 bottom-0 p-6">
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                            <div className="absolute inset-x-0 bottom-0 p-5">
                               {event.badgeLabel && (
                                 <span
                                   className={`mb-3 inline-block rounded border px-2 py-1 text-[11px] font-label ${
                                     hasBadge
-                                      ? "border-amber-300/70 bg-black/60 text-amber-100"
+                                      ? "border-white/40 bg-black/60 text-neutral-100"
                                       : "border-six-vio/40 bg-black/60 text-six-mag"
                                   }`}
                                 >
@@ -446,28 +454,19 @@ export const PublicEventsCalendar = ({ events, referenceDate }: Props) => {
                                 </span>
                               )}
                               <h3
-                                className={`font-display font-extrabold text-3xl leading-none tracking-[-0.04em] ${
-                                  hasBadge ? "text-amber-100" : "text-white"
-                                }`}
+                                className="font-display font-extrabold text-3xl leading-none tracking-[-0.04em] text-white"
                               >
                                 {event.title}
                               </h3>
                               <p className="mt-2 text-xs font-label text-white/80">
                                 {event.subtitle}
                               </p>
+                              <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 text-xs font-label text-neutral-100 backdrop-blur">
+                                <IoCalendarOutline aria-hidden="true" />
+                                {formatEventDate(event.startsAt)}
+                              </p>
                             </div>
                           </article>
-                          <div className="mt-4 text-center">
-                            <p
-                              className={`text-sm font-semibold ${
-                                hasBadge
-                                  ? "event-calendar-glow text-amber-700 dark:text-amber-200"
-                                  : "text-six-ink"
-                              }`}
-                            >
-                              {formatEventDate(event.startsAt)}
-                            </p>
-                          </div>
                         </Link>
                       );
                     })}
@@ -590,22 +589,22 @@ export const PublicEventsCalendar = ({ events, referenceDate }: Props) => {
                                     : ""
                                 }`}
                               >
-                                <div className="relative h-48 overflow-hidden rounded-t-lg">
+                                <div className="relative aspect-[2/3] overflow-hidden">
                                   <FallbackImage
                                     src={event.cardImage}
                                     fallbackSrc={eventImageFallbacks.cards}
                                     alt={event.title}
                                     fill
                                     sizes="calc(100vw - 112px)"
-                                    className="object-cover object-top transition duration-500 group-hover:scale-105"
+                                    className="object-cover transition duration-500 group-hover:scale-105"
                                   />
-                                  <div className="absolute inset-0 bg-gradient-to-t to-transparent" />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
                                   <div className="absolute bottom-3 left-4 right-4">
                                     {event.badgeLabel && (
                                       <span
                                         className={`mb-2 inline-block rounded-md border bg-black/60 px-2 py-1 text-[11px] font-label ${
                                           hasBadge
-                                            ? "border-amber-300/70 text-amber-100"
+                                            ? "border-white/40 text-neutral-100"
                                             : "border-teal-300/70 text-teal-100"
                                         }`}
                                       >
@@ -615,17 +614,10 @@ export const PublicEventsCalendar = ({ events, referenceDate }: Props) => {
                                     <h3 className="font-display font-extrabold text-3xl leading-none tracking-[-0.04em] text-white">
                                       {event.title}
                                     </h3>
-                                  </div>
-                                </div>
-
-                                <div className="space-y-3 p-4">
-                                  <p className="line-clamp-3 text-sm leading-6 text-six-mut">
-                                    {event.shortSummary}
-                                  </p>
-                                  <div className="flex flex-wrap gap-2 text-[11px] font-label text-six-mut dark:text-amber-200">
-                                    <span className="rounded border border-six-ink/10 bg-six-paper px-2 py-1 dark:border-amber-300/25 dark:bg-amber-300/10">
+                                    <p className="mt-2 flex items-center gap-1.5 text-[11px] font-label text-white/85">
+                                      <IoCalendarOutline aria-hidden="true" />
                                       {formatEventDate(event.startsAt)}
-                                    </span>
+                                    </p>
                                   </div>
                                 </div>
                               </Link>

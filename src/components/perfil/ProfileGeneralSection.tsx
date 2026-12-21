@@ -45,8 +45,8 @@ export const ProfileGeneralSection = ({
 }: Props) => {
   return (
     <div className="space-y-8">
-      <section className="relative isolate min-h-[320px] overflow-visible rounded-[2rem] bg-six-night shadow-six-pop sm:min-h-[360px] lg:min-h-[400px]">
-        <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
+      <section className="relative isolate min-h-[320px] overflow-visible rounded-2xl bg-six-night shadow-six-pop sm:min-h-[360px] lg:min-h-[400px]">
+        <div className="absolute inset-0 overflow-hidden rounded-2xl">
           <Image
             src={getProfileBannerUrl(selectedBanner)}
             alt="Banner de perfil"

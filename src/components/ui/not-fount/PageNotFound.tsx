@@ -6,7 +6,7 @@ import { SixTag } from "@/components/ui/six/SixTag";
 export const PageNotFound = () => {
   return (
     <div className="bg-six-paper px-3 py-6 font-display sm:px-6 lg:px-8">
-      <section className="relative isolate mx-auto flex min-h-[520px] w-full max-w-[1400px] flex-col justify-center overflow-hidden rounded-[2rem] bg-six-pulse px-6 py-14 text-white sm:px-12">
+      <section className="relative isolate mx-auto flex min-h-[520px] w-full max-w-[1400px] flex-col justify-center overflow-hidden rounded-2xl bg-six-pulse px-6 py-14 text-white sm:px-12">
         <span
           aria-hidden="true"
           className="absolute -left-20 bottom-0 -z-10 h-72 w-72 rounded-full bg-six-pink/50 blur-3xl motion-safe:animate-six-blob"

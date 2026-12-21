@@ -8,7 +8,7 @@ export interface Route {
 
 export const Routes: Route[] = [
   {
-    name: "Juega",
+    name: "Juega Souls",
     menu: [
       {
         path: "/como-jugar",
@@ -37,6 +37,10 @@ export const Routes: Route[] = [
         name: "Torneos",
       },
       {
+        path: "/jugadores",
+        name: "Top de jugadores",
+      },
+      {
         path: "/mazos",
         name: "Mazos",
       },
@@ -46,7 +50,7 @@ export const Routes: Route[] = [
       },
       {
         path: "/tiendas",
-        name: "Hobby Center",
+        name: "Centros de Experiencia",
       },
     ],
   },

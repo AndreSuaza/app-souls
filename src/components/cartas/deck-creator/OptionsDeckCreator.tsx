@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { Card, ArchetypeOption, Deck } from "@/interfaces";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   IoCopyOutline,
   IoHandRightOutline,
@@ -70,6 +70,10 @@ interface Props {
   archetypeName?: string | null;
   onRefreshCurrentDeck?: () => void;
   showShareButton?: boolean;
+  showImageButton?: boolean;
+  showHandTestButton?: boolean;
+  // Cambia de valor cuando otro componente pide abrir el modal de compartir.
+  shareRequestKey?: number;
   forcePrivateSave?: boolean;
   isAdminDeck?: boolean;
   skipDeckLimitCheck?: boolean;
@@ -102,6 +106,9 @@ export const OptionsDeckCreator = ({
   archetypeName,
   onRefreshCurrentDeck,
   showShareButton = true,
+  showImageButton = true,
+  showHandTestButton = true,
+  shareRequestKey = 0,
   forcePrivateSave = false,
   isAdminDeck = false,
   skipDeckLimitCheck = false,
@@ -267,6 +274,13 @@ export const OptionsDeckCreator = ({
     setCopyState(false);
     setSharedDeck(true);
   };
+
+  // Permite abrir el modal de compartir desde un botón que vive fuera de esta barra.
+  useEffect(() => {
+    if (shareRequestKey > 0) createCodeDeck();
+    // Solo debe reaccionar al cambio de la señal.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shareRequestKey]);
 
   const shuffleDeck = () => {
     const cards = deckListMain.map((card) => card.card);
@@ -498,20 +512,24 @@ export const OptionsDeckCreator = ({
             </button>
           )}
 
-          <button
-            className={actionButtonClass}
-            title="Exportar Imagen"
-            onClick={() => setShowDeckImage(true)}
-          >
-            <IoImageOutline className="w-4 h-4 sm:w-6 sm:h-6" />
-          </button>
-          <button
-            className={actionButtonClass}
-            title="Prueba Manos"
-            onClick={handTest}
-          >
-            <IoHandRightOutline className="w-4 h-4 sm:w-6 sm:h-6" />
-          </button>
+          {showImageButton && (
+            <button
+              className={actionButtonClass}
+              title="Exportar Imagen"
+              onClick={() => setShowDeckImage(true)}
+            >
+              <IoImageOutline className="w-4 h-4 sm:w-6 sm:h-6" />
+            </button>
+          )}
+          {showHandTestButton && (
+            <button
+              className={actionButtonClass}
+              title="Prueba Manos"
+              onClick={handTest}
+            >
+              <IoHandRightOutline className="w-4 h-4 sm:w-6 sm:h-6" />
+            </button>
+          )}
           {showClearDeck && (
             <button
               className={actionButtonClass}

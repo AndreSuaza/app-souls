@@ -4,7 +4,6 @@ import { getPublicNewsAction } from "@/actions/news/get-public-news.action";
 import { HomeAbout } from "@/components/home/HomeAbout";
 import { HomeBattlePassSection } from "@/components/home/HomeBattlePassSection";
 import { HomeCommunity } from "@/components/home/HomeCommunity";
-import { HomeCompetitive } from "@/components/home/HomeCompetitive";
 import { HomeCreators } from "@/components/home/HomeCreators";
 import { HomeEvents } from "@/components/home/HomeEvents";
 import { HomeHero } from "@/components/home/HomeHero";
@@ -12,9 +11,11 @@ import { HomeNews } from "@/components/home/HomeNews";
 import { HomeProducts } from "@/components/home/HomeProducts";
 import { HomeQuickLinks } from "@/components/home/HomeQuickLinks";
 import { HomeSimulator } from "@/components/home/HomeSimulator";
+import { HomeSpotlightBar } from "@/components/home/HomeSpotlightBar";
 import { SixReveal } from "@/components/ui/six/SixReveal";
 import type { PublicNewsCard } from "@/interfaces";
 import type { PublicEventListItem } from "@/interfaces/events.interface";
+import { resolveProductImage } from "@/utils/product-image";
 import { Metadata } from "next";
 
 export const revalidate = 300;
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
   },
 };
 
-// Como máximo tres eventos que aún no terminan. Si la consulta falla,
+// Como máximo cuatro eventos que aún no terminan. Si la consulta falla,
 // la sección se oculta en lugar de tumbar el inicio.
 const getUpcomingEvents = async (): Promise<PublicEventListItem[]> => {
   try {
@@ -52,7 +53,7 @@ const getUpcomingEvents = async (): Promise<PublicEventListItem[]> => {
       .filter(
         (event) => new Date(event.endsAt ?? event.startsAt).getTime() >= now,
       )
-      .slice(0, 3);
+      .slice(0, 4);
   } catch {
     return [];
   }
@@ -79,9 +80,40 @@ export default async function Home() {
     categoryName: item.categoryName,
   }));
 
+  const firstProduct = highlights.products[0];
+  const latestProduct = firstProduct
+    ? { ...firstProduct, image: resolveProductImage(firstProduct.image) }
+    : null;
+  const nextEvent = events[0] ?? null;
+
   return (
     <div className="bg-six-paper pb-12 font-display text-six-ink lg:pb-20">
-      <HomeHero latestProduct={highlights.products[0] ?? null} />
+      <HomeHero latestProduct={latestProduct}>
+        <HomeSpotlightBar
+          product={
+            latestProduct
+              ? {
+                  href: `/productos/${latestProduct.url}`,
+                  title: latestProduct.name,
+                  description: "El último producto de Souls In Xtinction.",
+                  image: latestProduct.image,
+                  badge: "Nuevo",
+                }
+              : null
+          }
+          event={
+            nextEvent
+              ? {
+                  href: `/eventos/${nextEvent.slug}`,
+                  title: nextEvent.title,
+                  description:
+                    nextEvent.subtitle ?? "El próximo evento del circuito.",
+                  image: nextEvent.cardImage,
+                }
+              : null
+          }
+        />
+      </HomeHero>
 
       <div className={sectionClassName}>
         <HomeAbout />
@@ -115,13 +147,7 @@ export default async function Home() {
         <SixReveal>
           <HomeProducts products={highlights.products} />
         </SixReveal>
-        <SixReveal>
-          <HomeCompetitive
-            tournaments={highlights.tournaments}
-            topPlayers={highlights.topPlayers}
-          />
-        </SixReveal>
-        <SixReveal className="rounded-[2rem] bg-six-ink/5 px-4 py-12 sm:px-8 lg:rounded-[3rem] lg:px-14 lg:py-16">
+        <SixReveal className="rounded-2xl bg-six-ink/5 px-4 py-12 sm:px-8 lg:rounded-[3rem] lg:px-14 lg:py-16">
           <HomeCreators />
         </SixReveal>
         <HomeQuickLinks />

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { IoLocationOutline } from "react-icons/io5";
+import { IoCalendarOutline } from "react-icons/io5";
 import { FallbackImage } from "@/components/ui/image/FallbackImage";
 import { SixSectionHeading } from "@/components/ui/six/SixSectionHeading";
 import type { PublicEventListItem } from "@/interfaces/events.interface";
@@ -10,15 +10,14 @@ interface Props {
 }
 
 // Las fechas se pintan en el servidor: se fija la zona para que no dependan de la del VPS.
-const dayFormatter = new Intl.DateTimeFormat("es-CO", {
-  day: "2-digit",
-  timeZone: "America/Bogota",
-});
-const monthFormatter = new Intl.DateTimeFormat("es-CO", {
-  month: "short",
+const dateFormatter = new Intl.DateTimeFormat("es-CO", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
   timeZone: "America/Bogota",
 });
 
+// Mismas tarjetas tipo póster que la página de eventos.
 export const HomeEvents = ({ events }: Props) => {
   if (events.length === 0) return null;
 
@@ -29,63 +28,46 @@ export const HomeEvents = ({ events }: Props) => {
         linkLabel="Ver todos los eventos"
         linkHref="/eventos"
       />
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-        {events.map((event) => {
-          const date = new Date(event.startsAt);
-
-          return (
-            <li key={event.id}>
-              <Link
-                href={`/eventos/${event.slug}`}
-                title={`Ver evento ${event.title}`}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl bg-six-surface shadow-six-soft transition duration-200 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
-              >
-                <span className="relative block aspect-[16/10] w-full overflow-hidden">
-                  <FallbackImage
-                    src={event.cardImage}
-                    fallbackSrc={eventImageFallbacks.cards}
-                    alt={event.title}
-                    title={event.title}
-                    fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute left-3 top-3 grid h-16 w-16 -rotate-3 place-items-center rounded-2xl bg-six-yel text-six-night shadow-six-btn">
-                    <span className="text-center">
-                      <span className="block text-2xl font-extrabold leading-none tracking-tight">
-                        {dayFormatter.format(date)}
-                      </span>
-                      <span className="block font-label text-[11px] leading-tight">
-                        {monthFormatter.format(date).replace(".", "")}
-                      </span>
-                    </span>
+      <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        {events.map((event) => (
+          <li key={event.id}>
+            <Link
+              href={`/eventos/${event.slug}`}
+              title={`Ver evento ${event.title}`}
+              className="group relative block aspect-[2/3] overflow-hidden rounded-2xl bg-six-night shadow-six-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-six-pop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
+            >
+              <FallbackImage
+                src={event.cardImage}
+                fallbackSrc={eventImageFallbacks.cards}
+                alt={event.title}
+                title={event.title}
+                fill
+                sizes="(min-width: 1024px) 25vw, 50vw"
+                className="object-cover transition duration-700 group-hover:scale-110"
+              />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+              <span className="absolute inset-x-0 bottom-0 block p-3 sm:p-5">
+                {event.badgeLabel ? (
+                  <span className="mb-2 inline-block rounded border border-white/40 bg-black/60 px-2 py-1 font-label text-[11px] text-neutral-100 sm:mb-3">
+                    {event.badgeLabel}
                   </span>
-                  {event.badgeLabel ? (
-                    <span className="absolute right-3 top-3 rounded-md bg-six-pink px-2 py-1 font-label text-[11px] leading-none text-white">
-                      {event.badgeLabel}
-                    </span>
-                  ) : null}
+                ) : null}
+                <span className="block text-xl font-extrabold leading-none tracking-[-0.04em] text-white sm:text-3xl">
+                  {event.title}
                 </span>
-                <span className="flex flex-1 flex-col p-4">
-                  <span className="block text-2xl font-extrabold leading-tight tracking-[-0.03em]">
-                    {event.title}
+                {event.subtitle ? (
+                  <span className="mt-2 hidden font-label text-xs text-white/80 sm:line-clamp-2">
+                    {event.subtitle}
                   </span>
-                  {event.subtitle ? (
-                    <span className="mt-1 line-clamp-2 text-base text-six-mut">
-                      {event.subtitle}
-                    </span>
-                  ) : null}
-                  {event.storeCity ? (
-                    <span className="mt-auto flex items-center gap-1.5 pt-3 font-label text-xs text-six-mut">
-                      <IoLocationOutline aria-hidden="true" />
-                      {event.storeCity}
-                    </span>
-                  ) : null}
+                ) : null}
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2 py-1 font-label text-[11px] text-neutral-100 backdrop-blur sm:mt-3 sm:px-2.5 sm:py-1.5 sm:text-xs">
+                  <IoCalendarOutline aria-hidden="true" />
+                  {dateFormatter.format(new Date(event.startsAt))}
                 </span>
-              </Link>
-            </li>
-          );
-        })}
+              </span>
+            </Link>
+          </li>
+        ))}
       </ul>
     </section>
   );

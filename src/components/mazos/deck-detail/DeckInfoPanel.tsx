@@ -1,58 +1,43 @@
-﻿"use client";
+"use client";
 
-import {
-  useMemo,
-  useState,
-  useEffect,
-  useTransition,
-  type MouseEvent,
-} from "react";
+import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   IoChevronDownOutline,
-  IoHeart,
-  IoHeartOutline,
+  IoShareSocialOutline,
   IoTrophy,
 } from "react-icons/io5";
 import { FaFacebookF, FaWhatsapp } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import clsx from "clsx";
-import { toggleDeckLikeAction } from "@/actions";
 import type { Deck } from "@/interfaces";
+import { SixTitleText } from "@/components/ui/six/SixTitleText";
+import { getAvatarUrl } from "@/utils/avatar-image";
+import { formatLongDate } from "@/utils/date-format";
 import { encodeDecklistForQueryParam } from "@/utils/decklist";
+import { toTitleCase } from "@/utils/text-case";
 
 interface Props {
   deck: Deck;
   tournamentName?: string | null;
-  hasSession?: boolean;
-  isLiked?: boolean;
+  // Abre el modal para compartir el mazo.
+  onShare?: () => void;
 }
 
 export const DeckInfoPanel = ({
   deck,
   tournamentName,
-  hasSession = false,
-  isLiked = false,
+  onShare,
 }: Props) => {
   const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
-  const [liked, setLiked] = useState(isLiked);
-  const [likesCount, setLikesCount] = useState(deck.likesCount);
-  const [, startTransition] = useTransition();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const formattedDate = useMemo(() => {
-    const date = new Date(deck.createdAt);
-    return date.toLocaleDateString("es-CO", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    });
-  }, [deck.createdAt]);
+  const formattedDate = useMemo(
+    () => formatLongDate(deck.createdAt),
+    [deck.createdAt],
+  );
 
-  const nickname = deck.user.nickname ?? "Sin jugador";
+  const nickname = toTitleCase(deck.user.nickname ?? "Sin jugador");
   const archetypeName = deck.archetype?.name?.trim() || "Sin arquetipo";
   const description = deck.description?.trim() || "Sin descripción disponible.";
   const deckShareUrl = useMemo(() => {
@@ -70,8 +55,6 @@ export const DeckInfoPanel = ({
   const xShareLink = `https://twitter.com/intent/tweet?url=${encodeURIComponent(
     deckShareUrl,
   )}`;
-  const infoTextClass =
-    "text-2xl sm:text-4xl font-extrabold tracking-[-0.04em] text-six-ink";
   const subTextClass =
     "font-label text-xs text-six-mut";
   const hoverTextClass =
@@ -79,72 +62,38 @@ export const DeckInfoPanel = ({
   const shareButtonClass =
     "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-six-soft transition duration-200 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio";
 
-  useEffect(() => {
-    setLiked(isLiked);
-  }, [isLiked]);
-
-  useEffect(() => {
-    setLikesCount(deck.likesCount);
-  }, [deck.likesCount]);
-
-  const handleLikeClick = (event: MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    if (!hasSession) {
-      const query = searchParams?.toString();
-      const currentUrl = query ? `${pathname}?${query}` : pathname;
-      router.push(`/auth/login?callbackUrl=${encodeURIComponent(currentUrl)}`);
-      return;
-    }
-    const nextLiked = !liked;
-    setLiked(nextLiked);
-    setLikesCount((prev) => {
-      const nextCount = nextLiked ? prev + 1 : prev - 1;
-      return Math.max(0, nextCount);
-    });
-
-    startTransition(async () => {
-      try {
-        const result = await toggleDeckLikeAction({
-          deckId: deck.id,
-          like: nextLiked,
-        });
-        setLiked(result.liked);
-      } catch {
-        setLiked((prev) => {
-          const reverted = !prev;
-          setLikesCount((count) => {
-            const nextCount = reverted ? count + 1 : count - 1;
-            return Math.max(0, nextCount);
-          });
-          return reverted;
-        });
-      }
-    });
-  };
-
   return (
     <section className="text-six-ink">
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <h1 className={`text-xl font-semibold ${infoTextClass}`}>
-              {deck.name}
+          <div className="min-w-0">
+            <h1 className="text-3xl font-extrabold leading-[1.05] tracking-[-0.04em] text-six-ink sm:text-5xl">
+              <SixTitleText text={toTitleCase(deck.name)} />
             </h1>
-            <span className="h-5 w-px bg-six-ink/10" />
-            {deck.user.nickname ? (
-              <Link
-                href={`/perfil/${encodeURIComponent(deck.user.nickname)}`}
-                className={`${infoTextClass} transition hover:text-six-mag`}
-                title={`Ver perfil de ${nickname}`}
-              >
-                {nickname}
-              </Link>
-            ) : (
-              <span className={infoTextClass}>{nickname}</span>
-            )}
+            {/* El jugador va en su propia línea, con su avatar, para no confundirlo con el nombre del mazo. */}
+            <p className="mt-2.5 flex items-center gap-2 text-base">
+              <Image
+                src={getAvatarUrl(deck.user.image)}
+                alt=""
+                width={56}
+                height={56}
+                className="h-7 w-7 shrink-0 rounded-full object-cover ring-2 ring-six-vio/40"
+              />
+              {deck.user.nickname ? (
+                <Link
+                  href={`/perfil/${encodeURIComponent(deck.user.nickname)}`}
+                  className="font-bold text-six-ink transition-colors hover:text-six-mag"
+                  title={`Ver perfil de ${nickname}`}
+                >
+                  {nickname}
+                </Link>
+              ) : (
+                <span className="font-bold text-six-ink">{nickname}</span>
+              )}
+            </p>
           </div>
           <div className="flex items-center gap-3 text-base text-six-ink">
-            <span className="flex h-8 items-center rounded-xl border border-six-vio/40 bg-six-vio/10 px-2 text-xs font-semibold uppercase tracking-wide text-six-mag">
+            <span className="flex h-8 items-center rounded-lg bg-six-vio px-3 font-label text-xs text-white">
               {archetypeName}
             </span>
             <span className="h-5 w-px bg-six-ink/10" />
@@ -178,29 +127,17 @@ export const DeckInfoPanel = ({
             >
               <FaXTwitter className="h-4 w-4" />
             </Link>
-            <button
-              type="button"
-              onClick={handleLikeClick}
-              title="Marcar como favorito"
-              aria-label="Marcar como favorito"
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-six-surface px-3 text-[#ff3040] shadow-six-soft ring-1 ring-six-ink/10 transition hover:scale-105"
-            >
-              <span className="relative block h-5 w-5">
-                <IoHeart
-                  className={clsx(
-                    "absolute inset-0 h-5 w-5 text-[#ff3040] transition-all duration-200 ease-out",
-                    liked ? "scale-110 opacity-100" : "scale-75 opacity-0",
-                  )}
-                />
-                <IoHeartOutline
-                  className={clsx(
-                    "absolute inset-0 h-5 w-5 transition-all duration-200 ease-out",
-                    liked ? "scale-75 opacity-0" : "scale-100 opacity-100",
-                  )}
-                />
-              </span>
-              <span className={subTextClass}>{likesCount}</span>
-            </button>
+            {onShare ? (
+              <button
+                type="button"
+                onClick={onShare}
+                title="Compartir mazo"
+                aria-label="Compartir mazo"
+                className={`${shareButtonClass} bg-six-yel text-six-night`}
+              >
+                <IoShareSocialOutline className="h-4 w-4" />
+              </button>
+            ) : null}
           </div>
         </div>
 

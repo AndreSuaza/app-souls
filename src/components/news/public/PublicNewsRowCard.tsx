@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { IoArrowForward } from "react-icons/io5";
 import type { PublicNewsListItem } from "@/interfaces";
 import { newsImageFallbacks } from "@/models/media-fallbacks.models";
 import { FallbackImage } from "@/components/ui/image/FallbackImage";
@@ -16,7 +17,7 @@ const formatNewsDate = (value?: string | null, fallback?: string) => {
   if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat("es-CO", {
     day: "2-digit",
-    month: "short",
+    month: "long",
     year: "numeric",
   }).format(date);
 };
@@ -28,7 +29,7 @@ export const PublicNewsRowCard = ({ item }: Props) => {
   return (
     <Link
       href={`/noticias/${item.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-tournament-dark-accent bg-white shadow-sm transition hover:border-purple-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface md:flex-row"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-tournament-dark-accent bg-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-six-pop dark:border-tournament-dark-border dark:bg-tournament-dark-surface md:flex-row"
     >
       <div className="relative h-[200px] w-full md:h-full md:min-h-[220px] md:w-1/3">
         <FallbackImage
@@ -51,8 +52,17 @@ export const PublicNewsRowCard = ({ item }: Props) => {
         <p className="text-sm text-slate-600 line-clamp-3 dark:text-slate-300">
           {item.shortSummary}
         </p>
-        <span className="mt-auto pt-4 text-xs font-semibold text-slate-500 dark:text-slate-400">
-          {formattedDate}
+        <span className="mt-auto flex items-center justify-between gap-3 pt-4">
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            {formattedDate}
+          </span>
+          <span className="inline-flex items-center gap-2 text-sm font-bold text-six-mag">
+            Leer más
+            <IoArrowForward
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-1"
+            />
+          </span>
         </span>
       </div>
     </Link>

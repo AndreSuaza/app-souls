@@ -16,6 +16,7 @@ export const getDeckById = async (id: string) => {
             nickname: true,
             name: true,
             lastname: true,
+            image: true,
           },
         },
         archetype: {

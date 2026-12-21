@@ -72,8 +72,8 @@ export const ProfilePublicView = ({
   return (
     <div className="min-h-screen bg-six-paper font-display text-six-ink">
       <div className="mx-auto flex w-full max-w-[1300px] flex-col gap-8 px-4 pb-10 pt-6">
-        <section className="relative isolate min-h-[320px] overflow-visible rounded-[2rem] bg-six-night shadow-six-pop sm:min-h-[360px] lg:min-h-[400px]">
-          <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
+        <section className="relative isolate min-h-[320px] overflow-visible rounded-2xl bg-six-night shadow-six-pop sm:min-h-[360px] lg:min-h-[400px]">
+          <div className="absolute inset-0 overflow-hidden rounded-2xl">
             <Image
               src={getProfileBannerUrl(user.bannerImage)}
               alt="Banner de perfil"

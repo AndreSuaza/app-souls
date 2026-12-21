@@ -4,7 +4,7 @@ import { StoresExplorer } from "@/components/stores/StoresExplorer";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Hobby Centers y tiendas Souls In Xtinction TCG | Cartas y mazos",
+  title: "Centros de Experiencia y tiendas Souls In Xtinction TCG | Cartas y mazos",
   description: "Encuentra hobby centers, tiendas oficiales y puntos de venta de Souls In Xtinction TCG. Compra cartas, mazos y expansiones en distribuidores confiables, con ubicaciones y contacto directo para planear tu proxima visita.",
   keywords: [
     "Souls In Xtinction",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     canonical: "https://soulsinxtinction.com/tiendas",
   },
   openGraph: {
-    title: "Hobby Centers y tiendas Souls In Xtinction TCG | Cartas y mazos",
+    title: "Centros de Experiencia y tiendas Souls In Xtinction TCG | Cartas y mazos",
     description: "Encuentra hobby centers, tiendas oficiales y puntos de venta de Souls In Xtinction TCG. Compra cartas, mazos y expansiones en distribuidores confiables, con ubicaciones y contacto directo para planear tu proxima visita.",
     url: "https://soulsinxtinction.com/tiendas",
     siteName: "Tiendas Souls In Xtinction TCG",
@@ -54,9 +54,8 @@ export default async function TiendasPage() {
   return (
     <div className="bg-six-paper font-display text-six-ink">
       <SixPageHeader
-        title="Hobby Centers"
+        title="Centros de Experiencia"
         tag={`${initialData.totalCount} sedes oficiales`}
-        description="Compra productos y juega torneos en el hobby center más cercano."
       />
       <StoresExplorer
         initialData={initialData}

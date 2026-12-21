@@ -34,7 +34,7 @@ export function PikingosShowcaseSection() {
   return (
     <>
       {/* Referencia modo light: bg-white/10, text-slate-900, text-slate-700, dots border-slate-300 bg-slate-200 */}
-      <section className="mx-3 my-4 overflow-hidden rounded-[2rem] sm:mx-6 lg:mx-8 bg-purple-950/40 py-16 md:py-20 backdrop-blur-sm">
+      <section className="mx-3 my-4 overflow-hidden rounded-2xl sm:mx-6 lg:mx-8 bg-purple-950/40 py-16 md:py-20 backdrop-blur-sm">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-0 lg:px-10">
           <div className="order-2 flex flex-col items-center justify-center lg:order-none lg:items-start">
             <div className="flex w-full max-w-[300px] flex-col items-center sm:max-w-[360px] lg:items-start">

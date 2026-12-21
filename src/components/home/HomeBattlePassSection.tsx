@@ -72,7 +72,7 @@ export const HomeBattlePassSection = () => {
         // Se muestra como un bloque redondeado con margen, no como franja de
         // borde a borde, para que no choque con la portada ni con lo que sigue.
         <div className="px-3 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-[1400px] overflow-hidden rounded-[2rem] lg:rounded-[3rem]">
+          <div className="mx-auto w-full max-w-[1400px] overflow-hidden rounded-2xl lg:rounded-[3rem]">
             <ProfileBattlePassSection
               initialData={data}
               variant="embedded"

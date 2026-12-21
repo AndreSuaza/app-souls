@@ -3,35 +3,22 @@
 import { cardImageBlurDataURL } from "@/models/images.models";
 import Link from "next/link";
 import {
-  IoHeart,
-  IoHeartOutline,
   IoLockClosed,
+  IoPersonCircleOutline,
   IoTrash,
   IoTrophy,
 } from "react-icons/io5";
-import clsx from "clsx";
-import {
-  useMemo,
-  useState,
-  type MouseEvent,
-  useEffect,
-  useTransition,
-  type KeyboardEvent,
-} from "react";
-import { usePathname, useSearchParams, useRouter } from "next/navigation";
-import { toggleDeckLikeAction } from "@/actions";
+import { useMemo, type MouseEvent, type KeyboardEvent } from "react";
+import { useRouter } from "next/navigation";
 import type { Deck } from "@/interfaces";
 import { deckCardImageFallback } from "@/models/media-fallbacks.models";
 import { FallbackImage } from "@/components/ui/image/FallbackImage";
 import { resolveCardImageUrl } from "@/utils/card-image";
+import { formatLongDate } from "@/utils/date-format";
+import { toTitleCase } from "@/utils/text-case";
 
 interface Props {
   mazo: Deck;
-  hasSession?: boolean;
-  isLiked?: boolean;
-  onLikedChange?: (deckId: string, liked: boolean) => void;
-  showLikeButton?: boolean;
-  disableLikeButton?: boolean;
   showDeleteButton?: boolean;
   onDeleteClick?: (deckId: string) => void;
   href?: string;
@@ -40,87 +27,20 @@ interface Props {
 
 export const DeckCard = ({
   mazo,
-  hasSession = false,
-  isLiked = false,
-  onLikedChange,
-  showLikeButton = true,
-  disableLikeButton = false,
   showDeleteButton = false,
   onDeleteClick,
   href,
   onCardClick,
 }: Props) => {
-  // Like solo visual; no persiste.
-  const [liked, setLiked] = useState(isLiked);
-  const [likesCount, setLikesCount] = useState(mazo.likesCount);
-  const [isPending, startTransition] = useTransition();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const archetypeName = mazo.archetype?.name ?? "";
   const hasArchetype = archetypeName.trim().length > 0;
-  const nickname = mazo.user.nickname ?? "Sin jugador";
-  const formattedDate = useMemo(() => {
-    const date = new Date(mazo.createdAt);
-    return date.toLocaleDateString("es-CO", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    });
-  }, [mazo.createdAt]);
-
-  useEffect(() => {
-    setLiked(isLiked);
-  }, [isLiked]);
-
-  useEffect(() => {
-    setLikesCount(mazo.likesCount);
-  }, [mazo.likesCount]);
-
-  const displayLiked = liked;
+  const nickname = toTitleCase(mazo.user.nickname ?? "Sin jugador");
+  const formattedDate = useMemo(
+    () => formatLongDate(mazo.createdAt),
+    [mazo.createdAt],
+  );
   const imageSrc = resolveCardImageUrl({ imageKey: mazo.imagen });
-
-  const handleLikeClick = (event: MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    event.stopPropagation();
-    if (disableLikeButton) return;
-    if (!hasSession) {
-      const query = searchParams?.toString();
-      const currentUrl = query ? `${pathname}?${query}` : pathname;
-      // Redirige al login preservando la ruta actual para volver despues de autenticar.
-      router.push(`/auth/login?callbackUrl=${encodeURIComponent(currentUrl)}`);
-      return;
-    }
-    const nextLiked = !liked;
-    setLiked(nextLiked);
-    setLikesCount((prev) => {
-      const nextCount = nextLiked ? prev + 1 : prev - 1;
-      return Math.max(0, nextCount);
-    });
-    onLikedChange?.(mazo.id, nextLiked);
-
-    startTransition(async () => {
-      try {
-        const result = await toggleDeckLikeAction({
-          deckId: mazo.id,
-          like: nextLiked,
-        });
-        setLiked(result.liked);
-        onLikedChange?.(mazo.id, result.liked);
-      } catch {
-        // Revierte el estado visual si falla el guardado en DB.
-        setLiked((prev) => {
-          const reverted = !prev;
-          setLikesCount((count) => {
-            const nextCount = reverted ? count + 1 : count - 1;
-            return Math.max(0, nextCount);
-          });
-          onLikedChange?.(mazo.id, reverted);
-          return reverted;
-        });
-      }
-    });
-  };
 
   const handleNicknameClick = (
     event: MouseEvent<HTMLSpanElement> | KeyboardEvent<HTMLSpanElement>,
@@ -132,80 +52,35 @@ export const DeckCard = ({
   };
 
   return (
-    <article className="group relative h-full w-full rounded-3xl bg-six-surface shadow-six-soft transition-all hover:shadow-six-pop overflow-hidden duration-300 transform-gpu hover:-translate-y-2">
-      {(showLikeButton || showDeleteButton || !mazo.visible) && (
-        <>
-          {(showDeleteButton || !mazo.visible) && (
-            <div className="absolute left-2 top-2 z-20 flex flex-col items-start gap-1">
-              {showDeleteButton && (
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    onDeleteClick?.(mazo.id);
-                  }}
-                  title="Eliminar mazo"
-                  aria-label="Eliminar mazo"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-six-night shadow-six-soft transition hover:scale-105"
-                >
-                  <IoTrash className="h-4 w-4" />
-                </button>
-              )}
-
-              {mazo.visible === false && (
-                <span
-                  title="Mazo privado"
-                  aria-label="Mazo privado"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-six-night shadow-six-soft"
-                >
-                  <IoLockClosed className="h-4 w-4" />
-                </span>
-              )}
-            </div>
+    <article className="group relative h-full w-full rounded-2xl bg-six-surface shadow-six-soft transition-all hover:shadow-six-pop overflow-hidden duration-300 transform-gpu hover:-translate-y-2">
+      {(showDeleteButton || !mazo.visible) && (
+        <div className="absolute left-2 top-2 z-20 flex flex-col items-start gap-1">
+          {showDeleteButton && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                onDeleteClick?.(mazo.id);
+              }}
+              title="Eliminar mazo"
+              aria-label="Eliminar mazo"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-six-night shadow-six-soft transition hover:scale-105"
+            >
+              <IoTrash className="h-4 w-4" />
+            </button>
           )}
 
-          {showLikeButton && (
-            <div className="absolute right-2 top-2 z-20 flex flex-col items-end gap-1">
-              <button
-                type="button"
-                onClick={handleLikeClick}
-                title="Marcar como favorito"
-                aria-label="Marcar como favorito"
-                className={clsx(
-                  "inline-flex h-9 items-center justify-center gap-1 rounded-full bg-white px-2.5 text-[#ff3040] shadow-six-soft transition",
-                  disableLikeButton
-                    ? "opacity-80"
-                    : "hover:scale-105",
-                  isPending && "opacity-70 cursor-not-allowed",
-                )}
-                disabled={isPending || disableLikeButton}
-              >
-                <span className="relative block h-5 w-5">
-                  <IoHeart
-                    className={clsx(
-                      "absolute inset-0 h-5 w-5 text-[#ff3040] transition-all duration-200 ease-out",
-                      displayLiked
-                        ? "scale-110 opacity-100"
-                        : "scale-75 opacity-0",
-                    )}
-                  />
-                  <IoHeartOutline
-                    className={clsx(
-                      "absolute inset-0 h-5 w-5 transition-all duration-200 ease-out",
-                      displayLiked
-                        ? "scale-75 opacity-0"
-                        : "scale-100 opacity-100",
-                    )}
-                  />
-                </span>
-                <span className="text-xs font-bold leading-none text-six-night">
-                  {likesCount}
-                </span>
-              </button>
-            </div>
+          {mazo.visible === false && (
+            <span
+              title="Mazo privado"
+              aria-label="Mazo privado"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-six-night shadow-six-soft"
+            >
+              <IoLockClosed className="h-4 w-4" />
+            </span>
           )}
-        </>
+        </div>
       )}
 
       <Link
@@ -233,7 +108,7 @@ export const DeckCard = ({
         <div className="flex flex-1 flex-col bg-six-surface px-3 py-3">
           <div className="flex items-start justify-between gap-3">
             <h3 className="line-clamp-2 text-base font-extrabold leading-tight tracking-[-0.02em] text-six-ink">
-              {mazo.name}
+              {toTitleCase(mazo.name)}
             </h3>
             <div className="flex min-w-[96px] justify-end">
               <div className="rounded-xl border border-six-vio/40 bg-six-vio/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-six-mag">
@@ -244,7 +119,11 @@ export const DeckCard = ({
 
           <div className="mt-auto flex items-end justify-between gap-3 pt-2">
             <div className="space-y-1">
-              <p className="text-xs text-six-mut">
+              <p className="flex items-center gap-1 text-xs text-six-mut">
+                <IoPersonCircleOutline
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-six-vio"
+                />
                 {mazo.user.nickname ? (
                   <span
                     role="link"

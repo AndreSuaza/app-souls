@@ -20,7 +20,7 @@ export function StoreListCard({ store }: Props) {
   const whatsappUrl = phoneDigits ? `https://wa.me/${phoneDigits}` : null;
 
   return (
-    <article className="rounded-[1.5rem] bg-six-surface p-4 shadow-six-soft">
+    <article className="rounded-2xl bg-six-surface p-4 shadow-six-soft">
       <p className="font-label text-[11px] text-six-mag">
         {store.city}, {store.country}
       </p>

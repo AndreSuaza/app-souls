@@ -23,7 +23,7 @@ export const ProfileDecksSection = ({ hasSession }: Props) => {
   );
 
   return (
-    <section className="w-full rounded-3xl border border-six-ink/10 bg-six-surface p-4 shadow-six-soft sm:p-6">
+    <section className="w-full rounded-2xl border border-six-ink/10 bg-six-surface p-4 shadow-six-soft sm:p-6">
       <h2 className="mb-4 text-2xl font-semibold text-six-mag">
         Mis mazos
       </h2>

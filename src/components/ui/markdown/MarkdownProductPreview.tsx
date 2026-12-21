@@ -12,7 +12,7 @@ export const MarkdownProductPreview = ({ src, alt }: Props) => {
 
   return (
     <div className="w-[220px] sm:w-[260px] md:w-[300px]">
-      <div className="rounded-2xl border border-transparent bg-six-surface p-2 text-center shadow-six-soft transition hover:border-six-vio">
+      <div className="rounded-2xl bg-six-surface p-2 text-center shadow-six-soft transition duration-300 ease-[cubic-bezier(.3,1.4,.5,1)] hover:-translate-y-2 hover:-rotate-1 hover:shadow-six-pop">
         <div className="content-visibility-auto h-[260px] overflow-hidden rounded-xl bg-six-night/70 sm:h-[300px] md:h-[340px]">
           <Image
             src={src}

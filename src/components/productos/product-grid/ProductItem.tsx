@@ -1,26 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import clsx from "clsx";
+import { IoCalendarOutline, IoLayersOutline } from "react-icons/io5";
 import type { Product } from "@/interfaces/products.interface";
 import { resolveProductImage } from "@/utils/product-image";
 
 interface Props {
   product: Product;
-  // Posición en la lista: decide el color del fondo de la imagen.
-  index?: number;
   // La tarjeta destacada ocupa más espacio y muestra la descripción.
   featured?: boolean;
 }
-
-// Las fotos de producto traen fondo gris propio. Un velo de color en modo
-// multiplicar lo tiñe sin tapar la caja, y al alternarlo la cuadrícula
-// deja de ser una pared uniforme.
-const tintClassNames = [
-  "from-six-vio/45 to-six-pink/35",
-  "from-six-grn/50 to-six-vio/30",
-  "from-six-yel/60 to-six-pink/35",
-  "from-six-pink/45 to-six-yel/45",
-];
 
 const formatPrice = (price?: number | null) =>
   typeof price === "number" && price > 0
@@ -29,7 +17,6 @@ const formatPrice = (price?: number | null) =>
 
 export const ProductItem = ({
   product,
-  index = 0,
   featured = false,
 }: Props) => {
   const imageUrl = resolveProductImage(product.ProductImage[0]?.url ?? null);
@@ -40,41 +27,43 @@ export const ProductItem = ({
       <Link
         href={`/productos/${product.url}`}
         title={`Ver producto ${product.name}`}
-        className="group relative isolate grid h-full overflow-hidden rounded-[2rem] bg-six-pulse text-white shadow-six-pop transition duration-300 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-ink md:grid-cols-2"
+        className="group relative isolate grid h-full overflow-hidden rounded-2xl bg-gradient-to-br from-six-yel via-[#ff8a5c] to-six-pink text-six-night shadow-six-pop transition duration-300 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio md:grid-cols-2"
       >
         <span
           aria-hidden="true"
-          className="absolute -left-16 -top-16 -z-10 h-64 w-64 rounded-full bg-six-night opacity-60 blur-[50px]"
+          className="absolute -bottom-24 -left-10 -z-10 h-72 w-72 rounded-full bg-white opacity-40 blur-[70px]"
         />
         <span className="flex flex-col justify-end gap-3 p-6 md:p-8">
-          <span className="w-fit -rotate-2 rounded-md bg-six-yel px-2 py-1 font-label text-[11px] leading-none text-six-night">
+          <span className="w-fit -rotate-2 rounded-md bg-six-night px-2 py-1 font-label text-[11px] leading-none text-six-yel">
             Lo más nuevo
           </span>
           <span className="block text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] md:text-5xl">
             {product.name}
           </span>
           {product.description ? (
-            <span className="line-clamp-3 text-base text-white/85">
+            <span className="line-clamp-3 text-base text-six-night/80">
               {product.description}
             </span>
           ) : null}
           <span className="mt-1 flex flex-wrap items-center gap-2 font-label text-xs">
             {priceText ? (
-              <span className="rounded-full bg-six-yel px-3 py-1.5 text-sm font-bold text-six-night">
+              <span className="rounded-full bg-six-night px-3 py-1.5 text-sm font-bold text-six-yel">
                 {priceText}
               </span>
             ) : null}
-            <span className="rounded-full bg-six-night/40 px-3 py-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-six-night/10 px-3 py-1.5">
+              <IoCalendarOutline aria-hidden="true" />
               {product.releaseDate}
             </span>
             {product.numberCards > 0 ? (
-              <span className="rounded-full bg-six-night/40 px-3 py-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-six-night/10 px-3 py-1.5">
+                <IoLayersOutline aria-hidden="true" />
                 {product.numberCards} cartas
               </span>
             ) : null}
           </span>
         </span>
-        <span className="relative order-first m-3 block min-h-[240px] overflow-hidden rounded-[1.5rem] md:order-none md:min-h-[340px]">
+        <span className="relative order-first m-3 block min-h-[240px] overflow-hidden rounded-2xl md:order-none md:min-h-[340px]">
           {imageUrl ? (
             <Image
               src={imageUrl}
@@ -96,10 +85,10 @@ export const ProductItem = ({
     <Link
       href={`/productos/${product.url}`}
       title={`Ver producto ${product.name}`}
-      className="group flex h-full flex-col rounded-[1.75rem] bg-six-surface p-2.5 shadow-six-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-six-pop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
+      className="group flex h-full flex-col rounded-2xl bg-six-surface p-2.5 shadow-six-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-six-pop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
     >
       <span className="relative block">
-        <span className="relative block aspect-square overflow-hidden rounded-[1.25rem] bg-six-ink/5">
+        <span className="relative block aspect-square overflow-hidden rounded-xl bg-white">
           {imageUrl ? (
             <Image
               src={imageUrl}
@@ -115,34 +104,29 @@ export const ProductItem = ({
               Sin imagen
             </span>
           )}
-          <span
-            aria-hidden="true"
-            className={clsx(
-              "absolute inset-0 bg-gradient-to-br mix-blend-multiply transition-opacity duration-500 group-hover:opacity-40",
-              tintClassNames[index % tintClassNames.length],
-            )}
-          />
         </span>
-        {priceText ? (
-          <span className="absolute -bottom-3 right-3 rotate-3 rounded-full bg-six-yel px-3 py-1.5 font-label text-sm font-bold text-six-night shadow-six-btn transition-transform duration-200 ease-[cubic-bezier(.3,1.6,.5,1)] group-hover:-rotate-6 group-hover:scale-110">
-            {priceText}
-          </span>
-        ) : null}
       </span>
-      <span className="flex flex-1 flex-col gap-2 px-2 pb-2 pt-5">
+      <span className="flex flex-1 flex-col gap-2 px-2 pb-2 pt-3">
         <span className="block text-xl font-extrabold leading-tight tracking-[-0.03em]">
           {product.name}
         </span>
-        <span className="mt-auto flex flex-wrap gap-1.5 font-label text-[11px] text-six-mut">
-          <span className="rounded-full bg-six-ink/5 px-2.5 py-1">
+        <span className="flex flex-wrap gap-x-3 gap-y-1 font-label text-[11px] text-six-mut">
+          <span className="inline-flex items-center gap-1.5">
+            <IoCalendarOutline aria-hidden="true" className="text-six-vio" />
             {product.releaseDate || "Sin fecha"}
           </span>
           {product.numberCards > 0 ? (
-            <span className="rounded-full bg-six-ink/5 px-2.5 py-1">
+            <span className="inline-flex items-center gap-1.5">
+              <IoLayersOutline aria-hidden="true" className="text-six-vio" />
               {product.numberCards} cartas
             </span>
           ) : null}
         </span>
+        {priceText ? (
+          <span className="mt-auto w-fit rounded-lg bg-six-yel px-3 py-1.5 font-label text-sm font-bold text-six-night">
+            {priceText}
+          </span>
+        ) : null}
       </span>
     </Link>
   );

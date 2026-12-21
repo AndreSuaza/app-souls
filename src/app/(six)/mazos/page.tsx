@@ -101,7 +101,6 @@ export default async function Page({ searchParams }: PageProps) {
       <SixPageHeader
         title="Mazos"
         tag={`${decksResult.totalCount} mazos de la comunidad`}
-        description="Explora las listas que juega la comunidad y fíltralas por torneo, arquetipo o fecha."
       />
       <div className="mx-auto w-full max-w-7xl space-y-6 px-4 pt-4 sm:px-6 lg:px-8">
         <DeckLibrary

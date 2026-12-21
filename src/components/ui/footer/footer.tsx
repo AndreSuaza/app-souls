@@ -13,8 +13,8 @@ const flattenRoutes = (names: string[]): Route[] =>
 // Jugadores no está en el menú principal, pero se conserva aquí para que el ranking siga a un clic.
 const footerColumns: { title: string; links: Route[] }[] = [
   {
-    title: "Juega",
-    links: flattenRoutes(["Juega"]),
+    title: "Juega Souls",
+    links: flattenRoutes(["Juega Souls"]),
   },
   {
     title: "Comunidad",
@@ -154,9 +154,8 @@ export const Footer = () => {
         <div className="mt-12 flex flex-col gap-4 border-t border-white/15 pt-6 md:flex-row md:items-end md:justify-between">
           <p className="max-w-2xl text-xs leading-relaxed text-white/50">
             La reproducción de imágenes, textos y datos de este sitio web está
-            prohibida sin autorización. Es importante tener en cuenta que las
-            imágenes aquí mostradas pueden no reflejar fielmente el producto
-            final, dado que este aún se encuentra en fase de desarrollo.
+            prohibida sin autorización. Las imágenes son de referencia y pueden
+            variar frente al producto físico.
           </p>
           <span className="shrink-0 font-label text-xs text-white/60">
             © {new Date().getFullYear()} Souls In Xtinction

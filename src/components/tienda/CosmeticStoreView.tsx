@@ -183,7 +183,7 @@ export const CosmeticStoreView = ({ initialData, onPurchase }: Props) => {
 
   return (
     <section className="space-y-6 text-slate-900 dark:text-white">
-      <section className="rounded-3xl border border-slate-200 bg-white/85 p-4 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface/70 sm:p-5">
+      <section className="rounded-2xl border border-slate-200 bg-white/85 p-4 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface/70 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h3 className="flex items-center gap-2 text-xl font-semibold text-purple-800 sm:text-2xl dark:text-purple-100">
             <IoFlashOutline className="h-6 w-6 text-purple-500 dark:text-purple-300" />
@@ -259,7 +259,7 @@ export const CosmeticStoreView = ({ initialData, onPurchase }: Props) => {
         )}
       </section>
 
-      <section className="rounded-3xl border border-slate-200 bg-white/85 p-4 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface/70 sm:p-5">
+      <section className="rounded-2xl border border-slate-200 bg-white/85 p-4 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface/70 sm:p-5">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-2xl font-semibold text-slate-900 dark:text-white">
             Catalogo

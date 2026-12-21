@@ -97,7 +97,6 @@ export default async function Cards({ searchParams }: Props) {
         title="Biblioteca"
         wide
         tag={`${totalCount} cartas`}
-        description="Busca por nombre, código o efecto y filtra por expansión, tipo, arquetipo y rareza."
       />
       <CardFinder
         cards={cards}

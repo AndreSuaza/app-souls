@@ -29,7 +29,6 @@ export const ProductGrid = ({ products }: Props) => {
           >
             <ProductItem
               product={product}
-              index={index}
               featured={index === 0}
             />
           </li>

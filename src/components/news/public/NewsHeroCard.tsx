@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import clsx from "clsx";
+import { IoArrowForward } from "react-icons/io5";
 import type { PublicNewsCard } from "@/interfaces";
 import { newsImageFallbacks } from "@/models/media-fallbacks.models";
 import { FallbackImage } from "@/components/ui/image/FallbackImage";
@@ -17,7 +18,7 @@ const formatHeroDate = (value?: string | null) => {
   if (Number.isNaN(parsed.getTime())) return "";
   return new Intl.DateTimeFormat("es-CO", {
     day: "2-digit",
-    month: "short",
+    month: "long",
     year: "numeric",
   }).format(parsed);
 };
@@ -32,7 +33,7 @@ export const NewsHeroCard = ({ item, className }: Props) => {
       href={`/noticias/${item.slug}`}
       title={item.title}
       className={clsx(
-        "group relative isolate flex h-full min-h-[380px] w-full flex-col justify-end overflow-hidden rounded-[2rem] bg-six-night font-display text-white shadow-six-pop transition duration-300 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio lg:min-h-[460px]",
+        "group relative isolate flex h-full min-h-[380px] w-full flex-col justify-end overflow-hidden rounded-2xl bg-six-night font-display text-white shadow-six-pop transition duration-300 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio lg:min-h-[460px]",
         className,
       )}
     >
@@ -66,6 +67,13 @@ export const NewsHeroCard = ({ item, className }: Props) => {
         <p className="line-clamp-2 max-w-2xl text-base text-white/85 md:text-lg">
           {item.shortSummary}
         </p>
+        {/* Toda la tarjeta es el enlace; esto solo le da forma de botón. */}
+        <span className="mt-1 inline-flex w-fit items-center gap-2.5 rounded-2xl bg-six-yel py-1.5 pl-1.5 pr-4 text-sm font-bold tracking-tight text-six-night shadow-six-btn transition-transform duration-200 group-hover:translate-x-1">
+          <span className="grid h-7 w-7 place-items-center rounded-xl bg-six-night text-six-yel">
+            <IoArrowForward aria-hidden="true" />
+          </span>
+          Leer más
+        </span>
       </div>
     </Link>
   );

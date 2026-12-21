@@ -1,7 +1,6 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { IoCalendarOutline } from "react-icons/io5";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PaginationLine } from "@/components/ui/pagination/paginationLine";
 import { PublicTournamentsFilters } from "./PublicTournamentsFilters";
@@ -31,7 +30,6 @@ const filters: Array<{ value: FilterKey; label: string }> = [
   { value: "all", label: "Todos" },
   { value: "in_progress", label: "En progreso" },
   { value: "pending", label: "Programados" },
-  { value: "finished", label: "Finalizados" },
 ];
 
 export function PublicTournamentsList({ tournaments }: Props) {
@@ -39,27 +37,7 @@ export function PublicTournamentsList({ tournaments }: Props) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [activeFilter, setActiveFilter] = useState<FilterKey>("all");
-  const [selectedDate, setSelectedDate] = useState("");
   const prevFilterRef = useRef(activeFilter);
-  const dateInputRef = useRef<HTMLInputElement>(null);
-
-  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
-  const minDate = "2025-12-01";
-
-  const handleDatePickerOpen = () => {
-    const input = dateInputRef.current;
-    if (!input) return;
-
-    // Abrimos el selector desde el contenedor para que toda el área sea clicable.
-    const pickerInput = input as HTMLInputElement & { showPicker?: () => void };
-    if (typeof pickerInput.showPicker === "function") {
-      pickerInput.showPicker();
-      return;
-    }
-
-    input.focus();
-    input.click();
-  };
 
   const ordered = useMemo(() => {
     // Mantiene los finalizados al final cuando se muestran todos.
@@ -72,24 +50,16 @@ export function PublicTournamentsList({ tournaments }: Props) {
       const weightA = weight(a.status);
       const weightB = weight(b.status);
       if (weightA !== weightB) return weightA - weightB;
-      return new Date(b.date).getTime() - new Date(a.date).getTime();
+      // Lo más próximo primero.
+      return new Date(a.date).getTime() - new Date(b.date).getTime();
     });
   }, [tournaments]);
 
   const filtered = useMemo(() => {
-    const byStatus =
-      activeFilter === "all"
-        ? ordered
-        : ordered.filter((tournament) => tournament.status === activeFilter);
-
-    if (!selectedDate) return byStatus;
-    return byStatus.filter((tournament) => {
-      const tournamentDay = new Date(tournament.date)
-        .toISOString()
-        .slice(0, 10);
-      return tournamentDay === selectedDate;
-    });
-  }, [activeFilter, ordered, selectedDate]);
+    return activeFilter === "all"
+      ? ordered
+      : ordered.filter((tournament) => tournament.status === activeFilter);
+  }, [activeFilter, ordered]);
 
   const pageParam = Number(searchParams.get("page") ?? 1);
   const currentPage = isNaN(pageParam) || pageParam < 1 ? 1 : pageParam;
@@ -122,46 +92,19 @@ export function PublicTournamentsList({ tournaments }: Props) {
     <section className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <h2 className="text-4xl font-extrabold leading-none tracking-[-0.05em] text-six-ink md:text-5xl">
-          Todos los torneos
+          En curso y próximos
         </h2>
 
         <PublicTournamentsFilters
           filters={filters}
           activeFilter={activeFilter}
           onChange={setActiveFilter}
-          leading={
-            <div className="relative">
-              <input
-                ref={dateInputRef}
-                id="public-tournaments-date"
-                type="date"
-                value={selectedDate}
-                min={minDate}
-                max={todayIso}
-                onChange={(event) => setSelectedDate(event.target.value)}
-                title="Filtrar por fecha"
-                aria-label="Filtrar por fecha"
-                className="sr-only"
-              />
-              <button
-                type="button"
-                onClick={handleDatePickerOpen}
-                aria-label="Seleccionar fecha"
-                className="flex h-10 items-center gap-2 rounded-full bg-six-surface px-3.5 text-sm font-bold text-six-ink ring-1 ring-six-ink/15 transition-colors hover:ring-six-ink/40"
-              >
-                {selectedDate && (
-                  <span className="text-xs font-semibold">{selectedDate}</span>
-                )}
-                <IoCalendarOutline className="h-4 w-4" />
-              </button>
-            </div>
-          }
         />
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-six-ink/15 bg-six-surface p-10 text-center text-sm text-six-mut">
-          No hay torneos disponibles por ahora.
+        <div className="rounded-2xl border border-dashed border-six-ink/15 bg-six-surface p-10 text-center text-sm text-six-mut">
+          No hay torneos programados ni en curso por ahora.
         </div>
       ) : (
         <>

@@ -238,7 +238,7 @@ export const ProfileDashboardSidebar = ({
             onClick={() => setIsMobileMenuOpen(false)}
           />
 
-          <div className="absolute inset-x-0 bottom-0 max-h-[84vh] overflow-hidden rounded-t-3xl border border-six-ink/10 bg-six-surface shadow-2xl">
+          <div className="absolute inset-x-0 bottom-0 max-h-[84vh] overflow-hidden rounded-t-2xl border border-six-ink/10 bg-six-surface shadow-2xl">
             <div className="flex items-center justify-between gap-4 border-b border-six-ink/10 p-5">
               <div className="flex min-w-0 items-center gap-3">
                 <Image
@@ -287,7 +287,7 @@ export const ProfileDashboardSidebar = ({
       )}
 
       <aside className="hidden lg:sticky lg:top-6 lg:block lg:self-start">
-        <div className="flex flex-col overflow-hidden rounded-[2rem] bg-six-surface shadow-six-soft">
+        <div className="flex flex-col overflow-hidden rounded-2xl bg-six-surface shadow-six-soft">
           <div className="border-b border-six-ink/10 p-5">
             <div className="flex items-center gap-3">
               <Image

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import clsx from "clsx";
+import { IoArrowForward } from "react-icons/io5";
 import type { PublicNewsCard } from "@/interfaces";
 import { newsImageFallbacks } from "@/models/media-fallbacks.models";
 import { FallbackImage } from "@/components/ui/image/FallbackImage";
@@ -21,7 +22,7 @@ export const NewsCarouselCard = ({
   const formattedDate = item.publishedAt
     ? new Intl.DateTimeFormat("es-CO", {
         day: "2-digit",
-        month: "short",
+        month: "long",
         year: "numeric",
       }).format(new Date(item.publishedAt))
     : "";
@@ -31,7 +32,7 @@ export const NewsCarouselCard = ({
       href={`/noticias/${item.slug}`}
       title={item.title}
       className={clsx(
-        "group flex h-full w-full flex-col overflow-hidden rounded-[1.75rem] bg-six-surface font-display text-six-ink shadow-six-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-six-pop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio",
+        "group flex h-full w-full flex-col overflow-hidden rounded-2xl bg-six-surface font-display text-six-ink shadow-six-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-six-pop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio",
         className,
       )}
     >
@@ -63,6 +64,13 @@ export const NewsCarouselCard = ({
           {item.title}
         </h3>
         <p className="line-clamp-2 text-sm text-six-mut">{item.shortSummary}</p>
+        <span className="mt-auto inline-flex w-fit items-center gap-2 pt-2 text-sm font-bold tracking-tight text-six-mag">
+          Leer más
+          <IoArrowForward
+            aria-hidden="true"
+            className="transition-transform duration-200 group-hover:translate-x-1"
+          />
+        </span>
       </div>
     </Link>
   );

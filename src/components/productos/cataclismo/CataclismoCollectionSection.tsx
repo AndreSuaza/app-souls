@@ -9,7 +9,7 @@ interface Props {
 
 export function CataclismoCollectionSection({ decklist }: Props) {
   return (
-    <section className="mx-3 my-4 overflow-hidden rounded-[2rem] sm:mx-6 lg:mx-8 bg-[#120816] px-4 py-10 sm:p-12 md:py-20 md:px-14">
+    <section className="mx-3 my-4 overflow-hidden rounded-2xl sm:mx-6 lg:mx-8 bg-[#120816] px-4 py-10 sm:p-12 md:py-20 md:px-14">
       <div className="mx-auto w-full space-y-6">
         <div className="px-2">
           <h2 className="text-4xl font-extrabold leading-none tracking-[-0.05em] text-white md:text-5xl">

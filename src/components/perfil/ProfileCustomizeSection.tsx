@@ -81,7 +81,7 @@ export const ProfileCustomizeSection = ({
 
   return (
     <section className="space-y-5">
-      <div className="relative isolate min-h-[240px] overflow-hidden rounded-[2rem] bg-six-night shadow-six-pop sm:min-h-[280px]">
+      <div className="relative isolate min-h-[240px] overflow-hidden rounded-2xl bg-six-night shadow-six-pop sm:min-h-[280px]">
         <Image
           src={getProfileBannerUrl(selectedBanner)}
           alt="Vista previa del fondo"
@@ -115,7 +115,7 @@ export const ProfileCustomizeSection = ({
         </div>
       </div>
 
-      <div className="rounded-[2rem] bg-six-surface p-4 shadow-six-soft sm:p-6">
+      <div className="rounded-2xl bg-six-surface p-4 shadow-six-soft sm:p-6">
         <div
           role="tablist"
           aria-label="Qué quieres cambiar"

@@ -27,7 +27,7 @@ export const HomeProducts = ({ products }: Props) => {
               <Link
                 href={`/productos/${product.url}`}
                 title={`Ver producto ${product.name}`}
-                className="group flex h-full flex-col rounded-3xl bg-six-surface p-2.5 shadow-six-soft transition duration-200 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
+                className="group flex h-full flex-col rounded-2xl bg-six-surface p-2.5 shadow-six-soft transition duration-200 hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio"
               >
                 <span className="relative block aspect-square overflow-hidden rounded-2xl bg-six-ink/5">
                   {imageUrl ? (

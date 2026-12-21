@@ -87,7 +87,7 @@ export const BattlePassSyncedRewardsOverlay = ({
       aria-live="polite"
       className="fixed inset-0 z-[140] flex items-center justify-center bg-six-night/70 p-4 font-display backdrop-blur-sm"
     >
-      <div className="relative w-full max-w-4xl overflow-hidden rounded-[2rem] bg-six-surface p-6 text-center text-six-ink shadow-six-pop sm:p-8">
+      <div className="relative w-full max-w-4xl overflow-hidden rounded-2xl bg-six-surface p-6 text-center text-six-ink shadow-six-pop sm:p-8">
         <button
           type="button"
           onClick={onClose}
@@ -117,7 +117,7 @@ export const BattlePassSyncedRewardsOverlay = ({
             return (
               <article
                 key={reward.id}
-                className="grid w-40 shrink-0 justify-items-center rounded-3xl bg-six-ink/5 p-3 text-center"
+                className="grid w-40 shrink-0 justify-items-center rounded-2xl bg-six-ink/5 p-3 text-center"
               >
                 <div
                   className={clsx(

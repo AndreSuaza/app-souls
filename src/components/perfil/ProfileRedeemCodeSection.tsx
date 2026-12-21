@@ -33,7 +33,7 @@ export const ProfileRedeemCodeSection = () => {
   };
 
   return (
-    <section className="space-y-5 rounded-[2rem] bg-six-surface p-5 shadow-six-soft sm:p-6">
+    <section className="space-y-5 rounded-2xl bg-six-surface p-5 shadow-six-soft sm:p-6">
       <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
         <input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder="SIX-XXXX-XXXX-XXXX" autoComplete="off" className="min-w-0 flex-1 rounded-full border border-six-ink/10 bg-six-paper px-5 py-3 font-mono text-sm tracking-wider text-six-ink outline-none focus:border-six-vio" />
         <button type="submit" disabled={isSubmitting || !code.trim()} className="rounded-full bg-six-yel px-5 py-3 text-sm font-semibold text-six-night transition hover:brightness-105 disabled:opacity-50">{isSubmitting ? "Validando…" : "Canjear"}</button>

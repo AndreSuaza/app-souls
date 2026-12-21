@@ -77,7 +77,6 @@ export default async function NoticiasPage() {
       <SixPageHeader
         title="Noticias"
         tag={`${news.length} publicadas`}
-        description="Anuncios, lanzamientos, reglas e historias del universo de Souls In Xtinction."
       />
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-14 px-4 py-10 sm:px-6 lg:gap-20 lg:px-8 lg:py-14">
         {heroMain && (

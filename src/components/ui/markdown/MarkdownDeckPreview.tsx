@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import {
   getDeckById,
-  getDeckLikeStatusAction,
   getDecksByIds,
   getTournamentSummaryAction,
 } from "@/actions";
@@ -24,7 +23,6 @@ type Props = {
 type DeckPreviewCache = {
   deck: Deck | null;
   tournamentName: string | null;
-  isLiked: boolean;
   mainDeckRaw: Decklist[];
   sideDeck: Decklist[];
 };
@@ -33,14 +31,12 @@ const deckPreviewCache = new Map<string, DeckPreviewCache>();
 
 export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
   const { data: session } = useSession();
-  const hasSession = Boolean(session?.user);
   const userKey = session?.user?.idd ?? "anon";
   const gridWrapperRef = useRef<HTMLDivElement | null>(null);
   const autoColumnsRef = useRef<number | null>(null);
   const [autoColumns, setAutoColumns] = useState<number | null>(null);
   const [deck, setDeck] = useState<Deck | null>(null);
   const [tournamentName, setTournamentName] = useState<string | null>(null);
-  const [isLiked, setIsLiked] = useState(false);
   const [mainDeckRaw, setMainDeckRaw] = useState<Decklist[]>([]);
   const [sideDeck, setSideDeck] = useState<Decklist[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -61,7 +57,6 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
         if (!isActive) return;
         setDeck(cached.deck);
         setTournamentName(cached.tournamentName);
-        setIsLiked(cached.isLiked);
         setMainDeckRaw(cached.mainDeckRaw);
         setSideDeck(cached.sideDeck);
         setIsLoading(false);
@@ -80,24 +75,21 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
         }
 
         const decklistCards = deckData.cards ?? "";
-        const [deckLists, tournamentSummary, likeStatus] = await Promise.all([
+        const [deckLists, tournamentSummary] = await Promise.all([
           getDecksByIds(decklistCards),
           deckData.tournamentId
             ? getTournamentSummaryAction(deckData.tournamentId)
             : Promise.resolve(null),
-          getDeckLikeStatusAction(deckData.id),
         ]);
 
         if (!isActive) return;
         setDeck(deckData);
         setTournamentName(tournamentSummary?.title ?? null);
-        setIsLiked(likeStatus.liked);
         setMainDeckRaw(deckLists.mainDeck);
         setSideDeck(deckLists.sideDeck);
         deckPreviewCache.set(cacheKey, {
           deck: deckData,
           tournamentName: tournamentSummary?.title ?? null,
-          isLiked: likeStatus.liked,
           mainDeckRaw: deckLists.mainDeck,
           sideDeck: deckLists.sideDeck,
         });
@@ -119,7 +111,6 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
         if (!isActive) return;
         setDeck(cached.deck);
         setTournamentName(cached.tournamentName);
-        setIsLiked(cached.isLiked);
         setMainDeckRaw(cached.mainDeckRaw);
         setSideDeck(cached.sideDeck);
         setIsLoading(false);
@@ -135,13 +126,11 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
         if (!isActive) return;
         setDeck(null);
         setTournamentName(null);
-        setIsLiked(false);
         setMainDeckRaw(mainDeck);
         setSideDeck(side);
         deckPreviewCache.set(cacheKey, {
           deck: null,
           tournamentName: null,
-          isLiked: false,
           mainDeckRaw: mainDeck,
           sideDeck: side,
         });
@@ -302,8 +291,6 @@ export const MarkdownDeckPreview = ({ decklist, deckId }: Props) => {
         <DeckInfoPanel
           deck={deck}
           tournamentName={tournamentName}
-          hasSession={hasSession}
-          isLiked={isLiked}
         />
       )}
       <div ref={gridWrapperRef} className="mb-6 flex flex-col gap-4">

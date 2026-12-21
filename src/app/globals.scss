@@ -174,8 +174,8 @@ h2 {
 }
 
 .event-calendar-card-accent {
-  border: 2px solid rgba(252, 211, 77, 0.7);
-  box-shadow: 0 0 32px rgba(245, 158, 11, 0.15);
+  border: 2px solid rgba(214, 214, 222, 0.85);
+  box-shadow: 0 0 32px rgba(148, 163, 184, 0.2);
 }
 
 .event-calendar-card:hover {
@@ -377,7 +377,7 @@ h2 {
 }
 
 .event-calendar-mobile-card-accent {
-  border-color: rgba(251, 191, 36, 0.35);
+  border-color: rgba(214, 214, 222, 0.5);
 }
 
 @media (prefers-color-scheme: dark) {

@@ -10,7 +10,6 @@ import type {
 import type { DeckFiltersInput } from "@/schemas";
 import { Pagination } from "@/components/ui/pagination/pagination";
 import { PaginationStats } from "@/components/ui/pagination/PaginationStats";
-import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import {
   useCallback,
@@ -30,10 +29,11 @@ import {
 interface Props {
   initialDecks: Deck[];
   initialPagination: DeckPagination;
-  initialLikedDeckIds: string[];
+  // Los "me gusta" ya no se muestran; las props se conservan para no tocar a quienes las envían.
+  initialLikedDeckIds?: string[];
   archetypes: ArchetypeOption[];
   initialFilters: DeckFiltersState;
-  hasSession: boolean;
+  hasSession?: boolean;
   fetchDecksAction?: (input: DeckFiltersInput) => Promise<DeckFilteredResult>;
   disableUrlSync?: boolean;
   showLikeButton?: boolean;
@@ -95,14 +95,10 @@ const formatStatsRange = (page: number, perPage: number, total: number) => {
 export function DeckLibrary({
   initialDecks,
   initialPagination,
-  initialLikedDeckIds,
   archetypes,
   initialFilters,
-  hasSession,
   fetchDecksAction,
   disableUrlSync = false,
-  showLikeButton = true,
-  disableLikeButton = false,
   showDeleteButton = false,
   canDeleteDeck,
   onDeleteDeck,
@@ -121,12 +117,9 @@ export function DeckLibrary({
   const [totalPages, setTotalPages] = useState(initialPagination.totalPages);
   const [currentPage, setCurrentPage] = useState(initialPagination.currentPage);
   const [perPage, setPerPage] = useState(initialPagination.perPage);
-  const [likedDeckIds, setLikedDeckIds] = useState(initialLikedDeckIds);
   const [isPending, startTransition] = useTransition();
   const requestIdRef = useRef(0);
   const gridRef = useRef<HTMLDivElement | null>(null);
-  const { status } = useSession();
-  const resolvedHasSession = hasSession || status === "authenticated";
   const autoColumnsRef = useRef<number | null>(null);
   const [autoColumns, setAutoColumns] = useState(1);
   const [isGridReady, setIsGridReady] = useState(false);
@@ -138,8 +131,7 @@ export function DeckLibrary({
     setTotalPages(initialPagination.totalPages);
     setCurrentPage(initialPagination.currentPage);
     setPerPage(initialPagination.perPage);
-    setLikedDeckIds(initialLikedDeckIds);
-  }, [initialDecks, initialFilters, initialPagination, initialLikedDeckIds]);
+  }, [initialDecks, initialFilters, initialPagination]);
 
   useEffect(() => {
     const element = gridRef.current;
@@ -251,7 +243,6 @@ export function DeckLibrary({
         setTotalPages(result.totalPages);
         setCurrentPage(result.currentPage);
         setPerPage(result.perPage);
-        setLikedDeckIds(result.likedDeckIds);
       });
     },
     [fetchDecksAction],
@@ -300,18 +291,6 @@ export function DeckLibrary({
     const range = formatStatsRange(currentPage, perPage, totalCount);
     return `${range} de ${totalCount}`;
   }, [currentPage, perPage, totalCount]);
-
-  const likedDecksSet = useMemo(() => new Set(likedDeckIds), [likedDeckIds]);
-
-  const handleLikedChange = useCallback((deckId: string, liked: boolean) => {
-    setLikedDeckIds((prev) => {
-      if (liked) {
-        if (prev.includes(deckId)) return prev;
-        return [...prev, deckId];
-      }
-      return prev.filter((id) => id !== deckId);
-    });
-  }, []);
 
   const emptyState = useMemo(
     () => (
@@ -386,11 +365,6 @@ export function DeckLibrary({
                       <li key={deck.id} className="h-full">
                         <DeckCard
                           mazo={deck}
-                          hasSession={resolvedHasSession}
-                          isLiked={likedDecksSet.has(deck.id)}
-                          onLikedChange={handleLikedChange}
-                          showLikeButton={showLikeButton}
-                          disableLikeButton={disableLikeButton}
                           showDeleteButton={canDelete}
                           onDeleteClick={onDeleteDeck}
                           href={getDeckHref ? getDeckHref(deck) : undefined}

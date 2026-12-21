@@ -6,6 +6,7 @@ import { PaginationLine } from "@/components/ui/pagination/paginationLine";
 import { getStoresByDistanceAction } from "@/actions";
 import { StoreListCard } from "./StoreListCard";
 import { StoresMap } from "./StoresMap";
+import { StoresTable } from "./StoresTable";
 
 interface StoreItem {
   id: string;
@@ -91,39 +92,36 @@ export function StoresExplorer({ initialData, initialPosition }: Props) {
   };
 
   return (
-    <section className="mx-auto w-full max-w-[1400px] px-3 py-8 sm:px-6 lg:px-8 lg:py-10">
-      <div>
-        {/* En escritorio la lista se desplaza por dentro y el mapa queda fijo al lado. */}
-        <div className="grid gap-5 lg:h-[calc(100vh-110px)] lg:min-h-[560px] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <aside className="order-2 flex flex-col overflow-hidden lg:order-1 lg:min-h-0">
-            <div className="flex-1 overflow-y-auto px-1 pb-4 lg:pr-3">
-              <div className="space-y-3">
-                {data.stores.map((store) => (
-                  <StoreListCard key={store.id} store={store} />
-                ))}
-              </div>
-            </div>
+    <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      {/* El mapa ocupa todo el ancho y la lista de sedes va debajo. */}
+      <div className="relative h-[55vh] min-h-[320px] overflow-hidden rounded-2xl shadow-six-pop lg:h-[60vh]">
+        <StoresMap
+          center={mapCenter}
+          zoom={5}
+          markers={data.markers}
+          className={`h-full w-full ${isPending ? "opacity-80" : ""}`}
+        />
+      </div>
 
-            <div className="pt-2">
-              <PaginationLine
-                totalPages={data.totalPage}
-                currentPage={data.currentPage}
-                pathname=""
-                searchParams={EMPTY_SEARCH_PARAMS}
-                onPageChange={handlePageChange}
-              />
-            </div>
-          </aside>
-
-          <div className="relative order-1 h-[60vh] overflow-hidden rounded-[2rem] shadow-six-pop lg:order-2 lg:h-full">
-            <StoresMap
-              center={mapCenter}
-              zoom={5}
-              markers={data.markers}
-              className={`h-full w-full ${isPending ? "opacity-80" : ""}`}
-            />
-          </div>
+      <div className={`mt-6 transition-opacity ${isPending ? "opacity-60" : ""}`}>
+        <div className="hidden md:block">
+          <StoresTable stores={data.stores} />
         </div>
+        <div className="space-y-3 md:hidden">
+          {data.stores.map((store) => (
+            <StoreListCard key={store.id} store={store} />
+          ))}
+        </div>
+      </div>
+
+      <div className="pt-5">
+        <PaginationLine
+          totalPages={data.totalPage}
+          currentPage={data.currentPage}
+          pathname=""
+          searchParams={EMPTY_SEARCH_PARAMS}
+          onPageChange={handlePageChange}
+        />
       </div>
     </section>
   );

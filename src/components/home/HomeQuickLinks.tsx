@@ -22,7 +22,7 @@ const quickLinks = [
     className: "bg-six-pink text-white",
   },
   {
-    name: "Hobby Center",
+    name: "Centros de Experiencia",
     detail: "Dónde comprar y jugar",
     href: "/tiendas",
     Icon: IoStorefrontOutline,
@@ -45,7 +45,7 @@ export const HomeQuickLinks = () => (
           <Link
             href={href}
             title={`Ir a ${name}`}
-            className={`flex h-full min-h-[132px] flex-col justify-between rounded-3xl p-4 transition duration-200 ease-[cubic-bezier(.3,1.4,.5,1)] hover:-translate-y-1.5 hover:-rotate-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-ink md:p-5 ${className}`}
+            className={`flex h-full min-h-[132px] flex-col justify-between rounded-2xl p-4 transition duration-200 ease-[cubic-bezier(.3,1.4,.5,1)] hover:-translate-y-1.5 hover:-rotate-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-ink md:p-5 ${className}`}
           >
             <Icon aria-hidden="true" className="h-6 w-6" />
             <span>

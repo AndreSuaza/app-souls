@@ -17,7 +17,7 @@ interface PaginationOptions {
 
 export const getPaginatedPricesCards = async ({
   page = 1,
-  take = 16,
+  take = 20,
   products,
   rarities,
   text,

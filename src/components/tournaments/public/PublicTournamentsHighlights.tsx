@@ -67,7 +67,7 @@ export function PublicTournamentsHighlights({
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
           {tierTournaments.length === 0 ? (
-            <div className="grid flex-1 place-items-center rounded-3xl border border-dashed border-six-ink/15 bg-six-surface p-6 text-center text-sm text-six-mut">
+            <div className="grid flex-1 place-items-center rounded-2xl border border-dashed border-six-ink/15 bg-six-surface p-6 text-center text-sm text-six-mut">
               Todavía no hay torneos destacados.
             </div>
           ) : (
@@ -94,7 +94,7 @@ export function PublicTournamentsHighlights({
 
         <div
           id="jugadores"
-          className="relative isolate flex scroll-mt-24 flex-col overflow-hidden rounded-[2rem] bg-six-night p-5 text-white shadow-six-pop sm:p-6"
+          className="relative isolate flex scroll-mt-24 flex-col overflow-hidden rounded-2xl bg-six-night p-5 text-white shadow-six-pop sm:p-6"
         >
           <span
             aria-hidden="true"

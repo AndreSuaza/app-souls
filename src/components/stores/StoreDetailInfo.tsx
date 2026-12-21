@@ -27,14 +27,14 @@ export function StoreDetailInfo({ store, tournaments }: Props) {
       <div>
         <Link
           href="/tiendas"
-          title="Volver a Hobby Centers"
+          title="Volver a Centros de Experiencia"
           className="mb-4 inline-flex items-center gap-2 font-label text-xs text-six-mut transition-colors hover:text-six-mag"
         >
           <IoArrowBack aria-hidden="true" />
           Todos los hobby centers
         </Link>
 
-        <div className="relative isolate overflow-hidden rounded-[2rem] bg-six-pulse text-white shadow-six-pop">
+        <div className="relative isolate overflow-hidden rounded-2xl bg-six-pulse text-white shadow-six-pop">
           <Image
             src="/global/RuedaSouls.svg"
             alt=""
@@ -49,7 +49,7 @@ export function StoreDetailInfo({ store, tournaments }: Props) {
           />
 
           <div className="p-6 pb-7 md:p-8 md:pb-9">
-            <SixTag tone="pink">Hobby Center oficial</SixTag>
+            <SixTag tone="pink">Centro de Experiencia oficial</SixTag>
             <h1 className="mt-3 text-[clamp(2.25rem,5vw,4rem)] font-extrabold leading-[0.98] tracking-[-0.05em] motion-safe:animate-six-wipe">
               {store.name}
             </h1>
@@ -132,7 +132,7 @@ export function StoreDetailInfo({ store, tournaments }: Props) {
             ))}
           </div>
         ) : (
-          <p className="rounded-[1.5rem] bg-six-surface p-6 text-six-mut shadow-six-soft">
+          <p className="rounded-2xl bg-six-surface p-6 text-six-mut shadow-six-soft">
             Esta sede no tiene torneos programados por ahora.
           </p>
         )}

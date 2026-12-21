@@ -20,7 +20,7 @@ const formatNewsDate = (value?: string | null) => {
   if (Number.isNaN(date.getTime())) return "";
   const parts = new Intl.DateTimeFormat("es-CO", {
     day: "2-digit",
-    month: "short",
+    month: "long",
     year: "numeric",
   }).formatToParts(date);
   const day = parts.find((part) => part.type === "day")?.value ?? "";
@@ -108,7 +108,7 @@ export const PublicNewsDetailView = ({ news, recommended }: Props) => {
       </header>
 
       <div className="mx-auto mt-8 w-full max-w-6xl px-3 sm:px-6 lg:px-8">
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[2rem] bg-six-ink/5 shadow-six-pop lg:rounded-[3rem]">
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-six-ink/5 shadow-six-pop lg:rounded-[3rem]">
           <FallbackImage
             src={news.featuredImage}
             fallbackSrc={newsImageFallbacks.banners}

@@ -161,7 +161,7 @@ export const ProductPageView = ({
     </section>
 
     <section className="relative z-10 mx-auto -mt-20 w-full max-w-7xl px-4 sm:px-6 lg:-mt-24 lg:px-8">
-      <div className="grid items-center gap-8 rounded-[2rem] bg-six-surface p-6 shadow-six-pop sm:p-10 lg:grid-cols-[1.25fr_1fr]">
+      <div className="grid items-center gap-8 rounded-2xl bg-six-surface p-6 shadow-six-pop sm:p-10 lg:grid-cols-[1.25fr_1fr]">
         <div>
           <SixTag tone="pink">La historia</SixTag>
           <div className={`mt-4 ${introClassName}`}>
@@ -192,7 +192,7 @@ export const ProductPageView = ({
 
     {contents ? (
       <section className="mx-auto mt-6 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative isolate overflow-hidden rounded-[2rem] bg-six-night p-6 text-white sm:p-10">
+        <div className="relative isolate overflow-hidden rounded-2xl bg-six-night p-6 text-white sm:p-10">
           <div
             aria-hidden="true"
             className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-six-pulse opacity-60 blur-3xl"

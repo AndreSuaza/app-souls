@@ -211,7 +211,7 @@ export const CardDetail = ({ cards, indexList, isOpen, onClose }: Props) => {
         onClick={handleClose}
       />
 
-      <div className="relative z-10 grid h-full w-full grid-cols-1 overflow-y-auto bg-six-surface text-six-ink shadow-six-pop sm:mx-4 sm:h-auto sm:max-h-[92vh] sm:max-w-5xl sm:rounded-[2rem] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:overflow-hidden">
+      <div className="relative z-10 block h-full w-full overflow-y-auto bg-six-surface text-six-ink shadow-six-pop sm:mx-4 sm:h-auto sm:max-h-[92vh] sm:max-w-5xl sm:rounded-2xl lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:overflow-hidden">
         <button
           type="button"
           aria-label="Cerrar detalle de carta"
@@ -221,6 +221,7 @@ export const CardDetail = ({ cards, indexList, isOpen, onClose }: Props) => {
           <IoCloseOutline className="h-6 w-6" />
         </button>
 
+        {/* En móvil va en bloque: como rejilla de alto fijo, la fila de la imagen se encogía y la carta quedaba cortada. */}
         {/* Escenario de la carta: fondo oscuro para que el arte destaque en ambos temas. */}
         <div className="relative isolate flex items-center justify-center overflow-hidden bg-six-night px-14 py-8 lg:py-10">
           <div
@@ -284,7 +285,7 @@ export const CardDetail = ({ cards, indexList, isOpen, onClose }: Props) => {
               ))}
           </div>
 
-          <div className="rounded-3xl bg-six-ink/5 p-5">
+          <div className="rounded-2xl bg-six-ink/5 p-5">
             <p className="font-label text-xs text-six-mut">Efecto</p>
             <p className="mt-2 text-base leading-relaxed">
               {card.effect || "Sin efecto"}

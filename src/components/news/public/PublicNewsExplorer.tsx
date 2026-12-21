@@ -270,7 +270,7 @@ export const PublicNewsExplorer = ({ news, categories }: Props) => {
       </ul>
 
       {paginated.length === 0 ? (
-        <p className="rounded-[1.75rem] bg-six-surface p-10 text-center text-six-mut shadow-six-soft">
+        <p className="rounded-2xl bg-six-surface p-10 text-center text-six-mut shadow-six-soft">
           No hay noticias con esos filtros. Prueba con otra búsqueda o quita
           alguna categoría.
         </p>

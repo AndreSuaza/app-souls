@@ -20,7 +20,7 @@ const rewards = [
 
 // Explicación del pase para quien aún no tiene cuenta.
 export const HomeBattlePassIntro = () => (
-  <section className="relative isolate overflow-hidden rounded-[2rem] bg-six-night text-white lg:rounded-[3rem]">
+  <section className="relative isolate overflow-hidden rounded-2xl bg-six-night text-white lg:rounded-[3rem]">
     <Image
       src="/battle-pass/pase-de-batalla.jpg"
       alt=""

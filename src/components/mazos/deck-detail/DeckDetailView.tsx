@@ -67,11 +67,11 @@ export const DeckDetailView = ({
   archetypes,
   isOwner,
   tournamentName,
-  isLiked,
 }: Props) => {
   const initialDeckSections = splitMainAndLimboDeck(mainDeck, {
     expectedMainCount: deck.cardsNumber,
   });
+  const [shareRequestKey, setShareRequestKey] = useState(0);
   const [deckListMain, setDeckListMain] = useState<Decklist[]>(
     () => initialDeckSections.mainDeck,
   );
@@ -179,7 +179,7 @@ export const DeckDetailView = ({
   const currentUrl = query ? `${pathname}?${query}` : pathname;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <OptionsDeckCreator
         deckListMain={deckListMain}
         deckListLimbo={deckListLimbo}
@@ -199,13 +199,16 @@ export const DeckDetailView = ({
         showSaveButton={false}
         showEditButton={isOwner}
         showCloneButton={!isOwner}
+        showShareButton={false}
+        showImageButton={false}
+        showHandTestButton={false}
+        shareRequestKey={shareRequestKey}
       />
 
       <DeckInfoPanel
         deck={deck}
         tournamentName={tournamentName}
-        hasSession={hasSession}
-        isLiked={isLiked}
+        onShare={() => setShareRequestKey((prev) => prev + 1)}
       />
 
       <section className="min-w-0">

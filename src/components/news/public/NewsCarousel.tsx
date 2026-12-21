@@ -49,7 +49,7 @@ export const NewsCarousel = ({ items }: Props) => {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-[1.75rem] bg-six-surface p-8 text-center text-six-mut shadow-six-soft">
+      <div className="rounded-2xl bg-six-surface p-8 text-center text-six-mut shadow-six-soft">
         No hay noticias recomendadas.
       </div>
     );

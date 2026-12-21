@@ -12,7 +12,7 @@ export function ObsidianaCollectionSection({
 }: ObsidianaCollectionSectionProps) {
   return (
     <section
-      id="obsidiana-y-tempestad-collection" className="mx-3 my-4 overflow-hidden rounded-[2rem] sm:mx-6 lg:mx-8 scroll-mt-24 bg-[#063a3a]/60 px-4 py-10 sm:p-12 md:px-14 md:py-20"
+      id="obsidiana-y-tempestad-collection" className="mx-3 my-4 overflow-hidden rounded-2xl sm:mx-6 lg:mx-8 scroll-mt-24 bg-[#063a3a]/60 px-4 py-10 sm:p-12 md:px-14 md:py-20"
     >
       <div className="mx-auto w-full space-y-6">
         <div className="px-2">

@@ -10,6 +10,7 @@ import clsx from "clsx";
 import {
   IoChevronDown,
   IoLogInOutline,
+  IoMenu,
   IoLogOutOutline,
   IoSettingsOutline,
   IoPersonCircleOutline,
@@ -365,8 +366,10 @@ export const TopMenu = () => {
         >
           <span
             aria-hidden="true"
-            className="h-7 w-7 rounded-full bg-six-pink"
-          />
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-six-pink text-white"
+          >
+            <IoMenu className="h-4 w-4" />
+          </span>
           Menú
         </button>
       </nav>

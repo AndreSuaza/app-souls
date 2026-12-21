@@ -90,7 +90,7 @@ export const ProfileTournamentsSection = ({
         ]}
       />
       {!hasTournamentTab && !showHistoryTab && !selectedTournament && (
-        <div className="rounded-3xl border border-six-ink/10 bg-six-surface p-8 text-center text-sm text-six-mut">
+        <div className="rounded-2xl border border-six-ink/10 bg-six-surface p-8 text-center text-sm text-six-mut">
           No hay torneos disponibles para mostrar.
         </div>
       )}

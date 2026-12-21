@@ -158,37 +158,7 @@ export function DeckFiltersBar({
           </div>
         </div>
 
-        <div className="flex w-full min-w-0 flex-col lg:w-auto lg:min-w-[180px]">
-          <span className={labelClass}>Relevancia</span>
-          <div className="relative">
-            <select
-              aria-label="Relevancia"
-              value={filters.likes}
-              onChange={(event) =>
-                onChange({
-                  ...filters,
-                  likes: event.target.value as DeckFiltersState["likes"],
-                })
-              }
-              className={clsx(
-                selectClass,
-                loadingClass,
-                filters.likes === "1" && "border-six-vio",
-              )}
-              title="Ordenar por relevancia"
-              disabled={isLoading}
-            >
-              <option value="">Normal</option>
-              <option value="1">Mas votados</option>
-            </select>
-            <IoChevronDown className={selectIconClass} />
-          </div>
-        </div>
-
-        <div className="flex w-full min-w-0 flex-col md:w-auto lg:items-end lg:self-end">
-          <span className={clsx(labelClass, "hidden md:block md:invisible")}>
-            Acciones
-          </span>
+        <div className="flex w-full min-w-0 flex-col justify-end self-end lg:w-auto">
           <button
             type="button"
             onClick={() =>
@@ -199,7 +169,7 @@ export function DeckFiltersBar({
                 likes: "",
               })
             }
-            className="mt-1 inline-flex h-10 items-center justify-center rounded-2xl border border-six-ink/10 bg-six-paper px-3 text-xs font-semibold text-six-mut transition hover:bg-six-ink/10"
+            className="inline-flex w-full items-center justify-center rounded-full border border-six-ink/15 bg-six-paper px-4 py-2 text-sm font-semibold text-six-mut transition hover:bg-six-ink/10"
           >
             Borrar filtros
           </button>

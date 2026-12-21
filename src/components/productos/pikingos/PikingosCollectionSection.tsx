@@ -11,7 +11,7 @@ export function PikingosCollectionSection({ decklist }: Props) {
   return (
     <>
       {/* Referencia modo light: bg-white/10 y titulo text-slate-900 */}
-      <section className="mx-3 my-4 overflow-hidden rounded-[2rem] sm:mx-6 lg:mx-8 bg-purple-950/40 px-4 py-10 sm:p-12 md:py-20 md:px-14 backdrop-blur-sm">
+      <section className="mx-3 my-4 overflow-hidden rounded-2xl sm:mx-6 lg:mx-8 bg-purple-950/40 px-4 py-10 sm:p-12 md:py-20 md:px-14 backdrop-blur-sm">
         <div className="mx-auto w-full space-y-6">
           <div className="px-2">
           <h2 className="text-4xl font-extrabold leading-none tracking-[-0.05em] text-white md:text-5xl">

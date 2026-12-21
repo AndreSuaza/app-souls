@@ -11,7 +11,7 @@ export function BovedaPriceCard({ priceLabel, priceValue }: Props) {
       <p className="font-label text-[11px] text-six-mut">
         {priceLabel}
       </p>
-      <p className="mt-3 text-4xl font-extrabold text-six-mag">
+      <p className="mt-3 text-4xl font-extrabold text-emerald-600 dark:text-six-grn">
         {priceValue}
       </p>
     </div>
