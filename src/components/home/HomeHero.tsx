@@ -1,25 +1,18 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { IoBookOutline, IoSparklesOutline } from "react-icons/io5";
+import { IoBookOutline } from "react-icons/io5";
 import { SixLinkCard } from "@/components/ui/six/SixLinkCard";
 import { SixTag } from "@/components/ui/six/SixTag";
 import { homeHero } from "@/models/home-hero.models";
 
 interface Props {
-  // Producto más reciente; si la consulta falla se usa el de la portada.
-  latestProduct?: { name: string; url: string; image?: string | null } | null;
   // Tarjetas destacadas que van arriba, dentro de la portada.
   children?: ReactNode;
 }
 
 const headlineLines = ["Tu alma", "entra en", "juego."];
 
-export const HomeHero = ({ latestProduct, children }: Props) => {
-  const productName = latestProduct?.name ?? homeHero.productName;
-  const productHref = latestProduct
-    ? `/productos/${latestProduct.url}`
-    : homeHero.productHref;
-
+export const HomeHero = ({ children }: Props) => {
   return (
     <section className="relative isolate flex min-h-[max(640px,calc(100svh-68px))] flex-col overflow-hidden bg-six-pulse text-white lg:min-h-[min(900px,calc(100svh-64px))]">
       {/* Fondo: arte de la expansión teñido por el degradado y manchas en movimiento.
@@ -75,23 +68,14 @@ export const HomeHero = ({ latestProduct, children }: Props) => {
           ))}
         </h1>
 
-        <div className="mt-6 grid max-w-2xl gap-2.5 sm:grid-cols-2">
-          <SixLinkCard
-            href={productHref}
-            title="Último producto"
-            description={productName}
-            image={latestProduct?.image}
-            icon={<IoSparklesOutline />}
-            tone="glass"
-            className="motion-safe:animate-six-up motion-safe:[animation-delay:.55s]"
-          />
+        <div className="mt-6 max-w-sm">
           <SixLinkCard
             href="/como-jugar"
             title="Aprende a jugar"
             description="La guía rápida para tu primera partida."
             icon={<IoBookOutline />}
             tone="glass"
-            className="motion-safe:animate-six-up motion-safe:[animation-delay:.65s]"
+            className="motion-safe:animate-six-up motion-safe:[animation-delay:.55s]"
           />
         </div>
       </div>

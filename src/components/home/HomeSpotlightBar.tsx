@@ -11,16 +11,17 @@ type Spotlight = {
 
 interface Props {
   product: Spotlight | null;
-  event: Spotlight | null;
+  // Último evento; si no hay, la página pasa aquí la última noticia.
+  second: Spotlight | null;
 }
 
 // Destacados del hero: dos tarjetas traslúcidas sobre la portada con lo que
 // queremos resaltar. En escritorio van arriba a la derecha, lado a lado si caben, y en
 // móvil se deslizan de lado.
-export const HomeSpotlightBar = ({ product, event }: Props) => {
+export const HomeSpotlightBar = ({ product, second }: Props) => {
   const items = [
     product,
-    event ?? {
+    second ?? {
       href: "/eventos",
       title: "Calendario de eventos",
       description: "Fechas y sedes del circuito de Souls In Xtinction.",

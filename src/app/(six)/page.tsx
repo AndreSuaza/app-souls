@@ -85,10 +85,12 @@ export default async function Home() {
     ? { ...firstProduct, image: resolveProductImage(firstProduct.image) }
     : null;
   const nextEvent = events[0] ?? null;
+  // Sin eventos próximos, la segunda tarjeta del hero muestra la última noticia.
+  const lastNews = latestNews[0] ?? null;
 
   return (
     <div className="bg-six-paper pb-12 font-display text-six-ink lg:pb-20">
-      <HomeHero latestProduct={latestProduct}>
+      <HomeHero>
         <HomeSpotlightBar
           product={
             latestProduct
@@ -101,7 +103,7 @@ export default async function Home() {
                 }
               : null
           }
-          event={
+          second={
             nextEvent
               ? {
                   href: `/eventos/${nextEvent.slug}`,
@@ -110,7 +112,14 @@ export default async function Home() {
                     nextEvent.subtitle ?? "El próximo evento del circuito.",
                   image: nextEvent.cardImage,
                 }
-              : null
+              : lastNews
+                ? {
+                    href: `/noticias/${lastNews.slug}`,
+                    title: lastNews.title,
+                    description: lastNews.shortSummary ?? "La última noticia.",
+                    image: lastNews.cardImage,
+                  }
+                : null
           }
         />
       </HomeHero>

@@ -46,7 +46,7 @@ export const Routes: Route[] = [
       },
       {
         path: "/boveda",
-        name: "Bóveda",
+        name: "Bóveda - Precio de cartas",
       },
       {
         path: "/tiendas",
