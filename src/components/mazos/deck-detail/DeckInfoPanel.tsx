@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -24,12 +24,15 @@ interface Props {
   tournamentName?: string | null;
   // Abre el modal para compartir el mazo.
   onShare?: () => void;
+  // Botones de acción del mazo (Jugar, Clonar, Editar), a la derecha del título.
+  actions?: ReactNode;
 }
 
 export const DeckInfoPanel = ({
   deck,
   tournamentName,
   onShare,
+  actions,
 }: Props) => {
   const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
   const formattedDate = useMemo(
@@ -55,43 +58,43 @@ export const DeckInfoPanel = ({
   const xShareLink = `https://twitter.com/intent/tweet?url=${encodeURIComponent(
     deckShareUrl,
   )}`;
-  const subTextClass =
-    "font-label text-xs text-six-mut";
-  const hoverTextClass =
-    "transition-colors hover:text-six-mag";
+  const subTextClass = "font-label text-xs text-six-mut";
+  const hoverTextClass = "transition-colors hover:text-six-mag";
   const shareButtonClass =
     "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-six-soft transition duration-200 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-six-vio";
 
   return (
     <section className="text-six-ink">
       <div className="flex flex-col gap-3">
+        {/* Título y acciones comparten fila para que los botones queden alineados con el nombre. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <h1 className="min-w-0 text-3xl font-extrabold leading-[1.05] tracking-[-0.04em] text-six-ink sm:text-5xl">
+            <SixTitleText text={toTitleCase(deck.name)} />
+          </h1>
+          {actions ? <div className="shrink-0">{actions}</div> : null}
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-3xl font-extrabold leading-[1.05] tracking-[-0.04em] text-six-ink sm:text-5xl">
-              <SixTitleText text={toTitleCase(deck.name)} />
-            </h1>
-            {/* El jugador va en su propia línea, con su avatar, para no confundirlo con el nombre del mazo. */}
-            <p className="mt-2.5 flex items-center gap-2 text-base">
-              <Image
-                src={getAvatarUrl(deck.user.image)}
-                alt=""
-                width={56}
-                height={56}
-                className="h-7 w-7 shrink-0 rounded-full object-cover ring-2 ring-six-vio/40"
-              />
-              {deck.user.nickname ? (
-                <Link
-                  href={`/perfil/${encodeURIComponent(deck.user.nickname)}`}
-                  className="font-bold text-six-ink transition-colors hover:text-six-mag"
-                  title={`Ver perfil de ${nickname}`}
-                >
-                  {nickname}
-                </Link>
-              ) : (
-                <span className="font-bold text-six-ink">{nickname}</span>
-              )}
-            </p>
-          </div>
+          {/* El jugador va en su propia línea, con su avatar, para no confundirlo con el nombre del mazo. */}
+          <p className="flex items-center gap-2 text-base">
+            <Image
+              src={getAvatarUrl(deck.user.image)}
+              alt=""
+              width={56}
+              height={56}
+              className="h-7 w-7 shrink-0 rounded-full object-cover ring-2 ring-six-vio/40"
+            />
+            {deck.user.nickname ? (
+              <Link
+                href={`/perfil/${encodeURIComponent(deck.user.nickname)}`}
+                className="font-bold text-six-ink transition-colors hover:text-six-mag"
+                title={`Ver perfil de ${nickname}`}
+              >
+                {nickname}
+              </Link>
+            ) : (
+              <span className="font-bold text-six-ink">{nickname}</span>
+            )}
+          </p>
           <div className="flex items-center gap-3 text-base text-six-ink">
             <span className="flex h-8 items-center rounded-lg bg-six-vio px-3 font-label text-xs text-white">
               {archetypeName}

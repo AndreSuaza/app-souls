@@ -1,9 +1,10 @@
 ﻿"use client";
 
 import { Card, ArchetypeOption, Deck } from "@/interfaces";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   IoCopyOutline,
+  IoGameControllerOutline,
   IoHandRightOutline,
   IoImageOutline,
   IoLibraryOutline,
@@ -35,6 +36,7 @@ import {
   serializeEncodedDeckSegment,
   serializeEncodedDecklist,
 } from "@/utils/decklist";
+import { buildPlayDeckUrl } from "@/utils/simulator-link";
 import { resolveCardImageUrl } from "@/utils/card-image";
 import { USER_DECK_LIMIT } from "@/models/deck-limits";
 
@@ -55,6 +57,12 @@ interface Props {
   editDeckUrl?: string;
   cloneDeckUrl?: string;
   hasSession?: boolean;
+  // Dirección del simulador; con ella se muestra el botón "Juégalo".
+  simulatorUrl?: string;
+  // Enlace directo al simulador con un mazo ya guardado (detalle del mazo).
+  playUrl?: string;
+  // Solo los botones de acción, sin la barra de herramientas ni margen propio.
+  inline?: boolean;
   loginCallbackUrl?: string;
   archetypes?: ArchetypeOption[];
   showFullscreenToggle?: boolean;
@@ -91,6 +99,9 @@ export const OptionsDeckCreator = ({
   editDeckUrl,
   cloneDeckUrl,
   hasSession = false,
+  simulatorUrl,
+  playUrl,
+  inline = false,
   loginCallbackUrl,
   archetypes = [],
   showFullscreenToggle = true,
@@ -401,6 +412,95 @@ export const OptionsDeckCreator = ({
     setShowSaveDeck(true);
   };
 
+  // Último mazo enviado al simulador, para no guardar otra copia si no cambió.
+  const lastPlayedDeckRef = useRef<{ key: string; deckId: string } | null>(
+    null,
+  );
+
+  // "Juégalo": guarda el mazo si hace falta y abre el lobby del simulador
+  // en otra pestaña con ese mazo seleccionado.
+  const handlePlayDeck = async () => {
+    if (!simulatorUrl) return;
+
+    if (!hasSession) {
+      showToast("Inicia sesión para guardar el mazo y jugarlo.", "warning");
+      const query = searchParams?.toString();
+      const currentUrl = loginCallbackUrl
+        ? loginCallbackUrl
+        : query
+          ? `${pathname}?${query}`
+          : pathname;
+      router.push(`/auth/login?callbackUrl=${encodeURIComponent(currentUrl)}`);
+      return;
+    }
+
+    if (mainDeckCount < 40) {
+      showToast(
+        "El mazo principal necesita 40 cartas para jugarlo en el simulador.",
+        "warning",
+      );
+      return;
+    }
+
+    const deckListValue = deckListText();
+    const tokenDeckListValue = tokenDeckListText();
+    const contentKey = `${deckListValue}#${tokenDeckListValue}`;
+    if (lastPlayedDeckRef.current?.key === contentKey) {
+      window.open(
+        buildPlayDeckUrl(simulatorUrl, lastPlayedDeckRef.current.deckId),
+        "_blank",
+      );
+      return;
+    }
+
+    // La pestaña se abre antes de guardar: después de una espera el
+    // navegador la trataría como ventana emergente y la bloquearía.
+    const simulatorTab = window.open("about:blank", "_blank");
+    const ownsCurrentDeck = Boolean(deckData && isOwnerDeck);
+
+    showLoading("Preparando mazo...");
+    const resp = await saveDeck({
+      // Un mazo nuevo toma el nombre del arquetipo; uno cargado conserva los suyos.
+      name: (deckData?.name ?? resolvedArchetypeName).slice(0, 30),
+      description: deckData?.description ?? "",
+      archetypesId: resolvedArchetypeId,
+      // Lo que se guarda por primera vez desde aquí queda privado.
+      visible: ownsCurrentDeck ? (deckData?.visible ?? false) : false,
+      cardsNumber: mainDeckCount,
+      deckList: deckListValue,
+      tokenCardsNumber: tokenDeckCount,
+      tokenDeckList: tokenDeckListValue,
+      imgDeck: deckImage(),
+      deckId: ownsCurrentDeck ? deckData?.id : undefined,
+    });
+    hideLoading();
+
+    if (!resp.success || !resp.deckId) {
+      simulatorTab?.close();
+      showToast(resp.message ?? "No se pudo guardar el mazo.", "warning");
+      return;
+    }
+
+    lastPlayedDeckRef.current = { key: contentKey, deckId: resp.deckId };
+    const playUrl = buildPlayDeckUrl(simulatorUrl, resp.deckId);
+    if (simulatorTab) {
+      simulatorTab.location.href = playUrl;
+    } else {
+      window.location.href = playUrl;
+    }
+    showToast(
+      ownsCurrentDeck
+        ? "Mazo guardado. Se abrió en el simulador."
+        : "Mazo guardado en tus mazos. Se abrió en el simulador.",
+      "success",
+    );
+    await refreshUserDecks(hasSession);
+    if (!ownsCurrentDeck) {
+      // El laboratorio pasa a mostrar la copia recién guardada como mazo propio.
+      router.push(`/laboratorio?id=${resp.deckId}`);
+    }
+  };
+
   const handleQuickSave = () => {
     if (!deckData) return;
     openAlertConfirmation({
@@ -443,6 +543,9 @@ export const OptionsDeckCreator = ({
     "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-six-ink/10 bg-six-surface p-2 text-six-mut shadow-six-soft transition hover:border-six-vio hover:text-six-mag";
   const primaryActionButtonClass =
     "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-six-ink/10 bg-amber-100 p-2 text-amber-700 shadow-six-soft transition hover:border-six-vio dark:bg-amber-400/10 dark:text-amber-300";
+  // Mismo formato que Clonar, con el degradado de la portada: lleva a jugar.
+  const playButtonClass =
+    "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-six-mag/40 bg-six-pulse px-3 text-xs font-semibold leading-none text-white shadow-six-soft transition hover:brightness-110";
   const resolvedDeckId =
     saveMode === "clone"
       ? undefined
@@ -452,8 +555,14 @@ export const OptionsDeckCreator = ({
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-3 sm:gap-4">
-        <div className="flex flex-wrap gap-1 sm:gap-2">
+      <div
+        className={
+          inline
+            ? "flex flex-wrap items-center gap-2"
+            : "mb-3 flex flex-wrap items-start justify-between gap-3 sm:gap-4"
+        }
+      >
+        <div className={inline ? "hidden" : "flex flex-wrap gap-1 sm:gap-2"}>
           {/* {session?.user && 
             <button
                 className="btn-short"
@@ -539,6 +648,17 @@ export const OptionsDeckCreator = ({
               <RiEraserLine className="w-4 h-4 sm:w-6 sm:h-6" />
             </button>
           )}
+          {simulatorUrl && !isAdminDeck && (
+            <button
+              type="button"
+              title="Guardar el mazo y abrirlo en el simulador"
+              onClick={handlePlayDeck}
+              className={playButtonClass}
+            >
+              <IoGameControllerOutline className="h-4 w-4" />
+              Jugar
+            </button>
+          )}
           {/* <span className="flex flex-row py-2 px-2 font-bold col-span-2">
                 <IoLogoUsd className="w-6 h-6 -mb-0.5" /> {priceDeck()}
             </span> */}
@@ -621,6 +741,18 @@ export const OptionsDeckCreator = ({
                   </button>
                 )}
               </>
+            )}
+            {playUrl && (
+              <Link
+                href={playUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Abrir el simulador con este mazo"
+                className={playButtonClass}
+              >
+                Jugar
+                <IoGameControllerOutline className="h-4 w-4" />
+              </Link>
             )}
           </div>
         )}

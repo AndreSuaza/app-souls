@@ -8,6 +8,7 @@
 } from "@/actions";
 import { auth } from "@/auth";
 import { DeckCreator } from "@/components/cartas/deck-creator/DeckCreator";
+import { getSimulatorWebUrl } from "@/lib/simulator-web-url";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { firstSearchParams } from "@/utils/search-params";
@@ -166,6 +167,7 @@ export default async function Cards({ searchParams }: Props) {
       <h1 className="sr-only">Laboratorio de mazos</h1>
       <h2 className="sr-only">Crea y optimiza tu estrategia</h2>
       <DeckCreator
+        simulatorUrl={getSimulatorWebUrl()}
         cards={cards}
         propertiesCards={propertiesCards}
         mainDeck={mainDeck}

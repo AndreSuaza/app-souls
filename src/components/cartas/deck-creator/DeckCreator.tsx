@@ -45,6 +45,8 @@ interface Props {
   initialFilters?: PaginationFilters;
   initialPage?: number;
   hasSession?: boolean;
+  // Dirección del simulador; con ella el laboratorio muestra "Juégalo".
+  simulatorUrl?: string;
   archetypes?: ArchetypeOption[];
   deckId?: string;
   deckData?: Deck | null;
@@ -200,6 +202,7 @@ export const DeckCreator = ({
   initialPage = 1,
   className,
   hasSession = false,
+  simulatorUrl,
   archetypes = [],
   deckId,
   deckData,
@@ -840,6 +843,7 @@ export const DeckCreator = ({
               onToggleFinderCollapse={handleToggleFinderCollapse}
               showSaveControls={showSaveControls}
               hasSession={hasSession}
+              simulatorUrl={simulatorUrl}
               archetypes={archetypes}
               deckId={deckId}
               showUserDecksButton={showUserDecksButton}

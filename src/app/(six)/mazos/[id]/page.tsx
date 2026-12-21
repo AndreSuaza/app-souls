@@ -9,6 +9,7 @@ import {
   getDeckLikeStatusAction,
 } from "@/actions";
 import { DeckDetailView } from "@/components/mazos/deck-detail/DeckDetailView";
+import { getSimulatorWebUrl } from "@/lib/simulator-web-url";
 import type { Metadata } from "next";
 import { resolveCardImageUrl } from "@/utils/card-image";
 
@@ -107,6 +108,7 @@ export default async function Page({ params }: Props) {
           isOwner={Boolean(userId && deck.userId === userId)}
           tournamentName={tournamentSummary?.title ?? null}
           isLiked={likeStatus.liked}
+          simulatorUrl={getSimulatorWebUrl()}
         />
       </div>
     </main>

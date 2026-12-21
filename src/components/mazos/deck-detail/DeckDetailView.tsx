@@ -6,6 +6,7 @@ import { OptionsDeckCreator } from "@/components/cartas/deck-creator/OptionsDeck
 import { ShowDeck } from "@/components/cartas/deck-creator/ShowDeck";
 import type { Deck, Decklist, Card, ArchetypeOption } from "@/interfaces";
 import { DeckInfoPanel } from "./DeckInfoPanel";
+import { buildPlayDeckUrl } from "@/utils/simulator-link";
 import { splitMainAndLimboDeck } from "@/utils/deck-sections";
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
   isOwner: boolean;
   tournamentName?: string | null;
   isLiked?: boolean;
+  simulatorUrl?: string;
 }
 
 const addCardLogic = (
@@ -67,6 +69,7 @@ export const DeckDetailView = ({
   archetypes,
   isOwner,
   tournamentName,
+  simulatorUrl,
 }: Props) => {
   const initialDeckSections = splitMainAndLimboDeck(mainDeck, {
     expectedMainCount: deck.cardsNumber,
@@ -89,7 +92,9 @@ export const DeckDetailView = ({
   const searchParams = useSearchParams();
 
   const addCard = (cardSeleted: Card) => {
-    const isLimboByType = cardSeleted.types.some((type) => type.name === "Limbo");
+    const isLimboByType = cardSeleted.types.some(
+      (type) => type.name === "Limbo",
+    );
     const existsInMain = deckListMain.some(
       (cardDeck) => cardDeck.card.name === cardSeleted.name,
     );
@@ -119,7 +124,9 @@ export const DeckDetailView = ({
   };
 
   const dropCard = (cardSeleted: Card) => {
-    const isLimboByType = cardSeleted.types.some((type) => type.name === "Limbo");
+    const isLimboByType = cardSeleted.types.some(
+      (type) => type.name === "Limbo",
+    );
     const existsInMain = deckListMain.some(
       (cardDeck) => cardDeck.card.name === cardSeleted.name,
     );
@@ -180,35 +187,42 @@ export const DeckDetailView = ({
 
   return (
     <div className="space-y-3">
-      <OptionsDeckCreator
-        deckListMain={deckListMain}
-        deckListLimbo={deckListLimbo}
-        deckListSide={deckListSide}
-        deckListToken={deckListToken}
-        clearDecklist={clearDecklist}
-        isFinderCollapsed={isFinderCollapsed}
-        onToggleFinderCollapse={() => setIsFinderCollapsed((prev) => !prev)}
-        showSaveControls
-        editDeckUrl={isOwner ? `/laboratorio?id=${deck.id}` : undefined}
-        cloneDeckUrl={!isOwner ? `/laboratorio?id=${deck.id}` : undefined}
-        hasSession={hasSession}
-        loginCallbackUrl={currentUrl}
-        archetypes={archetypes}
-        showFullscreenToggle={false}
-        showClearDeck={false}
-        showSaveButton={false}
-        showEditButton={isOwner}
-        showCloneButton={!isOwner}
-        showShareButton={false}
-        showImageButton={false}
-        showHandTestButton={false}
-        shareRequestKey={shareRequestKey}
-      />
-
       <DeckInfoPanel
         deck={deck}
         tournamentName={tournamentName}
         onShare={() => setShareRequestKey((prev) => prev + 1)}
+        actions={
+          <OptionsDeckCreator
+            deckListMain={deckListMain}
+            deckListLimbo={deckListLimbo}
+            deckListSide={deckListSide}
+            deckListToken={deckListToken}
+            clearDecklist={clearDecklist}
+            isFinderCollapsed={isFinderCollapsed}
+            onToggleFinderCollapse={() => setIsFinderCollapsed((prev) => !prev)}
+            showSaveControls
+            editDeckUrl={isOwner ? `/laboratorio?id=${deck.id}` : undefined}
+            cloneDeckUrl={!isOwner ? `/laboratorio?id=${deck.id}` : undefined}
+            hasSession={hasSession}
+            loginCallbackUrl={currentUrl}
+            archetypes={archetypes}
+            showFullscreenToggle={false}
+            showClearDeck={false}
+            showSaveButton={false}
+            showEditButton={isOwner}
+            showCloneButton={!isOwner}
+            showShareButton={false}
+            showImageButton={false}
+            showHandTestButton={false}
+            shareRequestKey={shareRequestKey}
+            inline
+            playUrl={
+              simulatorUrl && (deck.cardsNumber ?? 0) >= 40
+                ? buildPlayDeckUrl(simulatorUrl, deck.id)
+                : undefined
+            }
+          />
+        }
       />
 
       <section className="min-w-0">
