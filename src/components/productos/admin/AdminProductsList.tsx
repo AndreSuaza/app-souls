@@ -7,9 +7,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { IoAddCircleOutline, IoTrashOutline } from "react-icons/io5";
 import clsx from "clsx";
 import { deleteProductAction } from "@/actions";
-import { PaginationLine } from "@/components/ui";
+import { PaginationLine } from "@/components/ui/pagination/paginationLine";
 import { useAlertConfirmationStore, useToastStore, useUIStore } from "@/store";
 import type { AdminProductListItem } from "@/interfaces";
+import {
+  adminCardClass,
+  adminFieldClass,
+} from "@/components/admin/ui/admin-styles";
 import { AdminProductsSearch } from "./AdminProductsSearch";
 import { toProductImageUrl } from "@/utils/asset-path";
 
@@ -26,9 +30,7 @@ const PAGE_SIZE = 10;
 const resolveProductImage = (value?: string | null) => {
   if (!value) return null;
   if (value.startsWith("http") || value.startsWith("/")) return value;
-  const assetCandidate = value.includes("/")
-    ? value
-    : `products/${value}.webp`;
+  const assetCandidate = value.includes("/") ? value : `products/${value}.webp`;
   const resolved = toProductImageUrl(assetCandidate);
   if (resolved.startsWith("http") || resolved.startsWith("/")) return resolved;
   return `/products/${value}.webp`;
@@ -157,65 +159,70 @@ export const AdminProductsList = ({ products, onDeleted }: Props) => {
   };
 
   return (
-    <div className="space-y-6">
-      <AdminProductsSearch
-        query={inputValue}
-        totalCount={filtered.length}
-        onChange={setInputValue}
-        action={
-          <Link
-            href="/admin/productos/crear-producto"
-            className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:bg-purple-700"
-          >
-            <IoAddCircleOutline className="h-4 w-4" />
-            Crear producto
-          </Link>
-        }
-      />
-
-      <div className="flex flex-wrap gap-3">
-        <div className="flex flex-1 min-w-[200px] flex-col">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Fecha
-          </span>
+    <div className="space-y-4">
+      <div
+        className={clsx(
+          adminCardClass,
+          "flex flex-wrap items-center gap-2 rounded-xl p-1.5",
+        )}
+      >
+        <AdminProductsSearch
+          query={inputValue}
+          totalCount={filtered.length}
+          onChange={setInputValue}
+          action={
+            <Link
+              href="/admin/productos/crear-producto"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-six-vio px-3 text-sm font-semibold text-white transition hover:bg-six-vio/90"
+            >
+              <IoAddCircleOutline className="h-4 w-4" />
+              Crear producto
+            </Link>
+          }
+        >
           <select
+            aria-label="Orden por fecha"
             value={orderFilter}
-            onChange={(event) => setOrderFilter(event.target.value as OrderFilter)}
-            className="mt-1 rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30"
+            onChange={(event) =>
+              setOrderFilter(event.target.value as OrderFilter)
+            }
+            className={clsx(
+              adminFieldClass,
+              "min-w-[8rem] flex-1 sm:w-auto sm:max-w-[11rem] sm:flex-none",
+            )}
           >
             <option value="recent">Más recientes</option>
             <option value="old">Más antiguos</option>
           </select>
-        </div>
-
-        <div className="flex flex-1 min-w-[200px] flex-col">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Visibilidad
-          </span>
           <select
+            aria-label="Visibilidad"
             value={visibilityFilter}
             onChange={(event) =>
               setVisibilityFilter(event.target.value as VisibilityFilter)
             }
-            className="mt-1 rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30"
+            className={clsx(
+              adminFieldClass,
+              "min-w-[8rem] flex-1 sm:w-auto sm:max-w-[11rem] sm:flex-none",
+              visibilityFilter !== "all" && "border-six-vio text-six-vio",
+            )}
           >
-            <option value="all">Todos</option>
+            <option value="all">Visibles y ocultos</option>
             <option value="visible">Visible</option>
             <option value="hidden">Oculto</option>
           </select>
-        </div>
+        </AdminProductsSearch>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-tournament-dark-accent bg-white p-6 text-center text-sm text-slate-500 dark:border-tournament-dark-accent dark:bg-tournament-dark-surface dark:text-slate-300">
+        <div className="rounded-xl border border-dashed border-slate-200 bg-six-surface p-6 text-center text-sm text-six-mut dark:border-tournament-dark-border">
           No hay productos para mostrar.
         </div>
       ) : (
         <>
-          <div className="hidden md:block rounded-xl border border-tournament-dark-accent bg-white shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface overflow-hidden">
+          <div className="hidden md:block rounded-2xl border border-slate-200 bg-six-surface dark:border-tournament-dark-border overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-tournament-dark-border/60 text-xs uppercase text-slate-500 dark:text-slate-400">
+                <thead className="border-b border-slate-200 bg-six-paper font-label text-[11px] uppercase tracking-[0.08em] text-six-mut dark:border-tournament-dark-border">
                   <tr>
                     <th className="px-4 py-3">Producto</th>
                     <th className="px-4 py-3">Código</th>
@@ -234,11 +241,11 @@ export const AdminProductsList = ({ products, onDeleted }: Props) => {
                         key={product.id}
                         role="button"
                         onClick={() => handleRowClick(product.id)}
-                        className="cursor-pointer border-b border-tournament-dark-border/40 text-slate-700 transition hover:bg-slate-50 last:border-b-0 dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
+                        className="cursor-pointer border-b border-slate-200 dark:border-tournament-dark-border text-six-ink transition hover:bg-six-ink/5 last:border-b-0 dark:hover:bg-white/10"
                       >
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <div className="h-12 w-12 overflow-hidden rounded-lg border border-tournament-dark-accent bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
+                            <div className="h-12 w-12 overflow-hidden rounded-lg border border-slate-200 bg-six-ink/5 dark:border-tournament-dark-border dark:bg-white/5">
                               {imageSrc ? (
                                 <Image
                                   src={imageSrc}
@@ -249,12 +256,12 @@ export const AdminProductsList = ({ products, onDeleted }: Props) => {
                                   unoptimized
                                 />
                               ) : (
-                                <span className="flex h-full w-full items-center justify-center text-xs text-slate-400">
+                                <span className="flex h-full w-full items-center justify-center text-xs text-six-mut">
                                   Sin imagen
                                 </span>
                               )}
                             </div>
-                            <span className="font-semibold text-slate-900 dark:text-white">
+                            <span className="font-semibold text-six-ink">
                               {product.name}
                             </span>
                           </div>
@@ -272,7 +279,7 @@ export const AdminProductsList = ({ products, onDeleted }: Props) => {
                                 ? "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:ring-amber-500/30"
                                 : product.show
                                   ? "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 dark:ring-emerald-500/30"
-                                : "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-tournament-dark-muted dark:text-slate-300 dark:ring-tournament-dark-border",
+                                  : "bg-six-ink/5 text-six-mut ring-slate-200 dark:bg-white/5 dark:ring-tournament-dark-border",
                             )}
                           >
                             {product.visibility === "HIDDEN"
@@ -312,11 +319,11 @@ export const AdminProductsList = ({ products, onDeleted }: Props) => {
                   key={product.id}
                   role="button"
                   onClick={() => handleRowClick(product.id)}
-                  className="rounded-xl border border-tournament-dark-accent bg-white p-4 shadow-sm transition hover:bg-slate-50 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:hover:bg-tournament-dark-muted"
+                  className="rounded-xl border border-slate-200 bg-six-surface p-4 transition hover:bg-six-ink/5 dark:border-tournament-dark-border dark:hover:bg-white/10"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="h-12 w-12 overflow-hidden rounded-lg border border-tournament-dark-accent bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
+                      <div className="h-12 w-12 overflow-hidden rounded-lg border border-slate-200 bg-six-ink/5 dark:border-tournament-dark-border dark:bg-white/5">
                         {imageSrc ? (
                           <Image
                             src={imageSrc}
@@ -327,18 +334,16 @@ export const AdminProductsList = ({ products, onDeleted }: Props) => {
                             unoptimized
                           />
                         ) : (
-                          <span className="flex h-full w-full items-center justify-center text-xs text-slate-400">
+                          <span className="flex h-full w-full items-center justify-center text-xs text-six-mut">
                             Sin imagen
                           </span>
                         )}
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                        <p className="text-sm font-semibold text-six-ink">
                           {product.name}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          {product.code}
-                        </p>
+                        <p className="text-xs text-six-mut">{product.code}</p>
                       </div>
                     </div>
                     <button
@@ -354,7 +359,7 @@ export const AdminProductsList = ({ products, onDeleted }: Props) => {
                     </button>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                  <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-six-mut">
                     <span>{product.releaseDate}</span>
                     <span>Índice: {product.index}</span>
                     <span>

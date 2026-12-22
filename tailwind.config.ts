@@ -48,6 +48,10 @@ export default {
           from: { transform: "translateX(104%)" },
           to: { transform: "none" },
         },
+        "admin-grow": {
+          from: { transform: "scaleX(0)" },
+          to: { transform: "none" },
+        },
         "six-veil": {
           from: { opacity: "0" },
           to: { opacity: "1" },
@@ -69,6 +73,7 @@ export default {
         "six-pop": "six-pop .6s cubic-bezier(.3,1.4,.5,1) both",
         "six-wipe": "six-wipe .7s cubic-bezier(.2,.9,.2,1) both",
         "six-panel": "six-panel .5s cubic-bezier(.2,.9,.2,1) both",
+        "admin-grow": "admin-grow .8s cubic-bezier(.2,.9,.2,1) both",
         "six-veil": "six-veil .25s ease-out both",
         "six-turn": "spin 90s linear infinite",
         "six-kenburns": "six-kenburns 26s ease-in-out infinite alternate",

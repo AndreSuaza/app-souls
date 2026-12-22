@@ -558,22 +558,22 @@ export const RoundHistoryCard = ({ round, tournament, players }: Props) => {
       maxVisibleMatches={4}
       classNames={{
         container:
-          "bg-white dark:bg-tournament-dark-surface border border-tournament-dark-accent dark:border-tournament-dark-border",
-        title: "text-slate-900 dark:text-white",
-        metaText: "text-slate-500 dark:text-slate-400",
+          "bg-six-surface border border-slate-200 dark:border-tournament-dark-border",
+        title: "text-six-ink",
+        metaText: "text-six-mut",
         divider: "border-slate-200 dark:border-tournament-dark-border",
         matchDivider: "border-slate-200 dark:border-tournament-dark-border",
         expandButton:
-          "border-slate-200 text-slate-600 dark:border-tournament-dark-border dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-tournament-dark-muted",
+          "border-slate-200 text-six-mut dark:border-tournament-dark-border hover:bg-six-ink/10 dark:hover:bg-white/10",
         showAllButton:
-          "text-purple-600 hover:text-purple-600/80 dark:text-purple-600 dark:hover:text-purple-600/80",
+          "text-six-vio hover:text-six-vio/80",
       }}
       matchCardClassNames={{
-        container: "bg-white dark:bg-tournament-dark-surface",
+        container: "bg-six-surface",
         tableBadge:
-          "bg-slate-100 text-slate-700 dark:bg-tournament-dark-muted dark:text-slate-200",
-        tableText: "text-slate-700 dark:text-slate-200",
-        byeText: "text-slate-400 dark:text-slate-500",
+          "bg-six-ink/5 text-six-ink dark:bg-white/5",
+        tableText: "text-six-ink",
+        byeText: "text-six-mut",
         byeImage: "border-slate-200 dark:border-tournament-dark-border",
       }}
       headerActions={
@@ -582,7 +582,7 @@ export const RoundHistoryCard = ({ round, tournament, players }: Props) => {
             <button
               onClick={handlePrintRound}
               title="Imprimir ronda"
-              className="p-1 text-sm rounded border border-slate-200 text-slate-600 transition hover:border-purple-300 hover:text-purple-600 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-purple-300"
+              className="p-1 text-sm rounded border border-slate-200 text-six-mut transition hover:border-six-vio hover:text-six-vio dark:border-tournament-dark-border"
             >
               <IoPrintOutline />
             </button>
@@ -592,7 +592,7 @@ export const RoundHistoryCard = ({ round, tournament, players }: Props) => {
             <button
               onClick={handleEdit}
               title="Editar ronda"
-              className="p-1 text-sm rounded bg-purple-600 text-white hover:bg-purple-600/90"
+              className="p-1 text-sm rounded bg-six-vio text-white hover:bg-six-vio/90"
             >
               <IoPencil />
             </button>

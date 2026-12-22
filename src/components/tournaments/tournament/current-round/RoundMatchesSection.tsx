@@ -21,7 +21,7 @@ export const RoundMatchesSection = () => {
 
   if (!currentRound) {
     return (
-      <div className="rounded-xl border border-tournament-dark-accent bg-white p-6 text-center text-slate-500 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-300">
+      <div className="rounded-xl border border-slate-200 bg-six-surface p-6 text-center text-six-mut dark:border-tournament-dark-border">
         Aún no se ha generado la ronda
       </div>
     );
@@ -30,17 +30,17 @@ export const RoundMatchesSection = () => {
   return (
     <div className="flex flex-col gap-4">
       {/* Título */}
-      <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+      <h3 className="text-lg font-semibold text-six-ink">
         Emparejamientos
       </h3>
       {visibleMatches.length !== orderedMatches.length && (
-        <p className="text-sm text-slate-500 dark:text-slate-300">
+        <p className="text-sm text-six-mut">
           Los BYEs avanzan automáticamente y no requieren mesa.
         </p>
       )}
 
       {/* Encabezados */}
-      <div className="hidden md:grid grid-cols-[72px_1fr_220px_1fr_72px] text-xs font-semibold text-slate-500 dark:text-slate-400 px-4">
+      <div className="hidden md:grid grid-cols-[72px_1fr_220px_1fr_72px] text-xs font-semibold text-six-mut px-4">
         <span className="text-left">Mesa</span>
         <span className="text-left">Jugador 1</span>
         <span className="text-center">Resultado</span>
@@ -60,11 +60,11 @@ export const RoundMatchesSection = () => {
             allowDraw={!isBracketStage(currentRound.stage)}
             classNames={{
               container:
-                "bg-white border-tournament-dark-accent dark:bg-tournament-dark-surface",
+                "bg-six-surface border-slate-200 dark:border-tournament-dark-border",
               tableBadge:
-                "bg-slate-100 text-slate-700 dark:bg-tournament-dark-muted dark:text-slate-200",
-              tableText: "text-slate-700 dark:text-slate-200",
-              byeText: "text-slate-400 dark:text-slate-500",
+                "bg-six-ink/5 text-six-ink dark:bg-white/5",
+              tableText: "text-six-ink",
+              byeText: "text-six-mut",
               byeImage: "border-slate-200 dark:border-tournament-dark-border",
             }}
           />

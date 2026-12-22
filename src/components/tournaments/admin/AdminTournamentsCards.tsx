@@ -42,18 +42,18 @@ export const AdminTournamentsCards = ({
             key={tournament.id}
             onClick={() => onSelect(tournament.id, tournament.status)}
             className={clsx(
-              "rounded-xl border border-tournament-dark-accent dark:border-tournament-dark-border p-4 transition-colors",
+              "rounded-xl border border-slate-200 dark:border-tournament-dark-border p-4 transition-colors",
               classNames?.card ??
                 (isDisabled
-                  ? "bg-slate-50 text-slate-400 dark:bg-tournament-dark-muted-strong dark:text-slate-500"
-                  : "bg-white dark:bg-tournament-dark-surface cursor-pointer hover:bg-slate-50 dark:hover:bg-tournament-dark-muted")
+                  ? "bg-six-ink/5 text-six-mut dark:bg-white/5"
+                  : "bg-six-surface cursor-pointer hover:bg-six-ink/5 dark:hover:bg-white/10")
             )}
           >
             <div className="flex items-center justify-between">
               <p
                 className={clsx(
                   "text-sm font-semibold",
-                  classNames?.title ?? "text-slate-900 dark:text-white"
+                  classNames?.title ?? "text-six-ink"
                 )}
               >
                 {tournament.title}
@@ -71,14 +71,14 @@ export const AdminTournamentsCards = ({
             <div
               className={clsx(
                 "mt-2 flex items-center justify-between text-xs",
-                classNames?.metaRow ?? "text-slate-500 dark:text-slate-400"
+                classNames?.metaRow ?? "text-six-mut"
               )}
             >
               <span
                 className={clsx(
                   "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset",
                   classNames?.dateBadge ??
-                    "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-tournament-dark-muted dark:text-slate-200 dark:ring-tournament-dark-accent"
+                    "bg-six-ink/5 text-six-ink ring-slate-200 dark:bg-white/5 dark:ring-tournament-dark-border"
                 )}
               >
                 {formatDate(tournament.date)}

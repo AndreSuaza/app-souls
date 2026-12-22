@@ -125,7 +125,7 @@ export const BattlePassPhysicalRewardsExport = ({
         disabled={!battlePassId}
         title={battlePassId ? "Descargar soporte Excel" : "Selecciona un pase primero"}
         className={clsx(
-          "inline-flex items-center justify-center gap-2 rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-bold text-purple-700 transition hover:bg-purple-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-purple-400/30 dark:bg-purple-500/10 dark:text-purple-200 dark:hover:bg-purple-500/20",
+          "inline-flex items-center justify-center gap-2 rounded-lg border border-purple-200 bg-six-vio/10 px-3 py-2 text-xs font-bold text-six-vio transition hover:bg-six-vio/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-purple-400/30 dark:hover:bg-purple-500/20",
           compact && "px-2.5",
           className,
         )}
@@ -138,18 +138,18 @@ export const BattlePassPhysicalRewardsExport = ({
         <Modal
           close={close}
           hideCloseButton
-          className="left-1/2 top-1/2 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-[#4d4354] dark:bg-[#180f21]"
+          className="left-1/2 top-1/2 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 max-h-[90dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-six-surface shadow-2xl dark:border-tournament-dark-border"
         >
           <div>
-            <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-5 dark:border-[#4d4354]">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-5 dark:border-tournament-dark-border">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-purple-600 dark:text-[#ddb7ff]">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-six-vio">
                   Soporte de entregas
                 </p>
-                <h2 className="mt-1 text-xl font-black text-slate-900 dark:text-[#edddf7]">
+                <h2 className="mt-1 text-xl font-bold text-six-ink">
                   Descargar Excel
                 </h2>
-                <p className="mt-1 text-sm text-slate-500 dark:text-[#cfc2d6]">
+                <p className="mt-1 text-sm text-six-mut">
                   {passLabel}
                 </p>
               </div>
@@ -158,7 +158,7 @@ export const BattlePassPhysicalRewardsExport = ({
                 onClick={close}
                 disabled={isDownloading}
                 aria-label="Cerrar modal"
-                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#cfc2d6] dark:hover:bg-[#302639] dark:hover:text-white"
+                className="rounded-lg p-2 text-six-mut transition hover:bg-six-ink/10 hover:text-six-ink disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-white"
               >
                 <IoCloseOutline className="h-5 w-5" />
               </button>
@@ -166,10 +166,10 @@ export const BattlePassPhysicalRewardsExport = ({
 
             <div className="space-y-4 p-5">
               <fieldset className="space-y-2">
-                <legend className="text-sm font-bold text-slate-900 dark:text-[#edddf7]">
+                <legend className="text-sm font-bold text-six-ink">
                   ¿Qué recompensas incluir?
                 </legend>
-                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-purple-300 bg-purple-50 p-3 dark:border-purple-400/40 dark:bg-purple-500/10">
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-six-vio/40 bg-six-vio/10 p-3">
                   <input
                     type="radio"
                     name="battle-pass-export-scope"
@@ -178,15 +178,15 @@ export const BattlePassPhysicalRewardsExport = ({
                     className="mt-0.5 accent-purple-600"
                   />
                   <span>
-                    <span className="block text-sm font-semibold text-slate-900 dark:text-[#edddf7]">
+                    <span className="block text-sm font-semibold text-six-ink">
                       Solo pendientes
                     </span>
-                    <span className="block text-xs text-slate-500 dark:text-[#cfc2d6]">
+                    <span className="block text-xs text-six-mut">
                       Recompensas listas para enviar.
                     </span>
                   </span>
                 </label>
-                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 dark:border-[#4d4354]">
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 dark:border-tournament-dark-border">
                   <input
                     type="radio"
                     name="battle-pass-export-scope"
@@ -195,10 +195,10 @@ export const BattlePassPhysicalRewardsExport = ({
                     className="mt-0.5 accent-purple-600"
                   />
                   <span>
-                    <span className="block text-sm font-semibold text-slate-900 dark:text-[#edddf7]">
+                    <span className="block text-sm font-semibold text-six-ink">
                       Pendientes y entregadas
                     </span>
-                    <span className="block text-xs text-slate-500 dark:text-[#cfc2d6]">
+                    <span className="block text-xs text-six-mut">
                       Incluye el estado de cada recompensa.
                     </span>
                   </span>
@@ -216,7 +216,7 @@ export const BattlePassPhysicalRewardsExport = ({
                   type="button"
                   onClick={close}
                   disabled={isDownloading}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-purple-400 hover:text-purple-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#4d4354] dark:text-[#cfc2d6] dark:hover:text-white"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-six-ink transition hover:border-six-vio hover:text-six-vio disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-white dark:border-tournament-dark-border"
                 >
                   Cancelar
                 </button>
@@ -224,7 +224,7 @@ export const BattlePassPhysicalRewardsExport = ({
                   type="button"
                   onClick={() => void download()}
                   disabled={isDownloading}
-                  className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#7c03d3] dark:hover:bg-[#9d35ed]"
+                  className="inline-flex items-center gap-2 rounded-lg bg-six-vio px-4 py-2 text-sm font-bold text-white transition hover:bg-six-vio/90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <IoDownloadOutline className="h-4 w-4" aria-hidden="true" />
                   {isDownloading ? "Generando..." : "Descargar"}

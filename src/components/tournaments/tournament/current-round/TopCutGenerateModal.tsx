@@ -24,17 +24,17 @@ export const TopCutGenerateModal = ({ open, onClose, onConfirm }: Props) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-2xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
+        className="w-full max-w-lg rounded-2xl border border-slate-200 bg-six-surface p-6 shadow-2xl dark:border-tournament-dark-border"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-amber-600 dark:text-amber-300">
               Top 8
             </p>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold text-six-ink">
               Generar bracket
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-300">
+            <p className="text-sm text-six-mut">
               Se congelara el ranking actual. Los PV extra se asignaran segun
               la posicion final de cada jugador en el bracket.
             </p>
@@ -43,7 +43,7 @@ export const TopCutGenerateModal = ({ open, onClose, onConfirm }: Props) => {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-tournament-dark-accent p-2 text-slate-500 transition hover:text-slate-900 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-white"
+            className="rounded-lg border border-slate-200 p-2 text-six-mut transition hover:text-six-ink dark:border-tournament-dark-border dark:hover:text-white"
             aria-label="Cerrar modal"
           >
             <IoClose size={20} />
@@ -54,9 +54,9 @@ export const TopCutGenerateModal = ({ open, onClose, onConfirm }: Props) => {
           {TOP_CUT_PV_BY_POSITION.map((pv, index) => (
             <div
               key={index}
-              className="rounded-lg border border-tournament-dark-accent bg-slate-50 px-3 py-3 text-center dark:border-tournament-dark-border dark:bg-tournament-dark-muted"
+              className="rounded-lg border border-slate-200 bg-six-ink/5 px-3 py-3 text-center dark:border-tournament-dark-border dark:bg-white/5"
             >
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-six-mut">
                 Puesto {index + 1}
               </p>
               <p className="mt-1 text-lg font-bold text-amber-700 dark:text-amber-200">
@@ -70,7 +70,7 @@ export const TopCutGenerateModal = ({ open, onClose, onConfirm }: Props) => {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-tournament-dark-accent px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:bg-tournament-dark-muted"
+            className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-six-mut transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:hover:bg-white/10"
           >
             Cancelar
           </button>

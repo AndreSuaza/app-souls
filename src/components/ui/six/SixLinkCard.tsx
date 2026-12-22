@@ -86,7 +86,7 @@ export const SixLinkCard = ({
         ) : null}
       </span>
       {description ? (
-        <span className="mt-1 line-clamp-2 block text-sm leading-snug opacity-75">
+        <span className="mt-1 line-clamp-2 text-sm leading-snug opacity-75">
           {description}
         </span>
       ) : null}

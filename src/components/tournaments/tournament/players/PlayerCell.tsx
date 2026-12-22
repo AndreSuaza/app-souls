@@ -30,7 +30,7 @@ export const PlayerCell = ({
         ? "text-red-600 dark:text-red-300"
         : highlight === "yellow"
           ? "text-yellow-600 dark:text-yellow-300"
-          : "text-slate-900 dark:text-white";
+          : "text-six-ink";
 
   const highlightBorder =
     highlight === "blue"
@@ -61,14 +61,14 @@ export const PlayerCell = ({
       <div className="leading-tight max-w-full overflow-hidden">
         <Link
           href={`/perfil/${encodeURIComponent(player.playerNickname)}`}
-          className={`font-semibold transition hover:text-purple-600 dark:hover:text-purple-200 ${highlightText}`}
+          className={`font-semibold transition hover:text-six-vio ${highlightText}`}
           title={`Ver perfil de ${player.playerNickname}`}
         >
           {player.playerNickname}
         </Link>
 
         {(player.name || player.lastname) && (
-          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 max-w-20 sm:max-w-32 md:max-w-full">
+          <p className="text-xs text-six-mut line-clamp-2 max-w-20 sm:max-w-32 md:max-w-full">
             {player.name} {player.lastname}
           </p>
         )}
@@ -80,7 +80,7 @@ export const PlayerCell = ({
           target="_blank"
           rel="noopener noreferrer"
           title="Ver mazo jugado"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition hover:border-purple-300 hover:text-purple-600 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-purple-300"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 text-six-mut transition hover:border-six-vio hover:text-six-vio dark:border-tournament-dark-border"
         >
           <TbCardsFilled className="h-4 w-4" />
         </Link>

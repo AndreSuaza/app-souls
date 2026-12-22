@@ -212,12 +212,12 @@ export default function EditProductPage() {
   if (loading || !product) return null;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
           Editar producto
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-six-mut">
           Actualiza la información del producto seleccionado.
         </p>
       </header>
@@ -236,7 +236,7 @@ export default function EditProductPage() {
               <p role="alert">{renameError}</p>
               <button
                 type="button"
-                className="rounded-lg bg-purple-600 px-3 py-2 text-white"
+                className="rounded-lg bg-six-vio px-3 py-2 text-white"
                 onClick={() => {
                   setRenameError(null);
                   setResumeKey(key => key + 1);

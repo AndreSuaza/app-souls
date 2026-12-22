@@ -80,7 +80,7 @@ const ImportHelpTooltip = ({
         aria-expanded={isOpen}
         onClick={() => setIsOpen((current) => !current)}
         onBlur={() => setIsOpen(false)}
-        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-500 transition hover:bg-purple-100 hover:text-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 dark:text-slate-400 dark:hover:bg-purple-500/15 dark:hover:text-purple-200"
+        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-six-mut transition hover:bg-six-vio/20 hover:text-six-vio focus:outline-none focus:ring-2 focus:ring-six-vio dark:hover:bg-purple-500/15"
       >
         <FiHelpCircle className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -197,24 +197,24 @@ export const AdminCardsExcelImport = () => {
   };
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
           Importar cartas desde Excel
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-six-mut">
           Carga un archivo .xlsx para registrar cartas usando la estructura
           oficial de importación.
         </p>
       </header>
 
-      <article className="space-y-4 rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+      <article className="space-y-4 rounded-2xl border border-slate-200 bg-six-surface p-6 dark:border-tournament-dark-border">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold text-six-ink">
               Estructura esperada
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-six-mut">
               Se usara solamente la primera hoja del archivo. Las columnas deben
               mantener el nombre esperado.
             </p>
@@ -222,7 +222,7 @@ export const AdminCardsExcelImport = () => {
           <a
             href="/admin/cartas/importar-cartas/plantilla"
             download="plantilla-cartas.xlsx"
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-tournament-dark-surface"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-tournament-dark-surface"
           >
             <FiDownload className="h-4 w-4" aria-hidden="true" />
             Descargar plantilla
@@ -231,10 +231,10 @@ export const AdminCardsExcelImport = () => {
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-slate-200 p-4 dark:border-tournament-dark-border">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-semibold uppercase tracking-wide text-six-mut">
               Obligatorias
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-slate-700 dark:text-slate-200">
+            <ul className="mt-2 space-y-1 text-sm text-six-ink">
               {REQUIRED_COLUMNS.map((column) => (
                 <li key={column}>- {column}</li>
               ))}
@@ -242,10 +242,10 @@ export const AdminCardsExcelImport = () => {
           </div>
 
           <div className="rounded-xl border border-slate-200 p-4 dark:border-tournament-dark-border">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-semibold uppercase tracking-wide text-six-mut">
               Opcionales
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-slate-700 dark:text-slate-200">
+            <ul className="mt-2 space-y-1 text-sm text-six-ink">
               {OPTIONAL_COLUMNS.map((column) => (
                 <li key={column}>- {column}</li>
               ))}
@@ -257,7 +257,7 @@ export const AdminCardsExcelImport = () => {
           <div className="flex items-center gap-2">
             <label
               htmlFor="cards-excel-upload"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              className="block text-sm font-medium text-six-ink"
             >
               Archivo Excel (.xlsx)
             </label>
@@ -276,10 +276,10 @@ export const AdminCardsExcelImport = () => {
               setFile(selected);
               setResult(null);
             }}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-100"
+            className="w-full rounded-lg border border-slate-300 bg-six-surface px-3 py-2 text-sm text-six-ink dark:border-tournament-dark-border dark:bg-white/5"
           />
           {file && (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-six-mut">
               Archivo seleccionado:{" "}
               <span className="font-medium">{file.name}</span>
             </p>
@@ -287,7 +287,7 @@ export const AdminCardsExcelImport = () => {
           <div className="flex items-center gap-2">
             <label
               htmlFor="cards-images-zip-upload"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              className="block text-sm font-medium text-six-ink"
             >
               ZIP de imagenes (.zip)
             </label>
@@ -306,10 +306,10 @@ export const AdminCardsExcelImport = () => {
               setImagesZip(selected);
               setResult(null);
             }}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-100"
+            className="w-full rounded-lg border border-slate-300 bg-six-surface px-3 py-2 text-sm text-six-ink dark:border-tournament-dark-border dark:bg-white/5"
           />
           {imagesZip && (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-six-mut">
               ZIP seleccionado:{" "}
               <span className="font-medium">{imagesZip.name}</span>
             </p>
@@ -318,7 +318,7 @@ export const AdminCardsExcelImport = () => {
             type="button"
             onClick={handleImport}
             disabled={!canSubmit}
-            className="inline-flex items-center rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center rounded-lg bg-six-vio px-4 py-2 text-sm font-semibold text-white transition hover:bg-six-vio/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isProcessing || isPending ? "Importando..." : "Importar cartas"}
           </button>
@@ -332,9 +332,9 @@ export const AdminCardsExcelImport = () => {
       </article>
 
       {result && (
-        <article className="space-y-4 rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+        <article className="space-y-4 rounded-2xl border border-slate-200 bg-six-surface p-6 dark:border-tournament-dark-border">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-lg font-semibold text-six-ink">
               Resultado de importación
             </h2>
             <span
@@ -348,64 +348,64 @@ export const AdminCardsExcelImport = () => {
             </span>
           </div>
 
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-sm text-six-mut">
             {result.message}
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border">
-              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="text-xs uppercase tracking-wide text-six-mut">
                 Filas leidas
               </p>
-              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
+              <p className="mt-1 text-xl font-semibold text-six-ink">
                 {result.summary.rowsRead}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border">
-              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="text-xs uppercase tracking-wide text-six-mut">
                 Filas validas
               </p>
-              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
+              <p className="mt-1 text-xl font-semibold text-six-ink">
                 {result.summary.validRows}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border">
-              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="text-xs uppercase tracking-wide text-six-mut">
                 Insertadas
               </p>
-              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
+              <p className="mt-1 text-xl font-semibold text-six-ink">
                 {result.summary.insertedRows}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border">
-              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="text-xs uppercase tracking-wide text-six-mut">
                 Invalidas
               </p>
-              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
+              <p className="mt-1 text-xl font-semibold text-six-ink">
                 {result.summary.invalidRows}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border">
-              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="text-xs uppercase tracking-wide text-six-mut">
                 Imagenes leidas
               </p>
-              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
+              <p className="mt-1 text-xl font-semibold text-six-ink">
                 {result.summary.imagesRead}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border">
-              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="text-xs uppercase tracking-wide text-six-mut">
                 Imagenes OK
               </p>
-              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
+              <p className="mt-1 text-xl font-semibold text-six-ink">
                 {result.summary.matchedImages}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border">
-              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="text-xs uppercase tracking-wide text-six-mut">
                 Subidas R2
               </p>
-              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
+              <p className="mt-1 text-xl font-semibold text-six-ink">
                 {result.summary.uploadedImages}
               </p>
             </div>
@@ -435,47 +435,47 @@ export const AdminCardsExcelImport = () => {
 
           {result.importedCards.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+              <h3 className="text-sm font-semibold text-six-ink">
                 Cartas importadas
               </h3>
 
               <div className="max-h-96 overflow-auto rounded-xl border border-slate-200 dark:border-tournament-dark-border">
                 <table className="min-w-full divide-y divide-slate-200 text-sm dark:divide-tournament-dark-border">
-                  <thead className="bg-slate-50 dark:bg-tournament-dark-muted">
+                  <thead className="bg-six-ink/5 dark:bg-white/5">
                     <tr>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         Code
                       </th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         IDD
                       </th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         Carta
                       </th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         Producto
                       </th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         R2
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-tournament-dark-border">
+                  <tbody className="divide-y divide-slate-200 dark:divide-tournament-dark-border">
                     {result.importedCards.map((card) => (
                       <tr key={`${card.code}-${card.idd}`}>
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {card.code}
                         </td>
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {card.idd}
                         </td>
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {card.name}
                         </td>
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {card.product}
                         </td>
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {card.imageKey}
                         </td>
                       </tr>
@@ -488,43 +488,43 @@ export const AdminCardsExcelImport = () => {
 
           {result.invalidRows.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+              <h3 className="text-sm font-semibold text-six-ink">
                 Filas invalidas
               </h3>
 
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-tournament-dark-border">
                 <table className="min-w-full divide-y divide-slate-200 text-sm dark:divide-tournament-dark-border">
-                  <thead className="bg-slate-50 dark:bg-tournament-dark-muted">
+                  <thead className="bg-six-ink/5 dark:bg-white/5">
                     <tr>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         Fila
                       </th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         Code generado
                       </th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         Carta
                       </th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         Motivos
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-tournament-dark-border">
+                  <tbody className="divide-y divide-slate-200 dark:divide-tournament-dark-border">
                     {result.invalidRows.map((invalidRow) => (
                       <tr
                         key={`${invalidRow.rowNumber}-${invalidRow.name ?? "row"}`}
                       >
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {invalidRow.rowNumber}
                         </td>
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {invalidRow.generatedCode ?? "-"}
                         </td>
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {invalidRow.name ?? "-"}
                         </td>
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {invalidRow.reasons.join(" | ")}
                         </td>
                       </tr>

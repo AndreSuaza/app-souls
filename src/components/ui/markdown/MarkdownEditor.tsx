@@ -235,13 +235,13 @@ export const MarkdownEditor = ({
         autolink: false,
         HTMLAttributes: {
           class:
-            "text-purple-600 underline decoration-purple-300 dark:text-purple-300",
+            "text-six-vio underline decoration-purple-300",
         },
       }),
       CardImageExtension.configure({
         HTMLAttributes: {
           class:
-            "my-2 inline-block h-auto max-w-full rounded-lg border border-slate-200 shadow-sm dark:border-tournament-dark-border",
+            "my-2 inline-block h-auto max-w-full rounded-lg border border-slate-200 dark:border-tournament-dark-border",
         },
       }),
       Markdown,
@@ -251,7 +251,7 @@ export const MarkdownEditor = ({
     editorProps: {
       attributes: {
         class:
-          "min-h-[220px] w-full max-w-full break-words whitespace-pre-wrap outline-none text-sm leading-relaxed text-slate-700 dark:text-slate-200" +
+          "min-h-[220px] w-full max-w-full break-words whitespace-pre-wrap outline-none focus-visible:outline-none text-sm leading-relaxed text-six-ink" +
           " space-y-3 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:text-xl [&_h2]:font-bold" +
           " [&_h3]:text-lg [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5" +
           " [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:my-1 [&_a]:font-semibold" +
@@ -810,16 +810,16 @@ export const MarkdownEditor = ({
 
   const toolbarButtonClass = (active = false) =>
     clsx(
-      "inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-purple-600 dark:text-slate-300 dark:hover:bg-tournament-dark-muted dark:hover:text-purple-300",
+      "inline-flex h-9 w-9 items-center justify-center rounded-md text-six-mut transition hover:bg-six-ink/10 hover:text-six-vio dark:hover:bg-white/10",
       active &&
-        "bg-purple-600/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-200",
+        "bg-six-vio/10 text-six-vio dark:bg-purple-500/20",
     );
 
   const dropdownButtonClass = (active = false) =>
     clsx(
-      "inline-flex h-9 items-center gap-1 rounded-md px-2 text-sm text-slate-500 transition hover:bg-slate-100 hover:text-purple-600 dark:text-slate-300 dark:hover:bg-tournament-dark-muted dark:hover:text-purple-300",
+      "inline-flex h-9 items-center gap-1 rounded-md px-2 text-sm text-six-mut transition hover:bg-six-ink/10 hover:text-six-vio dark:hover:bg-white/10",
       active &&
-        "bg-purple-600/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-200",
+        "bg-six-vio/10 text-six-vio dark:bg-purple-500/20",
     );
 
   const textLength = useMemo(
@@ -832,13 +832,13 @@ export const MarkdownEditor = ({
   return (
     <div className="space-y-2">
       {label && (
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+        <label className="block text-sm font-medium text-six-ink">
           {label}
         </label>
       )}
 
-      <div className="rounded-xl border border-tournament-dark-accent bg-white shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-tournament-dark-accent px-3 py-2 dark:border-tournament-dark-border">
+      <div className="rounded-xl border border-slate-200 bg-six-surface dark:border-tournament-dark-border">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 dark:border-tournament-dark-border">
           <div
             className={clsx(
               "flex flex-wrap items-center gap-1",
@@ -862,18 +862,18 @@ export const MarkdownEditor = ({
               </button>
 
               {isHeadingMenuOpen && (
-                <div className="absolute left-0 top-full z-30 mt-2 w-56 rounded-lg border border-tournament-dark-accent bg-white p-2 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+                <div className="absolute left-0 top-full z-30 mt-2 w-56 rounded-lg border border-slate-200 bg-six-surface p-2 shadow-lg dark:border-tournament-dark-border">
                   <button
                     type="button"
                     onClick={() => handleSelectHeading()}
                     className={clsx(
-                      "flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm transition hover:bg-slate-100 dark:hover:bg-tournament-dark-muted",
+                      "flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm transition hover:bg-six-ink/10 dark:hover:bg-white/10",
                       !currentHeadingLevel &&
-                        "bg-purple-600/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-200",
+                        "bg-six-vio/10 text-six-vio dark:bg-purple-500/20",
                     )}
                   >
                     <span>Texto normal</span>
-                    <span className="text-xs text-slate-400 dark:text-slate-500">
+                    <span className="text-xs text-six-mut">
                       Ctrl+Alt+0
                     </span>
                   </button>
@@ -883,9 +883,9 @@ export const MarkdownEditor = ({
                       type="button"
                       onClick={() => handleSelectHeading(level as 1 | 2 | 3)}
                       className={clsx(
-                        "mt-1 flex w-full items-center justify-between rounded-md px-3 py-2 text-left transition hover:bg-slate-100 dark:hover:bg-tournament-dark-muted",
+                        "mt-1 flex w-full items-center justify-between rounded-md px-3 py-2 text-left transition hover:bg-six-ink/10 dark:hover:bg-white/10",
                         currentHeadingLevel === level &&
-                          "bg-purple-600/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-200",
+                          "bg-six-vio/10 text-six-vio dark:bg-purple-500/20",
                       )}
                     >
                       <span
@@ -898,7 +898,7 @@ export const MarkdownEditor = ({
                       >
                         Titulo {level}
                       </span>
-                      <span className="text-xs text-slate-400 dark:text-slate-500">
+                      <span className="text-xs text-six-mut">
                         Ctrl+Alt+{level}
                       </span>
                     </button>
@@ -964,18 +964,18 @@ export const MarkdownEditor = ({
               </button>
 
               {isListMenuOpen && (
-                <div className="absolute left-0 top-full z-30 mt-2 w-56 rounded-lg border border-tournament-dark-accent bg-white p-2 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+                <div className="absolute left-0 top-full z-30 mt-2 w-56 rounded-lg border border-slate-200 bg-six-surface p-2 shadow-lg dark:border-tournament-dark-border">
                   <button
                     type="button"
                     onClick={() => handleSelectList("bullet")}
                     className={clsx(
-                      "flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm transition hover:bg-slate-100 dark:hover:bg-tournament-dark-muted",
+                      "flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm transition hover:bg-six-ink/10 dark:hover:bg-white/10",
                       editor?.isActive("bulletList") &&
-                        "bg-purple-600/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-200",
+                        "bg-six-vio/10 text-six-vio dark:bg-purple-500/20",
                     )}
                   >
                     <span>Lista de viñetas</span>
-                    <span className="text-xs text-slate-400 dark:text-slate-500">
+                    <span className="text-xs text-six-mut">
                       Ctrl+Shift+8
                     </span>
                   </button>
@@ -983,13 +983,13 @@ export const MarkdownEditor = ({
                     type="button"
                     onClick={() => handleSelectList("ordered")}
                     className={clsx(
-                      "mt-1 flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm transition hover:bg-slate-100 dark:hover:bg-tournament-dark-muted",
+                      "mt-1 flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm transition hover:bg-six-ink/10 dark:hover:bg-white/10",
                       editor?.isActive("orderedList") &&
-                        "bg-purple-600/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-200",
+                        "bg-six-vio/10 text-six-vio dark:bg-purple-500/20",
                     )}
                   >
                     <span>Lista numerada</span>
-                    <span className="text-xs text-slate-400 dark:text-slate-500">
+                    <span className="text-xs text-six-mut">
                       Ctrl+Shift+7
                     </span>
                   </button>
@@ -1080,8 +1080,8 @@ export const MarkdownEditor = ({
               className={clsx(
                 "rounded-md px-3 py-1 text-xs font-semibold transition",
                 isPublicPreview
-                  ? "bg-purple-600 text-white hover:bg-purple-700"
-                  : "text-purple-600 hover:bg-purple-50 dark:text-purple-300 dark:hover:bg-purple-500/10",
+                  ? "bg-six-vio text-white hover:bg-six-vio/90"
+                  : "text-six-vio hover:bg-six-vio/10",
                 readOnly && "cursor-not-allowed opacity-60",
               )}
             >
@@ -1091,10 +1091,10 @@ export const MarkdownEditor = ({
         </div>
 
         <div className="p-3">
-          <div className="relative rounded-lg border border-tournament-dark-accent bg-slate-50 p-3 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
+          <div className="relative rounded-lg border border-slate-200 bg-six-ink/5 p-3 transition-colors focus-within:border-six-vio focus-within:ring-1 focus-within:ring-six-vio/30 dark:border-tournament-dark-border dark:bg-white/5 dark:focus-within:border-six-vio">
             {isPublicPreview ? (
               isEmpty ? (
-                <div className="text-sm text-slate-400 dark:text-slate-500">
+                <div className="text-sm text-six-mut">
                   {placeholder ?? "Escribe la descripción del torneo"}
                 </div>
               ) : (
@@ -1107,7 +1107,7 @@ export const MarkdownEditor = ({
             ) : (
               <>
                 {isEmpty && (
-                  <div className="pointer-events-none absolute left-4 top-3 text-sm text-slate-400 dark:text-slate-500">
+                  <div className="pointer-events-none absolute left-4 top-3 text-sm text-six-mut">
                     {placeholder ?? "Escribe la descripción del torneo"}
                   </div>
                 )}
@@ -1123,7 +1123,7 @@ export const MarkdownEditor = ({
               "text-xs",
               error
                 ? "text-red-500 dark:text-red-400"
-                : "text-slate-500 dark:text-slate-400",
+                : "text-six-mut",
             )}
           >
             {error}
@@ -1131,7 +1131,7 @@ export const MarkdownEditor = ({
           {maxLength !== undefined && (
             <span
               className={clsx(
-                "text-slate-500 dark:text-slate-400",
+                "text-six-mut",
                 isOverLimit && "text-red-500 dark:text-red-400",
               )}
             >
@@ -1174,17 +1174,17 @@ export const MarkdownEditor = ({
           className="inset-0 flex items-center justify-center p-4"
           close={() => setIsIndentModalOpen(false)}
         >
-          <div className="w-full max-w-md rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-six-surface p-6 shadow-xl dark:border-tournament-dark-border">
+            <h3 className="text-lg font-semibold text-six-ink">
               Insertar sangria
             </h3>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-six-mut">
               Selecciona el tamano de la sangria para cada lado.
             </p>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-xs font-semibold text-six-mut">
                   Izquierda
                 </label>
                 <select
@@ -1194,7 +1194,7 @@ export const MarkdownEditor = ({
                       event.target.value as "none" | "sm" | "md" | "lg" | "xl",
                     )
                   }
-                  className="w-full rounded-lg border border-tournament-dark-accent bg-white p-2 text-sm text-slate-700 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200"
+                  className="w-full rounded-lg border border-slate-200 bg-six-surface p-2 text-sm text-six-ink focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/30 dark:border-tournament-dark-border dark:bg-white/5"
                 >
                   <option value="none">Sin sangria</option>
                   <option value="sm">Pequeña</option>
@@ -1204,7 +1204,7 @@ export const MarkdownEditor = ({
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-xs font-semibold text-six-mut">
                   Derecha
                 </label>
                 <select
@@ -1214,7 +1214,7 @@ export const MarkdownEditor = ({
                       event.target.value as "none" | "sm" | "md" | "lg" | "xl",
                     )
                   }
-                  className="w-full rounded-lg border border-tournament-dark-accent bg-white p-2 text-sm text-slate-700 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200"
+                  className="w-full rounded-lg border border-slate-200 bg-six-surface p-2 text-sm text-six-ink focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/30 dark:border-tournament-dark-border dark:bg-white/5"
                 >
                   <option value="none">Sin sangria</option>
                   <option value="sm">Pequeña</option>
@@ -1225,7 +1225,7 @@ export const MarkdownEditor = ({
               </div>
             </div>
 
-            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-3 text-xs text-six-mut">
               Si tienes texto seleccionado, se usara dentro del bloque.
             </p>
 
@@ -1233,14 +1233,14 @@ export const MarkdownEditor = ({
               <button
                 type="button"
                 onClick={() => setIsIndentModalOpen(false)}
-                className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+                className="rounded-lg border border-slate-200 bg-six-ink/5 px-4 py-2 text-sm font-semibold text-six-mut transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={handleInsertIndent}
-                className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:bg-purple-700"
+                className="rounded-lg bg-six-vio px-4 py-2 text-sm font-semibold text-white transition hover:bg-six-vio/90"
               >
                 Insertar sangria
               </button>
@@ -1254,27 +1254,27 @@ export const MarkdownEditor = ({
           className="inset-0 flex items-center justify-center p-4"
           close={() => setIsCardBlockModalOpen(false)}
         >
-          <div className="w-full max-w-md rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-six-surface p-6 shadow-xl dark:border-tournament-dark-border">
+            <h3 className="text-lg font-semibold text-six-ink">
               Insertar tarjeta
             </h3>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-six-mut">
               El titulo es opcional y se mostrara encima de la tarjeta.
             </p>
 
             <div className="mt-4 space-y-2">
-              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <label className="text-xs font-semibold text-six-mut">
                 Titulo (opcional)
               </label>
               <input
                 value={cardBlockTitle}
                 onChange={(event) => setCardBlockTitle(event.target.value)}
                 placeholder="Ej: Aviso importante"
-                className="w-full rounded-lg border border-tournament-dark-accent bg-white p-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:placeholder:text-slate-500"
+                className="w-full rounded-lg border border-slate-200 bg-six-surface p-2 text-sm text-six-ink placeholder:text-six-mut/70 focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/30 dark:border-tournament-dark-border dark:bg-white/5"
               />
             </div>
 
-            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-3 text-xs text-six-mut">
               Si tienes texto seleccionado, se usara como contenido.
             </p>
 
@@ -1282,14 +1282,14 @@ export const MarkdownEditor = ({
               <button
                 type="button"
                 onClick={() => setIsCardBlockModalOpen(false)}
-                className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+                className="rounded-lg border border-slate-200 bg-six-ink/5 px-4 py-2 text-sm font-semibold text-six-mut transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={handleInsertCardBlock}
-                className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:bg-purple-700"
+                className="rounded-lg bg-six-vio px-4 py-2 text-sm font-semibold text-white transition hover:bg-six-vio/90"
               >
                 Insertar tarjeta
               </button>
@@ -1303,8 +1303,8 @@ export const MarkdownEditor = ({
           className="inset-0 flex items-center justify-center p-4"
           close={() => setIsLinkModalOpen(false)}
         >
-          <div className="w-full max-w-lg rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-six-surface p-6 shadow-xl dark:border-tournament-dark-border">
+            <h3 className="text-lg font-semibold text-six-ink">
               Insertar link
             </h3>
             <div className="mt-4 space-y-3">
@@ -1312,27 +1312,27 @@ export const MarkdownEditor = ({
                 value={linkText}
                 onChange={(event) => setLinkText(event.target.value)}
                 placeholder="Texto del link"
-                className="w-full rounded-lg border border-tournament-dark-accent bg-white p-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white dark:placeholder:text-slate-500"
+                className="w-full rounded-lg border border-slate-200 bg-six-surface p-2 text-sm text-six-ink placeholder:text-six-mut/70 focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/30 dark:border-tournament-dark-border"
               />
               <input
                 value={linkUrl}
                 onChange={(event) => setLinkUrl(event.target.value)}
                 placeholder="https://"
-                className="w-full rounded-lg border border-tournament-dark-accent bg-white p-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white dark:placeholder:text-slate-500"
+                className="w-full rounded-lg border border-slate-200 bg-six-surface p-2 text-sm text-six-ink placeholder:text-six-mut/70 focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/30 dark:border-tournament-dark-border"
               />
             </div>
             <div className="mt-6 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setIsLinkModalOpen(false)}
-                className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+                className="rounded-lg border border-slate-200 bg-six-ink/5 px-4 py-2 text-sm font-semibold text-six-mut transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={handleInsertLink}
-                className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:bg-purple-700"
+                className="rounded-lg bg-six-vio px-4 py-2 text-sm font-semibold text-white transition hover:bg-six-vio/90"
               >
                 Insertar link
               </button>

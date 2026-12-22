@@ -4,10 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { IoAddCircleOutline, IoTrashOutline } from "react-icons/io5";
-import { PaginationLine } from "@/components/ui";
+import { PaginationLine } from "@/components/ui/pagination/paginationLine";
 import { deleteDeckAction } from "@/actions";
 import { useAlertConfirmationStore, useToastStore, useUIStore } from "@/store";
 import type { AdminDeckListItem } from "@/interfaces";
+import clsx from "clsx";
+import { adminCardClass } from "@/components/admin/ui/admin-styles";
 import { AdminDecksSearch } from "./AdminDecksSearch";
 
 type Props = {
@@ -105,32 +107,39 @@ export const AdminDecksList = ({ decks, onDeleted }: Props) => {
   };
 
   return (
-    <div className="space-y-6">
-      <AdminDecksSearch
-        query={inputValue}
-        totalCount={filtered.length}
-        onChange={setInputValue}
-        action={
-          <Link
-            href="/admin/mazos/laboratorio"
-            className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:bg-purple-700"
-          >
-            <IoAddCircleOutline className="h-4 w-4" />
-            Crear mazo
-          </Link>
-        }
-      />
+    <div className="space-y-4">
+      <div
+        className={clsx(
+          adminCardClass,
+          "flex flex-wrap items-center gap-2 rounded-xl p-1.5",
+        )}
+      >
+        <AdminDecksSearch
+          query={inputValue}
+          totalCount={filtered.length}
+          onChange={setInputValue}
+          action={
+            <Link
+              href="/admin/mazos/laboratorio"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-six-vio px-3 text-sm font-semibold text-white transition hover:bg-six-vio/90"
+            >
+              <IoAddCircleOutline className="h-4 w-4" />
+              Crear mazo
+            </Link>
+          }
+        />
+      </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-tournament-dark-accent bg-white p-6 text-center text-sm text-slate-500 dark:border-tournament-dark-accent dark:bg-tournament-dark-surface dark:text-slate-300">
+        <div className="rounded-xl border border-dashed border-slate-200 bg-six-surface p-6 text-center text-sm text-six-mut dark:border-tournament-dark-border">
           No hay mazos para mostrar.
         </div>
       ) : (
         <>
-          <div className="hidden md:block rounded-xl border border-tournament-dark-accent bg-white shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface overflow-hidden">
+          <div className="hidden md:block rounded-2xl border border-slate-200 bg-six-surface dark:border-tournament-dark-border overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-tournament-dark-border/60 text-xs uppercase text-slate-500 dark:text-slate-400">
+                <thead className="border-b border-slate-200 bg-six-paper font-label text-[11px] uppercase tracking-[0.08em] text-six-mut dark:border-tournament-dark-border">
                   <tr>
                     <th className="px-4 py-3">Mazo</th>
                     <th className="px-4 py-3">Arquetipo</th>
@@ -146,13 +155,13 @@ export const AdminDecksList = ({ decks, onDeleted }: Props) => {
                       key={deck.id}
                       role="button"
                       onClick={() => handleRowClick(deck.id)}
-                      className="cursor-pointer border-b border-tournament-dark-border/40 text-slate-700 transition hover:bg-slate-50 last:border-b-0 dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
+                      className="cursor-pointer border-b border-slate-200 dark:border-tournament-dark-border text-six-ink transition hover:bg-six-ink/5 last:border-b-0 dark:hover:bg-white/10"
                     >
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-slate-900 dark:text-white">
+                        <div className="font-semibold text-six-ink">
                           {deck.name}
                         </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400">
+                        <div className="text-xs text-six-mut">
                           {deck.userNickname ?? "Sin usuario"}
                         </div>
                       </td>
@@ -192,14 +201,14 @@ export const AdminDecksList = ({ decks, onDeleted }: Props) => {
                 key={deck.id}
                 role="button"
                 onClick={() => handleRowClick(deck.id)}
-                className="rounded-xl border border-tournament-dark-accent bg-white p-4 shadow-sm transition hover:bg-slate-50 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:hover:bg-tournament-dark-muted"
+                className="rounded-xl border border-slate-200 bg-six-surface p-4 transition hover:bg-six-ink/5 dark:border-tournament-dark-border dark:hover:bg-white/10"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                    <p className="text-sm font-semibold text-six-ink">
                       {deck.name}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-six-mut">
                       {deck.archetypeName ?? "Sin arquetipo"}
                     </p>
                   </div>
@@ -216,7 +225,7 @@ export const AdminDecksList = ({ decks, onDeleted }: Props) => {
                   </button>
                 </div>
 
-                <div className="mt-3 space-y-1 text-xs text-slate-500 dark:text-slate-400">
+                <div className="mt-3 space-y-1 text-xs text-six-mut">
                   <p>Autor: {deck.authorName ?? "Sin autor"}</p>
                   <p>Cartas: {deck.cardsNumber}</p>
                   <p>

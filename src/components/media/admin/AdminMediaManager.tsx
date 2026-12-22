@@ -284,10 +284,10 @@ export const AdminMediaManager = ({
     <div className="space-y-6">
       {showHeader && (
         <header className="space-y-2">
-          <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-semibold text-six-ink">
             Administración de medios
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-six-mut">
             Gestiona las imágenes almacenadas en R2 para cada sección del
             proyecto.
           </p>
@@ -296,7 +296,7 @@ export const AdminMediaManager = ({
 
       <div className="space-y-0 overflow-hidden rounded-tr-2xl">
         {showGroupTabs && (
-          <div className="flex flex-wrap items-end gap-2 border-b border-tournament-dark-accent dark:border-tournament-dark-border">
+          <div className="flex flex-wrap items-end gap-2 border-b border-slate-200 dark:border-tournament-dark-border">
             {MEDIA_GROUPS.map((group) => {
               const isActive = activeGroup === group.id;
               return (
@@ -307,8 +307,8 @@ export const AdminMediaManager = ({
                   className={clsx(
                     "relative -mb-px inline-flex items-center gap-2 rounded-t-xl border border-b-0 px-4 py-2 text-sm font-semibold transition",
                     isActive
-                      ? "border-purple-500 bg-white text-purple-700 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-purple-200"
-                      : "border-tournament-dark-accent bg-slate-100 text-slate-500 hover:border-purple-400 hover:text-slate-700 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-300 dark:hover:bg-tournament-dark-muted-strong dark:hover:text-purple-100",
+                      ? "border-six-vio bg-six-surface text-six-vio dark:border-tournament-dark-border"
+                      : "border-slate-200 bg-six-ink/5 text-six-mut hover:border-six-vio hover:text-six-ink dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10",
                   )}
                 >
                   {groupIcons[group.id] ?? <IoImagesOutline className="h-4 w-4" />}
@@ -337,8 +337,8 @@ export const AdminMediaManager = ({
                   className={clsx(
                     "rounded-lg border px-4 py-2 text-xs font-semibold uppercase tracking-wide transition",
                     activeSection === section
-                      ? "border-purple-500 bg-purple-100 text-purple-700 dark:bg-purple-600/20 dark:text-purple-200"
-                      : "border-tournament-dark-accent bg-white text-slate-600 hover:border-purple-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-200",
+                      ? "border-six-vio bg-six-vio/10 text-six-vio dark:bg-six-vio/20"
+                      : "border-slate-200 bg-six-surface text-six-mut hover:border-six-vio dark:border-tournament-dark-border",
                   )}
                 >
                   {MEDIA_SECTION_CONFIG[section].label}
@@ -349,20 +349,20 @@ export const AdminMediaManager = ({
           <>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-600/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-200">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-six-vio/10 text-six-vio">
                     <IoImagesOutline size={20} />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                    <p className="text-sm font-semibold text-six-ink">
                       {sectionConfig.label}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-six-mut">
                       Limite de carga: {sectionConfig.maxSizeMb}MB
                     </p>
                   </div>
                 </div>
                 {sectionConfig.allowUpload && (
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-purple-500 bg-purple-600 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-purple-700">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-six-vio bg-six-vio px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-six-vio/90">
                     <IoCloudUploadOutline size={16} />
                     Subir nueva
                     <input
@@ -383,7 +383,7 @@ export const AdminMediaManager = ({
               </div>
 
               {!sectionConfig.allowUpload && !sectionConfig.allowDelete && (
-                <div className="rounded-xl border border-dashed border-tournament-dark-accent bg-slate-50 p-6 text-center text-sm text-slate-500 dark:border-tournament-dark-border dark:bg-tournament-dark-muted-strong dark:text-slate-300">
+                <div className="rounded-xl border border-dashed border-slate-200 bg-six-ink/5 p-6 text-center text-sm text-six-mut dark:border-tournament-dark-border dark:bg-white/5">
                   Esta sección está disponible para futura carga de imágenes.
                 </div>
               )}
@@ -391,16 +391,16 @@ export const AdminMediaManager = ({
               {(sectionConfig.allowUpload || sectionConfig.allowDelete) && (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex w-full max-w-sm items-center gap-2 rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
+                    <div className="flex w-full max-w-sm items-center gap-2 rounded-lg border border-slate-200 bg-six-surface px-3 py-2 dark:border-tournament-dark-border dark:bg-white/5">
                       <input
                         type="text"
                         placeholder="Buscar por nombre de archivo"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400 dark:text-slate-200 dark:placeholder:text-slate-500"
+                        className="w-full bg-transparent text-sm text-six-ink outline-none focus-visible:outline-none placeholder:text-six-mut/70"
                       />
                     </div>
-                    <span className="text-xs text-slate-400 dark:text-slate-500">
+                    <span className="text-xs text-six-mut">
                       {filteredImages.length} resultados
                     </span>
                   </div>
@@ -411,9 +411,9 @@ export const AdminMediaManager = ({
                     </div>
                   )}
 
-                  <div className="relative max-h-[520px] min-h-[280px] overflow-y-auto rounded-lg border border-dashed border-tournament-dark-accent bg-slate-50 p-4 dark:border-tournament-dark-border dark:bg-tournament-dark-muted-strong">
+                  <div className="relative max-h-[520px] min-h-[280px] overflow-y-auto rounded-lg border border-dashed border-slate-200 bg-six-ink/5 p-4 dark:border-tournament-dark-border dark:bg-white/5">
                     {loading ? (
-                      <div className="flex h-full min-h-[280px] items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+                      <div className="flex h-full min-h-[280px] items-center justify-center text-sm text-six-mut">
                         Cargando imágenes...
                       </div>
                     ) : (
@@ -423,12 +423,12 @@ export const AdminMediaManager = ({
                           return (
                             <div
                               key={url}
-                              className="relative flex flex-col overflow-hidden rounded-lg border border-transparent bg-white shadow-sm transition hover:border-purple-400 dark:bg-tournament-dark-surface"
+                              className="relative flex flex-col overflow-hidden rounded-lg border border-transparent bg-six-surface transition hover:border-six-vio"
                             >
                               <button
                                 type="button"
                                 onClick={() => handleOpenPreview(url)}
-                                className="relative flex h-36 items-center justify-center bg-slate-100 dark:bg-tournament-dark-muted"
+                                className="relative flex h-36 items-center justify-center bg-six-ink/5 dark:bg-white/5"
                                 title="Ver imagen"
                               >
                                 <Image
@@ -440,7 +440,7 @@ export const AdminMediaManager = ({
                                 />
                               </button>
                               <div className="flex items-center gap-2 p-3">
-                                <span className="truncate text-xs text-slate-500 dark:text-slate-400">
+                                <span className="truncate text-xs text-six-mut">
                                   {getFileLabel(url)}
                                 </span>
                               </div>
@@ -459,7 +459,7 @@ export const AdminMediaManager = ({
                         })}
 
                         {filteredImages.length === 0 && !loading && (
-                          <div className="col-span-full flex items-center justify-center py-12 text-sm text-slate-500 dark:text-slate-400">
+                          <div className="col-span-full flex items-center justify-center py-12 text-sm text-six-mut">
                             No hay imágenes disponibles para esta sección.
                           </div>
                         )}
@@ -487,12 +487,12 @@ export const AdminMediaManager = ({
           hideCloseButton
         >
           <div className="relative h-full w-full overflow-hidden border-0 bg-gradient-to-br from-slate-50 via-white to-slate-100 shadow-2xl sm:h-auto sm:max-h-[85vh] sm:w-full sm:max-w-5xl sm:rounded-lg sm:mx-4 sm:my-6 dark:border-2 dark:border-tournament-dark-border dark:from-slate-950 dark:via-tournament-dark-surface dark:to-tournament-dark-bg">
-            <div className="flex items-center justify-between border-b border-purple-600 bg-slate-100/90 px-6 py-4 dark:border-tournament-dark-border dark:bg-slate-950/70">
+            <div className="flex items-center justify-between border-b border-six-vio bg-slate-100/90 px-6 py-4 dark:border-tournament-dark-border dark:bg-slate-950/70">
               <div>
-                <h3 className="text-lg font-semibold text-slate-900 sm:text-xl dark:text-white">
+                <h3 className="text-lg font-semibold text-six-ink sm:text-xl">
                   {sectionConfig.label}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-six-mut">
                   {getFileLabel(previewImage)}
                 </p>
               </div>
@@ -500,7 +500,7 @@ export const AdminMediaManager = ({
                 type="button"
                 aria-label="Cerrar vista previa"
                 onClick={handleClosePreview}
-                className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 bg-white text-slate-600 transition hover:border-purple-400 hover:text-purple-600 dark:border dark:border-tournament-dark-border dark:bg-slate-950/80 dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 bg-six-surface text-six-mut transition hover:border-six-vio hover:text-six-vio dark:border dark:border-tournament-dark-border dark:bg-slate-950/80 dark:hover:bg-white/10"
               >
                 <IoCloseOutline className="h-6 w-6" />
               </button>
@@ -510,7 +510,7 @@ export const AdminMediaManager = ({
               type="button"
               aria-label="Imagen anterior"
               onClick={handlePrevPreview}
-              className="absolute left-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg border border-purple-600 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/90 dark:text-white dark:hover:bg-tournament-dark-muted-hover"
+              className="absolute left-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg border border-six-vio bg-six-surface text-six-ink transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
             >
               <IoChevronBack className="h-6 w-6" />
             </button>
@@ -518,14 +518,14 @@ export const AdminMediaManager = ({
               type="button"
               aria-label="Imagen siguiente"
               onClick={handleNextPreview}
-              className="absolute right-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg border border-purple-600 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/90 dark:text-white dark:hover:bg-tournament-dark-muted-hover"
+              className="absolute right-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg border border-six-vio bg-six-surface text-six-ink transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
             >
               <IoChevronForward className="h-6 w-6" />
             </button>
 
             <div className="grid h-[calc(100vh-72px)] grid-cols-1 overflow-y-auto px-4 pb-6 sm:h-auto sm:max-h-[calc(85vh-72px)]">
               <div className="relative flex flex-col items-center gap-4 py-6">
-                <div className="w-full max-w-3xl overflow-hidden rounded-lg bg-slate-950/80 shadow-lg shadow-gray-300/60 dark:bg-tournament-dark-muted-strong/40 dark:shadow-2xl dark:shadow-white/10">
+                <div className="w-full max-w-3xl overflow-hidden rounded-lg bg-slate-950/80 shadow-lg shadow-gray-300/60 dark:bg-white/5 dark:shadow-2xl dark:shadow-white/10">
                   <Image
                     src={toAssetStorageUrl(previewImage)}
                     alt={getFileLabel(previewImage)}
@@ -534,7 +534,7 @@ export const AdminMediaManager = ({
                     className="block w-full object-contain"
                   />
                 </div>
-                <p className="text-xs text-slate-400 dark:text-slate-500">
+                <p className="text-xs text-six-mut">
                   {previewIndex + 1} / {previewImages.length}
                 </p>
               </div>

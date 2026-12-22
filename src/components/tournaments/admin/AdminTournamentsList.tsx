@@ -9,6 +9,10 @@ import { PublicTournamentsTable } from "@/components/tournaments/public/PublicTo
 import { PaginationLine } from "@/components/ui/pagination/paginationLine";
 import { AdminTournamentsSearch } from "./AdminTournamentsSearch";
 import clsx from "clsx";
+import {
+  adminCardClass,
+  adminFieldClass,
+} from "@/components/admin/ui/admin-styles";
 
 type TournamentStatus = "pending" | "in_progress" | "finished" | "cancelled";
 
@@ -30,13 +34,14 @@ type Props = {
   availableStores?: string[];
 };
 
-const statusOptions: Array<{ value: TournamentStatus | "all"; label: string }> = [
-  { value: "all", label: "Todos" },
-  { value: "pending", label: "Pendiente" },
-  { value: "in_progress", label: "En progreso" },
-  { value: "finished", label: "Finalizado" },
-  { value: "cancelled", label: "Cancelado" },
-];
+const statusOptions: Array<{ value: TournamentStatus | "all"; label: string }> =
+  [
+    { value: "all", label: "Todos" },
+    { value: "pending", label: "Pendiente" },
+    { value: "in_progress", label: "En progreso" },
+    { value: "finished", label: "Finalizado" },
+    { value: "cancelled", label: "Cancelado" },
+  ];
 
 const PAGE_SIZE = 10;
 
@@ -59,7 +64,7 @@ const statusConfig = {
   cancelled: {
     label: "Cancelado",
     className:
-      "bg-slate-200 text-slate-600 ring-slate-300 dark:bg-tournament-dark-muted dark:text-slate-400 dark:ring-tournament-dark-accent",
+      "bg-six-ink/10 text-six-mut ring-slate-300 dark:bg-white/5 dark:ring-tournament-dark-border",
   },
 };
 
@@ -78,7 +83,9 @@ export const AdminTournamentsList = ({
   const prevQueryRef = useRef(query);
   const [tierFilter, setTierFilter] = useState("all");
   const [storeFilter, setStoreFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | TournamentStatus>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | TournamentStatus>(
+    "all",
+  );
   const filtersRef = useRef({
     status: statusFilter,
     tier: tierFilter,
@@ -95,7 +102,7 @@ export const AdminTournamentsList = ({
           .map((t) => t.typeTournamentName)
           .filter(
             (tier): tier is string =>
-              typeof tier === "string" && tier.trim().length > 0
+              typeof tier === "string" && tier.trim().length > 0,
           );
     return Array.from(new Set(values))
       .filter((name) => name.trim().length > 0)
@@ -109,7 +116,7 @@ export const AdminTournamentsList = ({
           .map((t) => t.storeName)
           .filter(
             (store): store is string =>
-              typeof store === "string" && store.trim().length > 0
+              typeof store === "string" && store.trim().length > 0,
           );
     return Array.from(new Set(values))
       .filter((name) => name.trim().length > 0)
@@ -191,7 +198,7 @@ export const AdminTournamentsList = ({
         tierName: tournament.typeTournamentName ?? undefined,
         storeName: tournament.storeName ?? undefined,
       })),
-    [paginated]
+    [paginated],
   );
 
   const handleRowClick = (id: string, status: TournamentStatus) => {
@@ -200,31 +207,37 @@ export const AdminTournamentsList = ({
   };
 
   return (
-    <div className="space-y-6">
-      <AdminTournamentsSearch
-        query={inputValue}
-        totalCount={filtered.length}
-        onChange={setInputValue}
-        action={
-          <Link
-            href="/admin/torneos/crear-torneo"
-            className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:bg-purple-700"
-          >
-            <IoAddCircleOutline className="h-4 w-4" />
-            Crear torneo
-          </Link>
-        }
-      />
-      <div className="flex flex-wrap gap-3">
-        {isAdmin && (
-          <div className="flex flex-1 min-w-[180px] flex-col">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Tier
-            </span>
+    <div className="space-y-4">
+      <div
+        className={clsx(
+          adminCardClass,
+          "flex flex-wrap items-center gap-2 rounded-xl p-1.5",
+        )}
+      >
+        <AdminTournamentsSearch
+          query={inputValue}
+          totalCount={filtered.length}
+          onChange={setInputValue}
+          action={
+            <Link
+              href="/admin/torneos/crear-torneo"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-six-vio px-3 text-sm font-semibold text-white transition hover:bg-six-vio/90"
+            >
+              <IoAddCircleOutline className="h-4 w-4" />
+              Crear torneo
+            </Link>
+          }
+        >
+          {isAdmin && (
             <select
+              aria-label="Tier"
               value={tierFilter}
               onChange={(event) => setTierFilter(event.target.value)}
-              className="mt-1 rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30"
+              className={clsx(
+                adminFieldClass,
+                "min-w-[8rem] flex-1 sm:w-auto sm:max-w-[11rem] sm:flex-none",
+                tierFilter !== "all" && "border-six-vio text-six-vio",
+              )}
             >
               <option value="all">Todos los tiers</option>
               {tierOptions.map((tier) => (
@@ -233,17 +246,17 @@ export const AdminTournamentsList = ({
                 </option>
               ))}
             </select>
-          </div>
-        )}
-        {isAdmin && (
-          <div className="flex flex-1 min-w-[180px] flex-col">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Tienda
-            </span>
+          )}
+          {isAdmin && (
             <select
+              aria-label="Tienda"
               value={storeFilter}
               onChange={(event) => setStoreFilter(event.target.value)}
-              className="mt-1 rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30"
+              className={clsx(
+                adminFieldClass,
+                "min-w-[8rem] flex-1 sm:w-auto sm:max-w-[11rem] sm:flex-none",
+                storeFilter !== "all" && "border-six-vio text-six-vio",
+              )}
             >
               <option value="all">Todas las tiendas</option>
               {storeOptions.map((store) => (
@@ -252,38 +265,30 @@ export const AdminTournamentsList = ({
                 </option>
               ))}
             </select>
-          </div>
-        )}
-        <div
-          className={clsx(
-            "flex flex-1 min-w-[180px] flex-col",
-            !isAdmin && "sm:flex-[0_auto] sm:w-auto"
           )}
-        >
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Estado
-          </span>
           <select
+            aria-label="Estado"
             value={statusFilter}
             onChange={(event) =>
               setStatusFilter(event.target.value as "all" | TournamentStatus)
             }
             className={clsx(
-              "mt-1 rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30",
-              !isAdmin && "sm:flex-[0_auto] sm:w-auto sm:max-w-[260px]"
+              adminFieldClass,
+              "min-w-[8rem] flex-1 sm:w-auto sm:max-w-[11rem] sm:flex-none",
+              statusFilter !== "all" && "border-six-vio text-six-vio",
             )}
           >
             {statusOptions.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {option.value === "all" ? "Todos los estados" : option.label}
               </option>
             ))}
           </select>
-        </div>
+        </AdminTournamentsSearch>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-tournament-dark-accent bg-white p-6 text-center text-sm text-slate-500 dark:border-tournament-dark-accent dark:bg-tournament-dark-surface dark:text-slate-300">
+        <div className="rounded-xl border border-dashed border-slate-200 bg-six-surface p-6 text-center text-sm text-six-mut dark:border-tournament-dark-border">
           No hay torneos para mostrar.
         </div>
       ) : (

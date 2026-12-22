@@ -84,7 +84,7 @@ const TimeBox = ({
         "flex flex-col items-center rounded-lg",
         isOvertime
           ? "bg-red-100/80 dark:bg-red-900/30"
-          : "bg-slate-100 dark:bg-tournament-dark-muted",
+          : "bg-six-ink/5 dark:bg-white/5",
         classNames?.box ??
           (size === "5xl"
             ? "px-14 py-9 min-w-[230px]"
@@ -106,7 +106,7 @@ const TimeBox = ({
         "font-bold leading-none",
         isOvertime
           ? "text-red-700 dark:text-red-300"
-          : "text-slate-900 dark:text-white",
+          : "text-six-ink",
         classNames?.value ??
           (size === "5xl"
             ? "text-7xl md:text-8xl"
@@ -129,7 +129,7 @@ const TimeBox = ({
       className={clsx(
         isOvertime
           ? "text-red-600 dark:text-red-300"
-          : "text-slate-500 dark:text-slate-400",
+          : "text-six-mut",
         classNames?.label ??
           (size === "5xl"
             ? "text-2xl md:text-3xl"
@@ -155,7 +155,7 @@ const TimeBox = ({
 const TimeSeparator = ({ className }: { className?: string }) => (
   <span
     className={clsx(
-      "text-base md:text-lg font-bold text-slate-500 dark:text-slate-400",
+      "text-base md:text-lg font-bold text-six-mut",
       className
     )}
   >

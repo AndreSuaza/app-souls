@@ -729,7 +729,7 @@ export const TopCutBracket = ({
       {isFullscreen && (
         <Modal
           close={() => setIsFullscreen(false)}
-          className="inset-3 flex h-[calc(100vh-1.5rem)] w-[calc(100vw-1.5rem)] items-center justify-center overflow-hidden rounded-xl bg-six-night/95 sm:inset-6 sm:h-[calc(100vh-3rem)] sm:w-[calc(100vw-3rem)]"
+          className="inset-3 flex h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] items-center justify-center overflow-hidden rounded-xl bg-six-night/95 sm:inset-6 sm:h-[calc(100dvh-3rem)] sm:w-[calc(100vw-3rem)]"
         >
           {bracketContent(true)}
         </Modal>

@@ -90,7 +90,7 @@ const FormField = ({
   <div className="space-y-2">
     <label
       htmlFor={htmlFor}
-      className="text-sm font-semibold text-slate-700 dark:text-slate-200"
+      className="text-sm font-semibold text-six-ink"
     >
       {label}
     </label>
@@ -100,7 +100,7 @@ const FormField = ({
 );
 
 const inputClassName =
-  "w-full rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white dark:placeholder:text-slate-500";
+  "w-full rounded-lg border border-slate-200 bg-six-surface px-3 py-2 text-sm text-six-ink placeholder:text-six-mut/70 focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/30 dark:border-tournament-dark-border";
 
 export const EventForm = ({
   initialValues,
@@ -445,7 +445,7 @@ export const EventForm = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 rounded-2xl border border-tournament-dark-accent bg-white p-5 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
+      className="space-y-6 rounded-2xl border border-slate-200 bg-six-surface p-5 dark:border-tournament-dark-border"
     >
       <div className="grid gap-5 lg:grid-cols-2">
         <FormField label="Titulo" htmlFor="event-title" error={errors.title}>
@@ -508,7 +508,7 @@ export const EventForm = ({
             <button
               type="button"
               onClick={() => handleOpenImageModal("banners")}
-              className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+              className="rounded-lg border border-slate-200 bg-six-ink/5 px-4 py-2 text-sm font-semibold text-six-ink transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
             >
               Seleccionar
             </button>
@@ -532,7 +532,7 @@ export const EventForm = ({
             <button
               type="button"
               onClick={() => handleOpenImageModal("cards")}
-              className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+              className="rounded-lg border border-slate-200 bg-six-ink/5 px-4 py-2 text-sm font-semibold text-six-ink transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
             >
               Seleccionar
             </button>
@@ -605,17 +605,17 @@ export const EventForm = ({
             htmlFor="event-store-search"
             error={errors.storeIds ?? errors.storeId}
           >
-            <div className="rounded-lg border border-tournament-dark-accent bg-white p-3 dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+            <div className="rounded-lg border border-slate-200 bg-six-surface p-3 dark:border-tournament-dark-border">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 {selectedStores.length === 0 ? (
-                  <span className="rounded-full border border-dashed border-slate-300 px-3 py-1 text-xs font-semibold text-slate-500 dark:border-tournament-dark-border dark:text-slate-400">
+                  <span className="rounded-full border border-dashed border-slate-300 px-3 py-1 text-xs font-semibold text-six-mut dark:border-tournament-dark-border">
                     Sin tiendas asociadas
                   </span>
                 ) : (
                   selectedStores.map((store) => (
                     <span
                       key={store.id}
-                      className="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700 dark:border-purple-300/30 dark:bg-purple-400/10 dark:text-purple-100"
+                      className="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-50 px-3 py-1 text-xs font-semibold text-six-vio dark:border-purple-300/30 dark:bg-purple-400/10"
                     >
                       {store.name}
                       <button
@@ -627,7 +627,7 @@ export const EventForm = ({
                             ),
                           )
                         }
-                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-purple-700 transition hover:bg-purple-200 dark:text-purple-100 dark:hover:bg-purple-300/20"
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-six-vio transition hover:bg-six-vio/20 dark:hover:bg-purple-300/20"
                         title={`Quitar ${store.name}`}
                       >
                         <IoCloseOutline className="h-3.5 w-3.5" />
@@ -639,7 +639,7 @@ export const EventForm = ({
 
               <div className="flex flex-col gap-2 sm:flex-row">
                 <div className="relative flex-1">
-                  <IoSearchOutline className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                  <IoSearchOutline className="absolute left-3 top-1/2 -translate-y-1/2 text-six-mut" />
                   <input
                     id="event-store-search"
                     type="search"
@@ -654,7 +654,7 @@ export const EventForm = ({
                   onClick={() =>
                     updateSelectedStores(storeOptions.map((store) => store.id))
                   }
-                  className="rounded-lg border border-tournament-dark-accent px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:bg-tournament-dark-muted"
+                  className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-six-mut transition hover:bg-six-ink/5 dark:border-tournament-dark-border dark:hover:bg-white/10"
                 >
                   Seleccionar todas
                 </button>
@@ -662,7 +662,7 @@ export const EventForm = ({
                   <button
                     type="button"
                     onClick={() => updateSelectedStores([])}
-                    className="rounded-lg border border-tournament-dark-accent px-3 py-2 text-xs font-bold text-slate-500 transition hover:bg-slate-50 dark:border-tournament-dark-border dark:text-slate-400 dark:hover:bg-tournament-dark-muted"
+                    className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-six-mut transition hover:bg-six-ink/5 dark:border-tournament-dark-border dark:hover:bg-white/10"
                   >
                     Limpiar
                   </button>
@@ -671,7 +671,7 @@ export const EventForm = ({
 
               <div className="mt-3 max-h-52 space-y-2 overflow-y-auto pr-1">
                 {filteredStoreOptions.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-slate-300 p-3 text-center text-xs text-slate-500 dark:border-tournament-dark-border dark:text-slate-400">
+                  <p className="rounded-lg border border-dashed border-slate-300 p-3 text-center text-xs text-six-mut dark:border-tournament-dark-border">
                     No hay tiendas para esta búsqueda.
                   </p>
                 ) : (
@@ -681,20 +681,20 @@ export const EventForm = ({
                     return (
                       <label
                         key={store.id}
-                        className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 transition hover:border-purple-400 hover:bg-purple-50 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:hover:border-purple-300/50 dark:hover:bg-purple-400/10"
+                        className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 bg-six-ink/5 px-3 py-2 transition hover:border-six-vio hover:bg-six-vio/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:border-purple-300/50 dark:hover:bg-purple-400/10"
                       >
                         <input
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => toggleStore(store.id)}
-                          className="h-4 w-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                          className="h-4 w-4 rounded border-slate-300 text-six-vio focus:ring-six-vio dark:border-tournament-dark-border"
                         />
                         <span className="min-w-0">
-                          <span className="block text-sm font-semibold text-slate-800 dark:text-white">
+                          <span className="block text-sm font-semibold text-six-ink">
                             {store.name}
                           </span>
                           {(store.city || store.address) && (
-                            <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                            <span className="block truncate text-xs text-six-mut">
                               {[store.city, store.address]
                                 .filter(Boolean)
                                 .join(" - ")}
@@ -739,14 +739,14 @@ export const EventForm = ({
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link
             href="/admin/eventos"
-            className="rounded-lg border border-tournament-dark-accent px-4 py-2 text-center text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:bg-tournament-dark-muted"
+            className="rounded-lg border border-slate-200 px-4 py-2 text-center text-sm font-semibold text-six-mut transition hover:bg-six-ink/5 dark:border-tournament-dark-border dark:hover:bg-white/10"
           >
             Cancelar
           </Link>
           <button
             type="submit"
             disabled={isUploadingImages}
-            className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-700"
+            className="rounded-lg bg-six-vio px-4 py-2 text-sm font-semibold text-white transition hover:bg-six-vio/90"
           >
             {submitLabel}
           </button>

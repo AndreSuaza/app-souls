@@ -46,23 +46,23 @@ export const AdminCardsOperationProgress = ({
   if (!isActive) return null;
 
   return (
-    <div className="space-y-2 rounded-xl border border-purple-500/30 bg-purple-50 p-4 dark:border-purple-500/40 dark:bg-purple-950/20">
+    <div className="space-y-2 rounded-xl border border-purple-500/30 bg-six-vio/10 p-4 dark:border-purple-500/40 dark:bg-purple-950/20">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-purple-700 dark:text-purple-200">
+          <p className="text-sm font-semibold text-six-vio">
             {title}
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-300">
+          <p className="text-xs text-six-mut">
             {message}
           </p>
         </div>
-        <span className="text-sm font-semibold text-purple-700 dark:text-purple-200">
+        <span className="text-sm font-semibold text-six-vio">
           {progress}%
         </span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-purple-100 dark:bg-tournament-dark-muted">
+      <div className="h-2 overflow-hidden rounded-full bg-six-vio/10 dark:bg-white/5">
         <div
-          className="h-full rounded-full bg-purple-600 transition-all duration-500"
+          className="h-full rounded-full bg-six-vio transition-all duration-500"
           style={{ width: `${progress}%` }}
         />
       </div>

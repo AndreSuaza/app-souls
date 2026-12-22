@@ -53,20 +53,20 @@ export const FinalizeTournamentModal = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-2xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
+        className="w-full max-w-lg rounded-2xl border border-slate-200 bg-six-surface p-6 shadow-2xl dark:border-tournament-dark-border"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-amber-600 dark:text-amber-300">
               Comprobante obligatorio
             </p>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold text-six-ink">
               Finalizar torneo
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-300">
+            <p className="text-sm text-six-mut">
               Sube una foto que confirme que el torneo se realizó antes de cerrarlo.
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-six-mut">
               La foto se cargará únicamente después de confirmar el cierre.
             </p>
           </div>
@@ -74,7 +74,7 @@ export const FinalizeTournamentModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-tournament-dark-accent p-2 text-slate-500 transition hover:text-slate-900 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-white"
+            className="rounded-lg border border-slate-200 p-2 text-six-mut transition hover:text-six-ink dark:border-tournament-dark-border dark:hover:text-white"
             aria-label="Cerrar modal"
           >
             <IoClose size={20} />
@@ -96,7 +96,7 @@ export const FinalizeTournamentModal = ({
         </label>
 
         {preview ? (
-          <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
+          <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-six-ink/5 dark:border-tournament-dark-border dark:bg-white/5">
             <img
               src={preview}
               alt="Vista previa del comprobante"
@@ -104,7 +104,7 @@ export const FinalizeTournamentModal = ({
             />
           </div>
         ) : (
-          <div className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-sm text-slate-500 dark:border-tournament-dark-border dark:text-slate-300">
+          <div className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-sm text-six-mut dark:border-tournament-dark-border">
             <IoImageOutline />
             Selecciona una imagen para continuar.
           </div>
@@ -114,7 +114,7 @@ export const FinalizeTournamentModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-tournament-dark-accent px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:bg-tournament-dark-muted"
+            className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-six-mut transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:hover:bg-white/10"
           >
             Cancelar
           </button>

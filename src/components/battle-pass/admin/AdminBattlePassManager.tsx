@@ -4,11 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
 import clsx from "clsx";
 import {
   IoAddCircleOutline,
-  IoArchiveOutline,
   IoChevronDownOutline,
   IoChevronUpOutline,
   IoCloseOutline,
@@ -17,7 +15,6 @@ import {
   IoImagesOutline,
   IoMedalOutline,
   IoPeopleOutline,
-  IoReloadOutline,
   IoStorefrontOutline,
   IoTrashOutline,
   IoTrophyOutline,
@@ -26,29 +23,28 @@ import { createProfileMediaAction } from "@/actions/profile/admin-profile-media.
 import {
   deleteBattlePassAction,
   deleteBattlePassLevelAction,
-  fulfillStoreBattlePassDeliveriesAction,
-  getStoreBattlePassDeliveriesAction,
   getAdminBattlePassDetailAction,
   getAdminBattlePassesAction,
   getBattlePassRewardOptionsAction,
   reorderBattlePassLevelsAction,
   upsertBattlePassWithBackgroundAction,
   upsertBattlePassLevelWithImageAction,
-  type PendingBattlePassDelivery,
   type AdminBattlePassDetail,
   type AdminBattlePassLevel,
   type AdminBattlePassListItem,
   type BattlePassRewardOption,
 } from "@/actions/battle-pass/admin-battle-pass.action";
 import { getMediaImagesAction } from "@/actions/media/get-media-images.action";
-import { BattlePassDeliveryGroups } from "./BattlePassDeliveryGroups";
-import { BattlePassPlayerSearch } from "./BattlePassPlayerSearch";
-import { BattlePassPhysicalRewardsExport } from "./BattlePassPhysicalRewardsExport";
+import { BattlePassPassPicker } from "./BattlePassPassPicker";
+import {
+  pickDefaultBattlePassId,
+  readStoredBattlePassId,
+  storeBattlePassId,
+} from "@/hooks/useRememberedBattlePass";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { AVATAR_AVAILABILITIES, AVATAR_RARITIES } from "@/models/avatar.models";
 import { useAlertConfirmationStore, useToastStore, useUIStore } from "@/store";
 import { toAssetStorageUrl } from "@/utils/asset-path";
-import { PaginationLine } from "@/components/ui/pagination/paginationLine";
 
 type PassFormState = {
   id: string;
@@ -80,7 +76,6 @@ type QuickCosmeticFormState = {
   type: "AVATAR" | "BANNER";
 };
 
-type MobileView = "levels" | "deliveries";
 
 type DrawerProps = {
   children: ReactNode;
@@ -97,21 +92,7 @@ type FieldProps = {
 type PassSummaryPanelProps = {
   detail: AdminBattlePassDetail | null;
   levelItems: AdminBattlePassLevel[];
-  selectedManualClaimsCount: number;
   onEditPass: () => void;
-};
-
-type DeliveriesPanelProps = {
-  battlePassId: string | null;
-  passLabel?: string;
-  claims: PendingBattlePassDelivery[];
-  totalClaims: number;
-  currentPage: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
-  onSearch: (query: string) => void;
-  onRefresh: () => Promise<void>;
-  onDeliverClaims: (userId: string, levelIds: string[]) => Promise<void>;
 };
 
 type LevelsPanelProps = {
@@ -171,7 +152,6 @@ const EMPTY_QUICK_COSMETIC_FORM: QuickCosmeticFormState = {
 };
 
 const BATTLE_PASS_PV_IMAGE = "/battle-pass/victory-points.png";
-const MANUAL_CLAIMS_PAGE_SIZE = 10;
 
 const statusLabels: Record<PassFormState["status"], string> = {
   DRAFT: "Borrador",
@@ -187,10 +167,10 @@ const rewardTypeLabels: Record<LevelFormState["rewardType"], string> = {
 };
 
 const inputClassName =
-  "w-full rounded-lg border border-[#4d4354] bg-[#130a1c] px-3 py-2 text-sm text-[#edddf7] outline-none transition placeholder:text-[#988d9f] focus:border-[#ddb7ff]";
+  "w-full rounded-lg border border-slate-300 bg-six-surface px-3 py-2 text-sm text-six-ink outline-none transition placeholder:text-six-mut/70 focus:border-six-vio focus:ring-1 focus:ring-six-vio/30 focus-visible:outline-none dark:border-tournament-dark-border";
 
 const panelClassName =
-  "rounded-xl border border-[#4d4354]/70 bg-[#251c2e] shadow-[0_18px_40px_rgba(0,0,0,0.22)]";
+  "rounded-2xl border border-slate-200 bg-six-surface dark:border-tournament-dark-border";
 
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat("es-CO", {
@@ -224,26 +204,26 @@ const getLevelRewardLabel = (level: AdminBattlePassLevel) => {
 
 const getRewardToneClassName = (rewardType: LevelFormState["rewardType"]) => {
   if (rewardType === "MANUAL") {
-    return "bg-[#3b3144] text-[#ddb8ff]";
+    return "bg-six-ink/5 dark:bg-white/10 text-six-vio";
   }
 
   if (rewardType === "PV") {
-    return "bg-[#ddb7ff] text-[#490080]";
+    return "bg-six-vio text-white";
   }
 
-  return "bg-[#3b3144] text-[#edddf7]";
+  return "bg-six-ink/5 dark:bg-white/10 text-six-ink";
 };
 
 const getStatusBadgeClassName = (status: PassFormState["status"]) => {
   if (status === "ACTIVE") {
-    return "bg-[#003824] text-[#4edea3]";
+    return "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-300";
   }
 
   if (status === "ARCHIVED") {
-    return "bg-[#130a1c] text-[#988d9f]";
+    return "bg-six-paper text-six-mut";
   }
 
-  return "bg-[#130a1c] text-[#ddb7ff]";
+  return "bg-six-paper text-six-vio";
 };
 
 const LevelReorderCard = ({
@@ -265,15 +245,15 @@ const LevelReorderCard = ({
   return (
     <article
       className={clsx(
-        "group grid min-w-0 grid-cols-[38px_48px_56px_minmax(0,1fr)_32px] items-center gap-2 rounded-xl border bg-[#302639] p-2 shadow-sm transition sm:grid-cols-[42px_52px_64px_minmax(0,1fr)_auto] sm:gap-3 sm:p-2.5",
-        canReorder ? "border-[#4d4354]/80" : "border-[#4d4354]/50",
+        "group grid min-w-0 grid-cols-[38px_48px_56px_minmax(0,1fr)_32px] items-center gap-2 rounded-xl border bg-six-surface p-2 transition hover:border-six-vio/40 sm:grid-cols-[42px_52px_64px_minmax(0,1fr)_auto] sm:gap-3 sm:p-2.5",
+        canReorder ? "border-slate-200 dark:border-tournament-dark-border" : "border-slate-200 dark:border-tournament-dark-border",
       )}
     >
       <div className="grid gap-1">
         <button
           type="button"
           onClick={() => onMoveLevel(index, "up")}
-          className="inline-flex h-5 w-9 items-center justify-center rounded-md bg-[#3b3144] text-[#cfc2d6] transition hover:bg-[#463a50] hover:text-[#ddb7ff] disabled:cursor-not-allowed disabled:bg-[#21182a] disabled:text-[#988d9f]/40"
+          className="inline-flex h-5 w-9 items-center justify-center rounded-md bg-six-ink/5 dark:bg-white/10 text-six-mut transition hover:bg-six-ink/5 dark:hover:bg-white/10 hover:text-six-vio disabled:cursor-not-allowed disabled:bg-six-surface disabled:text-six-mut/40"
           aria-label={`Subir nivel ${level.levelNumber}`}
           disabled={!canReorder || isFirst}
           title="Subir nivel"
@@ -283,7 +263,7 @@ const LevelReorderCard = ({
         <button
           type="button"
           onClick={() => onMoveLevel(index, "down")}
-          className="inline-flex h-5 w-9 items-center justify-center rounded-md bg-[#3b3144] text-[#cfc2d6] transition hover:bg-[#463a50] hover:text-[#ddb7ff] disabled:cursor-not-allowed disabled:bg-[#21182a] disabled:text-[#988d9f]/40"
+          className="inline-flex h-5 w-9 items-center justify-center rounded-md bg-six-ink/5 dark:bg-white/10 text-six-mut transition hover:bg-six-ink/5 dark:hover:bg-white/10 hover:text-six-vio disabled:cursor-not-allowed disabled:bg-six-surface disabled:text-six-mut/40"
           aria-label={`Bajar nivel ${level.levelNumber}`}
           disabled={!canReorder || isLast}
           title="Bajar nivel"
@@ -292,16 +272,16 @@ const LevelReorderCard = ({
         </button>
       </div>
 
-      <span className="inline-flex h-14 min-w-0 flex-col items-center justify-center rounded-lg bg-[#130a1c] px-1.5 py-1.5">
-        <span className="text-[9px] font-semibold uppercase text-[#988d9f] sm:text-[10px]">
+      <span className="inline-flex h-14 min-w-0 flex-col items-center justify-center rounded-lg bg-six-paper px-1.5 py-1.5">
+        <span className="text-[9px] font-semibold uppercase text-six-mut sm:text-[10px]">
           Nvl
         </span>
-        <span className="text-base font-black leading-none text-[#ddb7ff]">
+        <span className="text-base font-bold leading-none text-six-vio">
           {String(visualLevelNumber).padStart(2, "0")}
         </span>
       </span>
 
-      <div className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg bg-[#130a1c] sm:h-16 sm:w-16">
+      <div className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg bg-six-paper sm:h-16 sm:w-16">
         {image ? (
           <Image
             src={toAssetStorageUrl(image)}
@@ -311,7 +291,7 @@ const LevelReorderCard = ({
             className="h-full w-full object-cover object-center"
           />
         ) : (
-          <IoGiftOutline className="h-8 w-8 text-[#ddb8ff]" />
+          <IoGiftOutline className="h-8 w-8 text-six-vio" />
         )}
       </div>
 
@@ -325,19 +305,19 @@ const LevelReorderCard = ({
           >
             {rewardTypeLabels[level.rewardType]}
           </span>
-          <span className="hidden font-mono text-[11px] text-[#988d9f] min-[420px]:inline">
+          <span className="hidden font-mono text-[11px] text-six-mut min-[420px]:inline">
             {formatNumber(level.claimsCount)} reclamos
           </span>
           {level.levelNumber !== visualLevelNumber && (
-            <span className="rounded bg-[#003824] px-1.5 py-0.5 text-[11px] font-semibold text-[#4edea3]">
+            <span className="rounded bg-emerald-50 dark:bg-emerald-900/30 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-300">
               Sera nivel {visualLevelNumber}
             </span>
           )}
         </div>
-        <h3 className="mt-1 truncate text-sm font-semibold text-[#edddf7]">
+        <h3 className="mt-1 truncate text-sm font-semibold text-six-ink">
           {level.title}
         </h3>
-        <p className="truncate font-mono text-[11px] text-[#4edea3] sm:text-xs">
+        <p className="truncate font-mono text-[11px] text-emerald-600 dark:text-emerald-300 sm:text-xs">
           {level.levelNumber} torneos requeridos - {getLevelRewardLabel(level)}
         </p>
       </div>
@@ -346,7 +326,7 @@ const LevelReorderCard = ({
         <button
           type="button"
           onClick={() => onEditLevel(level)}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-600 transition hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 dark:border-transparent dark:bg-[#3b3144] dark:text-[#cfc2d6] dark:hover:bg-[#251c2e] dark:hover:text-[#edddf7] sm:h-8 sm:w-8"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-six-paper text-six-mut transition hover:border-six-vio hover:bg-six-vio/10 hover:text-six-vio sm:h-8 sm:w-8 dark:border-tournament-dark-border"
           title={`Editar nivel ${level.levelNumber}`}
           aria-label={`Editar nivel ${level.levelNumber}`}
         >
@@ -355,7 +335,7 @@ const LevelReorderCard = ({
         <button
           type="button"
           onClick={() => onDeleteLevel(level)}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700 transition hover:bg-red-100 hover:text-red-800 dark:border-transparent dark:bg-[#93000a]/20 dark:text-[#ffb4ab] dark:hover:bg-[#93000a] dark:hover:text-[#ffdad6] sm:h-8 sm:w-8"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700 transition hover:bg-red-100 hover:text-red-800 sm:h-8 sm:w-8 dark:bg-red-900/20 dark:text-red-300 dark:border-red-500/40 dark:hover:bg-red-900/30"
           title="Eliminar nivel"
           aria-label={`Eliminar nivel ${level.levelNumber}`}
         >
@@ -367,7 +347,7 @@ const LevelReorderCard = ({
 };
 
 const Field = ({ children, label }: FieldProps) => (
-  <label className="grid gap-1.5 text-xs font-semibold text-[#cfc2d6]">
+  <label className="grid gap-1.5 text-xs font-semibold text-six-mut">
     {label}
     {children}
   </label>
@@ -379,21 +359,21 @@ const Drawer = ({ children, isOpen, onClose, title }: DrawerProps) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex min-h-dvh justify-end bg-[#130a1c]/75 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[100] flex min-h-dvh justify-end bg-black/60 backdrop-blur-sm">
       <button
         type="button"
         aria-label="Cerrar panel"
         className="hidden flex-1 cursor-default lg:block"
         onClick={onClose}
       />
-      <aside className="flex h-dvh w-full min-w-0 flex-col overflow-hidden border-l border-[#4d4354] bg-[#21182a] shadow-2xl sm:max-w-[448px]">
-        <div className="flex items-center justify-between gap-3 border-b border-[#4d4354] px-5 py-4">
-          <h2 className="text-lg font-bold text-[#edddf7]">{title}</h2>
+      <aside className="flex h-dvh w-full min-w-0 flex-col overflow-hidden border-l border-slate-200 dark:border-tournament-dark-border bg-six-surface shadow-2xl sm:max-w-[448px]">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-tournament-dark-border px-5 py-4">
+          <h2 className="text-lg font-bold text-six-ink">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#4d4354] text-[#cfc2d6] transition hover:border-[#ddb7ff] hover:bg-[#302639] hover:text-[#edddf7]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-tournament-dark-border text-six-mut transition hover:border-six-vio hover:bg-six-ink/5 dark:hover:bg-white/10 hover:text-six-ink"
           >
             <IoCloseOutline className="h-5 w-5" />
           </button>
@@ -407,9 +387,9 @@ const Drawer = ({ children, isOpen, onClose, title }: DrawerProps) => {
 };
 
 const ProgressBar = ({ value }: { value: number }) => (
-  <div className="h-2 w-full overflow-hidden rounded-full bg-[#130a1c]">
+  <div className="h-2 w-full overflow-hidden rounded-full bg-six-paper">
     <div
-      className="h-full rounded-full bg-gradient-to-r from-[#7c03d3] via-[#ddb7ff] to-[#4edea3] transition-all"
+      className="h-full rounded-full bg-gradient-to-r from-six-vio via-six-vio to-emerald-600 dark:to-emerald-300 transition-all"
       style={{ width: `${Math.max(0, Math.min(value, 100))}%` }}
     />
   </div>
@@ -419,7 +399,6 @@ const PassSummaryPanel = ({
   detail,
   levelItems,
   onEditPass,
-  selectedManualClaimsCount,
 }: PassSummaryPanelProps) => {
   const stats = detail?.stats;
 
@@ -427,8 +406,8 @@ const PassSummaryPanel = ({
     <section className={clsx(panelClassName, "min-w-0 p-4 lg:p-5")}>
       <div className="flex items-center justify-between gap-3 pb-3">
         <div className="flex min-w-0 items-center gap-2">
-          <IoTrophyOutline className="h-5 w-5 shrink-0 text-[#ddb7ff]" />
-          <h2 className="truncate text-base font-semibold text-[#edddf7]">
+          <IoTrophyOutline className="h-5 w-5 shrink-0 text-six-vio" />
+          <h2 className="truncate text-base font-semibold text-six-ink">
             Detalles del pase
           </h2>
         </div>
@@ -436,122 +415,122 @@ const PassSummaryPanel = ({
           type="button"
           onClick={onEditPass}
           disabled={!detail}
-          title="Editar configuracion general"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#cfc2d6] transition hover:bg-[#302639] hover:text-[#edddf7] disabled:cursor-not-allowed disabled:opacity-40"
+          title="Editar configuración general"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-six-mut transition hover:bg-six-ink/5 dark:hover:bg-white/10 hover:text-six-ink disabled:cursor-not-allowed disabled:opacity-40"
         >
           <IoCreateOutline className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="rounded-lg bg-[#130a1c] p-3">
+      <div className="rounded-lg bg-six-paper p-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#4edea3]" />
-            <span className="truncate text-xs font-semibold text-[#edddf7]">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" />
+            <span className="truncate text-xs font-semibold text-six-ink">
               Estado operativo
             </span>
           </div>
           <span
             className={clsx(
-              "shrink-0 rounded px-2 py-0.5 text-[10px] font-black uppercase",
-              detail ? getStatusBadgeClassName(detail.status) : "bg-[#130a1c]",
+              "shrink-0 rounded px-2 py-0.5 text-[10px] font-bold uppercase",
+              detail ? getStatusBadgeClassName(detail.status) : "bg-six-paper",
             )}
           >
             {detail ? statusLabels[detail.status] : "Sin pase"}
           </span>
         </div>
-        <h3 className="mt-3 truncate text-xl font-bold text-[#edddf7]">
+        <h3 className="mt-3 truncate text-xl font-bold text-six-ink">
           {detail?.title ?? "Selecciona un pase"}
         </h3>
-        <p className="mt-1 line-clamp-2 text-sm text-[#cfc2d6]">
+        <p className="mt-1 line-clamp-2 text-sm text-six-mut">
           {detail?.description || "Crea o selecciona una temporada para empezar."}
         </p>
       </div>
 
       <div className="mt-4 grid gap-1.5">
         <div className="flex items-center justify-between gap-3 text-xs">
-          <span className="text-[#cfc2d6]">Progreso global real</span>
-          <span className="font-mono font-bold text-[#ddb7ff]">
+          <span className="text-six-mut">Progreso global real</span>
+          <span className="font-mono font-bold text-six-vio">
             {stats?.globalProgressPercent ?? 0}%
           </span>
         </div>
         <ProgressBar value={stats?.globalProgressPercent ?? 0} />
-        <div className="flex items-center justify-between gap-3 text-[11px] text-[#988d9f]">
+        <div className="flex items-center justify-between gap-3 text-[11px] text-six-mut">
           <span>{detail ? formatDate(detail.startsAt) : "--"}</span>
           <span>{detail ? formatDate(detail.endsAt) : "--"}</span>
         </div>
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <div className="rounded-lg bg-[#21182a] p-3">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#988d9f]">
+        <div className="rounded-lg bg-six-surface p-3">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-six-mut">
             Niveles totales
           </span>
-          <p className="mt-1 text-2xl font-black text-[#edddf7]">
+          <p className="mt-1 text-2xl font-bold text-six-ink">
             {levelItems.length}
           </p>
-          <p className="mt-1 text-[10px] text-[#4edea3]">
-            Max. nivel {stats?.maxLevelNumber ?? 0}
+          <p className="mt-1 text-[10px] text-emerald-600 dark:text-emerald-300">
+            Máx. nivel {stats?.maxLevelNumber ?? 0}
           </p>
         </div>
-        <div className="rounded-lg bg-[#21182a] p-3">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#988d9f]">
+        <div className="rounded-lg bg-six-surface p-3">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-six-mut">
             Jugadores con progreso
           </span>
-          <p className="mt-1 text-2xl font-black text-[#edddf7]">
+          <p className="mt-1 text-2xl font-bold text-six-ink">
             {formatNumber(stats?.playersWithProgress ?? 0)}
           </p>
-          <p className="mt-1 text-[10px] text-[#ddb7ff]">
+          <p className="mt-1 text-[10px] text-six-vio">
             Torneos en rango
           </p>
         </div>
-        <div className="rounded-lg bg-[#21182a] p-3">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#988d9f]">
+        <div className="rounded-lg bg-six-surface p-3">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-six-mut">
             Recompensas reclamadas
           </span>
-          <p className="mt-1 text-2xl font-black text-[#edddf7]">
+          <p className="mt-1 text-2xl font-bold text-six-ink">
             {formatNumber(detail?.claimsCount ?? 0)}
           </p>
-          <p className="mt-1 text-[10px] text-[#cfc2d6]">
+          <p className="mt-1 text-[10px] text-six-mut">
             {stats?.claimRatioPercent ?? 0}% ratio real
           </p>
         </div>
-        <div className="rounded-lg bg-[#21182a] p-3">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#988d9f]">
+        <div className="rounded-lg bg-six-surface p-3">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-six-mut">
             Pendientes tienda
           </span>
-          <p className="mt-1 text-2xl font-black text-[#ddb8ff]">
+          <p className="mt-1 text-2xl font-bold text-six-vio">
             {formatNumber(
-              stats?.pendingStoreDeliveriesCount ?? selectedManualClaimsCount,
+              stats?.pendingStoreDeliveriesCount ?? 0,
             )}
           </p>
-          <p className="mt-1 text-[10px] text-[#ddb8ff]">Despacho local</p>
+          <p className="mt-1 text-[10px] text-six-vio">Despacho local</p>
         </div>
       </div>
 
-      <div className="mt-4 rounded-lg bg-[#130a1c] p-3">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-[#988d9f]">
+      <div className="mt-4 rounded-lg bg-six-paper p-3">
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-six-mut">
           Mix de recompensas
         </span>
         <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-          <div className="flex items-center justify-between gap-2 rounded bg-[#21182a] px-2 py-1.5 text-[#edddf7]">
+          <div className="flex items-center justify-between gap-2 rounded bg-six-surface px-2 py-1.5 text-six-ink">
             <span>Avatares</span>
             <strong>{stats?.rewardMix.AVATAR ?? 0}</strong>
           </div>
-          <div className="flex items-center justify-between gap-2 rounded bg-[#21182a] px-2 py-1.5 text-[#edddf7]">
+          <div className="flex items-center justify-between gap-2 rounded bg-six-surface px-2 py-1.5 text-six-ink">
             <span>Banners</span>
             <strong>{stats?.rewardMix.BANNER ?? 0}</strong>
           </div>
-          <div className="flex items-center justify-between gap-2 rounded bg-[#21182a] px-2 py-1.5 text-[#edddf7]">
+          <div className="flex items-center justify-between gap-2 rounded bg-six-surface px-2 py-1.5 text-six-ink">
             <span>PV</span>
             <strong>{stats?.rewardMix.PV ?? 0}</strong>
           </div>
-          <div className="flex items-center justify-between gap-2 rounded bg-[#21182a] px-2 py-1.5 text-[#edddf7]">
+          <div className="flex items-center justify-between gap-2 rounded bg-six-surface px-2 py-1.5 text-six-ink">
             <span>Tienda</span>
             <strong>{stats?.rewardMix.MANUAL ?? 0}</strong>
           </div>
         </div>
-        <div className="mt-2 flex items-center justify-between rounded bg-[#21182a] px-2 py-1.5 text-xs text-[#4edea3]">
+        <div className="mt-2 flex items-center justify-between rounded bg-six-surface px-2 py-1.5 text-xs text-emerald-600 dark:text-emerald-300">
           <span>PV total configurado</span>
           <strong>{formatNumber(stats?.totalPvReward ?? 0)}</strong>
         </div>
@@ -564,7 +543,6 @@ const MobileSummaryPanel = ({
   detail,
   levelItems,
   onEditPass,
-  selectedManualClaimsCount,
 }: PassSummaryPanelProps) => {
   const [isOpen, setIsOpen] = useState(true);
   const stats = detail?.stats;
@@ -572,55 +550,55 @@ const MobileSummaryPanel = ({
     {
       label: "Niveles totales",
       value: formatNumber(levelItems.length),
-      caption: `Max. nivel ${stats?.maxLevelNumber ?? 0}`,
-      icon: <IoMedalOutline className="h-5 w-5 shrink-0 text-[#ddb7ff]" />,
-      valueClassName: "text-[#edddf7]",
+      caption: `Máx. nivel ${stats?.maxLevelNumber ?? 0}`,
+      icon: <IoMedalOutline className="h-5 w-5 shrink-0 text-six-vio" />,
+      valueClassName: "text-six-ink",
     },
     {
       label: "Jugadores con progreso",
       value: formatNumber(stats?.playersWithProgress ?? 0),
       caption: "Torneos en rango",
-      icon: <IoTrophyOutline className="h-5 w-5 shrink-0 text-[#4edea3]" />,
-      valueClassName: "text-[#edddf7]",
+      icon: <IoTrophyOutline className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-300" />,
+      valueClassName: "text-six-ink",
     },
     {
       label: "Recompensas reclamadas",
       value: formatNumber(detail?.claimsCount ?? 0),
       caption: `${stats?.claimRatioPercent ?? 0}% ratio real`,
-      icon: <IoGiftOutline className="h-5 w-5 shrink-0 text-[#ddb7ff]" />,
-      valueClassName: "text-[#edddf7]",
+      icon: <IoGiftOutline className="h-5 w-5 shrink-0 text-six-vio" />,
+      valueClassName: "text-six-ink",
     },
     {
       label: "Pendientes tienda",
       value: formatNumber(
-        stats?.pendingStoreDeliveriesCount ?? selectedManualClaimsCount,
+        stats?.pendingStoreDeliveriesCount ?? 0,
       ),
       caption: "Despacho local",
-      icon: <IoStorefrontOutline className="h-5 w-5 shrink-0 text-[#ddb8ff]" />,
-      valueClassName: "text-[#ddb8ff]",
+      icon: <IoStorefrontOutline className="h-5 w-5 shrink-0 text-six-vio" />,
+      valueClassName: "text-six-vio",
     },
   ];
 
   return (
-    <section className="relative overflow-hidden rounded-xl bg-[#251c2e] p-4 shadow-lg xl:hidden">
-      <div className="pointer-events-none absolute -bottom-8 -right-8 h-32 w-32 rounded-full bg-[#ddb7ff]/10 blur-2xl" />
+    <section className="relative overflow-hidden rounded-xl bg-six-surface p-4 shadow-lg xl:hidden">
+      <div className="pointer-events-none absolute -bottom-8 -right-8 h-32 w-32 rounded-full bg-six-vio/10 blur-2xl" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={clsx(
                 "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase",
-                detail ? getStatusBadgeClassName(detail.status) : "bg-[#130a1c]",
+                detail ? getStatusBadgeClassName(detail.status) : "bg-six-paper",
               )}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#4edea3]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               {detail ? statusLabels[detail.status] : "Sin pase"}
             </span>
-            <h2 className="truncate text-base font-bold text-[#edddf7]">
+            <h2 className="truncate text-base font-bold text-six-ink">
               {detail?.title ?? "Pases"}
             </h2>
           </div>
-          <p className="mt-1 text-xs text-[#cfc2d6]">
+          <p className="mt-1 text-xs text-six-mut">
             {levelItems.length} niveles -{" "}
             {formatNumber(stats?.pendingStoreDeliveriesCount ?? 0)} en tienda
           </p>
@@ -630,7 +608,7 @@ const MobileSummaryPanel = ({
             type="button"
             onClick={onEditPass}
             disabled={!detail}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#302639] text-[#cfc2d6] transition hover:text-[#edddf7] disabled:opacity-40"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-six-ink/5 dark:bg-white/10 text-six-mut transition hover:text-six-ink disabled:opacity-40"
             aria-label="Editar pase"
           >
             <IoCreateOutline className="h-4 w-4" />
@@ -645,7 +623,7 @@ const MobileSummaryPanel = ({
           <button
             type="button"
             onClick={() => setIsOpen((value) => !value)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#302639] text-[#cfc2d6] transition hover:text-[#edddf7]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-six-ink/5 dark:bg-white/10 text-six-mut transition hover:text-six-ink"
             aria-label="Alternar resumen"
           >
             <IoChevronDownOutline
@@ -659,13 +637,13 @@ const MobileSummaryPanel = ({
         <div className="relative mt-3 grid gap-3">
           <div>
             <div className="mb-1.5 flex items-center justify-between text-xs">
-              <span className="text-[#cfc2d6]">Progreso global</span>
-              <span className="font-mono text-[#4edea3]">
+              <span className="text-six-mut">Progreso global</span>
+              <span className="font-mono text-emerald-600 dark:text-emerald-300">
                 {stats?.globalProgressPercent ?? 0}%
               </span>
             </div>
             <ProgressBar value={stats?.globalProgressPercent ?? 0} />
-            <div className="mt-1.5 flex items-center justify-between text-[10px] text-[#988d9f]">
+            <div className="mt-1.5 flex items-center justify-between text-[10px] text-six-mut">
               <span>{detail ? formatDate(detail.startsAt) : "--"}</span>
               <span>{detail ? formatDate(detail.endsAt) : "--"}</span>
             </div>
@@ -674,22 +652,22 @@ const MobileSummaryPanel = ({
             {mobileMetrics.map((metric) => (
               <div
                 key={metric.label}
-                className="flex min-w-0 items-center gap-2.5 rounded-lg bg-[#302639]/60 p-2.5"
+                className="flex min-w-0 items-center gap-2.5 rounded-lg bg-six-ink/5 dark:bg-white/10 p-2.5"
               >
                 {metric.icon}
                 <div className="min-w-0">
-                  <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-[#988d9f]">
+                  <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-six-mut">
                     {metric.label}
                   </p>
                   <p
                     className={clsx(
-                      "truncate text-base font-black",
+                      "truncate text-base font-bold",
                       metric.valueClassName,
                     )}
                   >
                     {metric.value}
                   </p>
-                  <p className="truncate text-[10px] text-[#cfc2d6]">
+                  <p className="truncate text-[10px] text-six-mut">
                     {metric.caption}
                   </p>
                 </div>
@@ -697,108 +675,35 @@ const MobileSummaryPanel = ({
             ))}
           </div>
 
-          <div className="rounded-lg bg-[#130a1c] p-3">
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-[#988d9f]">
+          <div className="rounded-lg bg-six-paper p-3">
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-six-mut">
               Mix de recompensas
             </span>
             <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
-              <div className="flex items-center justify-between gap-2 rounded bg-[#21182a] px-2 py-1.5 text-[#edddf7]">
+              <div className="flex items-center justify-between gap-2 rounded bg-six-surface px-2 py-1.5 text-six-ink">
                 <span>Avatares</span>
                 <strong>{stats?.rewardMix.AVATAR ?? 0}</strong>
               </div>
-              <div className="flex items-center justify-between gap-2 rounded bg-[#21182a] px-2 py-1.5 text-[#edddf7]">
+              <div className="flex items-center justify-between gap-2 rounded bg-six-surface px-2 py-1.5 text-six-ink">
                 <span>Banners</span>
                 <strong>{stats?.rewardMix.BANNER ?? 0}</strong>
               </div>
-              <div className="flex items-center justify-between gap-2 rounded bg-[#21182a] px-2 py-1.5 text-[#edddf7]">
+              <div className="flex items-center justify-between gap-2 rounded bg-six-surface px-2 py-1.5 text-six-ink">
                 <span>PV</span>
                 <strong>{stats?.rewardMix.PV ?? 0}</strong>
               </div>
-              <div className="flex items-center justify-between gap-2 rounded bg-[#21182a] px-2 py-1.5 text-[#edddf7]">
+              <div className="flex items-center justify-between gap-2 rounded bg-six-surface px-2 py-1.5 text-six-ink">
                 <span>Tienda</span>
                 <strong>{stats?.rewardMix.MANUAL ?? 0}</strong>
               </div>
             </div>
-            <div className="mt-2 flex items-center justify-between rounded bg-[#21182a] px-2 py-1.5 text-xs text-[#4edea3]">
+            <div className="mt-2 flex items-center justify-between rounded bg-six-surface px-2 py-1.5 text-xs text-emerald-600 dark:text-emerald-300">
               <span>PV total configurado</span>
               <strong>{formatNumber(stats?.totalPvReward ?? 0)}</strong>
             </div>
           </div>
         </div>
       )}
-    </section>
-  );
-};
-
-const DeliveriesPanel = ({
-  battlePassId,
-  passLabel,
-  claims,
-  totalClaims,
-  currentPage,
-  totalPages,
-  onPageChange,
-  onSearch,
-  onRefresh,
-  onDeliverClaims,
-}: DeliveriesPanelProps) => {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  return (
-    <section className={clsx(panelClassName, "min-w-0 p-4 lg:p-5")}>
-      <div className="mb-4 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <IoStorefrontOutline className="h-5 w-5 text-[#ddb8ff]" />
-            <h2 className="text-lg font-semibold text-[#edddf7]">
-              Entregas en tienda
-            </h2>
-          </div>
-          <p className="mt-1 text-xs text-[#cfc2d6]">
-            Sobres, promos, playmats u otros premios que requieren gestion.
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <BattlePassPhysicalRewardsExport
-            battlePassId={battlePassId}
-            passLabel={passLabel}
-          />
-          <button
-            type="button"
-            onClick={() => void onRefresh()}
-            aria-label="Actualizar entregas"
-            title="Actualizar entregas"
-            className="inline-flex items-center justify-center rounded-lg bg-[#302639] p-2 text-[#ddb7ff] transition hover:bg-[#3b3144]"
-          >
-            <IoReloadOutline className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <span className="inline-flex items-center justify-center rounded-lg bg-[#3b3144] px-3 py-1 text-xs font-black uppercase text-[#ddb8ff]">
-            {totalClaims} pendientes
-          </span>
-        </div>
-      </div>
-
-      <div className="mb-4"><BattlePassPlayerSearch onSearch={onSearch} /></div>
-      <BattlePassDeliveryGroups
-        claims={claims}
-        pageSize={MANUAL_CLAIMS_PAGE_SIZE}
-        onDeliverClaims={onDeliverClaims}
-      />
-
-      <div className="mt-4 flex flex-col gap-2 text-xs text-[#988d9f] sm:flex-row sm:items-center sm:justify-between">
-        <span>
-          {totalClaims} entregas · Página {currentPage} de {totalPages}
-        </span>
-        <PaginationLine
-          totalPages={totalPages}
-          currentPage={currentPage}
-          searchParams={searchParams}
-          pathname={pathname}
-          onPageChange={onPageChange}
-          className="mt-0 mb-0 w-full sm:flex-1 sm:justify-end"
-        />
-      </div>
     </section>
   );
 };
@@ -821,14 +726,14 @@ const LevelsPanel = ({
     <div className="mb-4 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <IoMedalOutline className="h-5 w-5 text-[#ddb7ff]" />
-          <h2 className="text-lg font-semibold text-[#edddf7]">
-            Escalafon de niveles
+          <IoMedalOutline className="h-5 w-5 text-six-vio" />
+          <h2 className="text-lg font-semibold text-six-ink">
+            Escalafón de niveles
           </h2>
         </div>
-        <p className="mt-1 text-xs text-[#cfc2d6]">{reorderHelp}</p>
+        <p className="mt-1 text-xs text-six-mut">{reorderHelp}</p>
         {detail && (
-          <p className="mt-1 truncate text-xs text-[#988d9f]">
+          <p className="mt-1 truncate text-xs text-six-mut">
             {detail.title} - {formatDate(detail.startsAt)} /{" "}
             {formatDate(detail.endsAt)}
           </p>
@@ -839,21 +744,12 @@ const LevelsPanel = ({
           <button
             type="button"
             onClick={onSaveOrder}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#ddb7ff]/30 bg-[#302639] px-3 py-2 text-xs font-bold uppercase text-[#ddb7ff] transition hover:bg-[#3b3144] hover:text-[#edddf7] disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-six-vio/30 bg-six-paper px-3 py-2 text-xs font-semibold text-six-vio transition hover:bg-six-ink/5 dark:hover:bg-white/10 hover:text-six-ink disabled:cursor-wait disabled:opacity-70"
             disabled={isSavingOrder}
           >
             {isSavingOrder ? "Guardando..." : "Guardar orden"}
           </button>
         )}
-        <button
-          type="button"
-          onClick={onCreateLevel}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#7c03d3] px-3 py-2 text-xs font-bold uppercase text-[#edddf7] shadow-[0_0_16px_-2px_rgba(183,109,255,0.45)] transition hover:bg-[#b76dff] hover:text-[#400071] disabled:cursor-not-allowed disabled:opacity-50"
-          disabled={!selectedPassId}
-        >
-          <IoAddCircleOutline className="h-4 w-4" />
-          Nuevo nivel
-        </button>
       </div>
     </div>
 
@@ -876,12 +772,12 @@ const LevelsPanel = ({
     )}
 
     {selectedPassId && levelItems.length === 0 && (
-      <div className="rounded-xl border border-dashed border-[#4d4354] bg-[#21182a] p-5 text-sm text-[#cfc2d6]">
+      <div className="rounded-xl border border-dashed border-slate-200 dark:border-tournament-dark-border bg-six-surface p-5 text-sm text-six-mut">
         <p>No hay niveles configurados para este pase.</p>
         <button
           type="button"
           onClick={onCreateLevel}
-          className="mt-3 inline-flex items-center justify-center gap-2 rounded-lg bg-[#7c03d3] px-3 py-2 text-xs font-bold uppercase text-[#edddf7] transition hover:bg-[#b76dff] hover:text-[#400071]"
+          className="mt-3 inline-flex items-center justify-center gap-2 rounded-lg bg-six-vio px-3 py-2 text-xs font-semibold text-white transition hover:bg-six-vio/90"
         >
           <IoAddCircleOutline className="h-4 w-4" />
           Crear primer nivel
@@ -890,7 +786,7 @@ const LevelsPanel = ({
     )}
 
     {!selectedPassId && (
-      <div className="rounded-xl border border-dashed border-[#4d4354] bg-[#21182a] p-5 text-sm text-[#cfc2d6]">
+      <div className="rounded-xl border border-dashed border-slate-200 dark:border-tournament-dark-border bg-six-surface p-5 text-sm text-six-mut">
         Crea o selecciona un pase para administrar sus niveles.
       </div>
     )}
@@ -915,13 +811,6 @@ export const AdminBattlePassManager = () => {
   const [passBackgroundImages, setPassBackgroundImages] = useState<string[]>(
     [],
   );
-  const [manualClaims, setManualClaims] = useState<PendingBattlePassDelivery[]>([]);
-  const [manualClaimsPage, setManualClaimsPage] = useState(1);
-  const [deliveryQuery, setDeliveryQuery] = useState("");
-  const deliveryRequestRef = useRef(0);
-  const [manualClaimsTotal, setManualClaimsTotal] = useState(0);
-  const [deliveryPlayersTotal, setDeliveryPlayersTotal] = useState(0);
-  const [manualClaimsTotalPages, setManualClaimsTotalPages] = useState(1);
   const [levelItems, setLevelItems] = useState<AdminBattlePassLevel[]>([]);
   const [passForm, setPassForm] = useState<PassFormState>(EMPTY_PASS_FORM);
   const [passBackgroundFile, setPassBackgroundFile] = useState<File | null>(
@@ -946,7 +835,6 @@ export const AdminBattlePassManager = () => {
   const [isCosmeticDrawerOpen, setIsCosmeticDrawerOpen] = useState(false);
   const [isOrderDirty, setIsOrderDirty] = useState(false);
   const [isSavingOrder, setIsSavingOrder] = useState(false);
-  const [mobileView, setMobileView] = useState<MobileView>("levels");
   const [error, setError] = useState<string | null>(null);
 
   const latestOrderRef = useRef<AdminBattlePassLevel[]>([]);
@@ -1003,11 +891,6 @@ export const AdminBattlePassManager = () => {
       ? toAssetStorageUrl(passForm.backgroundImageUrl)
       : "";
 
-  const selectedManualClaims = useMemo(
-    () =>
-      manualClaims.filter((claim) => claim.battlePass.id === selectedPassId),
-    [manualClaims, selectedPassId],
-  );
 
   const canReorder =
     detail?.status === "DRAFT" && detail.claimsCount === 0 && levelItems.length > 1;
@@ -1020,7 +903,12 @@ export const AdminBattlePassManager = () => {
         ? "Este pase tiene reclamos y su orden esta bloqueado."
         : levelItems.length > 1
           ? "Usa las flechas para subir o bajar recompensas."
-          : "Agrega mas niveles para habilitar el ordenamiento.";
+          : "Agrega más niveles para habilitar el ordenamiento.";
+
+  const selectPass = useCallback((passId: string) => {
+    setSelectedPassId(passId);
+    storeBattlePassId(passId);
+  }, []);
 
   const loadPasses = useCallback(async () => {
     const list = await getAdminBattlePassesAction();
@@ -1052,30 +940,6 @@ export const AdminBattlePassManager = () => {
     savedOrderRef.current = orderedIds(nextDetail.levels);
     setIsOrderDirty(false);
   }, [selectedPassId]);
-
-  const loadManualClaims = useCallback(async () => {
-    const request = ++deliveryRequestRef.current;
-    try {
-      const result = await getStoreBattlePassDeliveriesAction({
-        query: deliveryQuery, page: manualClaimsPage, perPage: MANUAL_CLAIMS_PAGE_SIZE,
-      });
-      if (request !== deliveryRequestRef.current) return;
-      setManualClaims(result.items);
-      setManualClaimsTotal(result.totalItems);
-      setDeliveryPlayersTotal(result.totalCount);
-      setManualClaimsTotalPages(result.totalPages);
-      if (result.currentPage !== manualClaimsPage) setManualClaimsPage(result.currentPage);
-    } catch (error) {
-      if (request === deliveryRequestRef.current) {
-        showToast(error instanceof Error ? error.message : "No se pudieron cargar las entregas.", "error");
-      }
-    }
-  }, [deliveryQuery, manualClaimsPage, showToast]);
-
-  const searchDeliveryPlayers = useCallback((query: string) => {
-    setDeliveryQuery(query);
-    setManualClaimsPage(1);
-  }, []);
 
   const loadManualRewardImages = useCallback(async () => {
     try {
@@ -1118,7 +982,11 @@ export const AdminBattlePassManager = () => {
 
       setPasses(passList);
       setRewardOptions(options);
-      setSelectedPassId(passList[0]?.id ?? null);
+      const stored = readStoredBattlePassId();
+      setSelectedPassId(
+        passList.find((pass) => pass.id === stored)?.id ??
+          pickDefaultBattlePassId(passList),
+      );
     } catch (err) {
       setError(
         err instanceof Error
@@ -1133,11 +1001,6 @@ export const AdminBattlePassManager = () => {
   useEffect(() => {
     loadInitialData();
   }, [loadInitialData]);
-
-  useEffect(() => {
-    void loadManualClaims();
-    return () => { deliveryRequestRef.current += 1; };
-  }, [loadManualClaims]);
 
   useEffect(() => {
     loadManualRewardImages();
@@ -1371,6 +1234,7 @@ export const AdminBattlePassManager = () => {
       ]);
       setPasses(passList);
       setSelectedPassId(saved.id);
+      storeBattlePassId(saved.id);
       setDetail(nextDetail);
       setLevelItems(nextDetail.levels);
       latestOrderRef.current = nextDetail.levels;
@@ -1450,7 +1314,7 @@ export const AdminBattlePassManager = () => {
 
   const submitQuickCosmetic = async () => {
     if (!quickCosmeticFile) {
-      showToast("Selecciona una imagen para crear el cosmetico.", "error");
+      showToast("Selecciona una imagen para crear el cosmético.", "error");
       return;
     }
 
@@ -1492,7 +1356,7 @@ export const AdminBattlePassManager = () => {
       showToast("Cosmetico creado y seleccionado.", "success");
     } catch (err) {
       showToast(
-        err instanceof Error ? err.message : "No se pudo crear el cosmetico.",
+        err instanceof Error ? err.message : "No se pudo crear el cosmético.",
         "error",
       );
     } finally {
@@ -1503,7 +1367,7 @@ export const AdminBattlePassManager = () => {
   const confirmDeletePass = (pass: AdminBattlePassListItem) => {
     openConfirmation({
       text: "Eliminar pase de batalla",
-      description: `Se eliminara "${pass.title}" solo si no tiene reclamos.`,
+      description: `Se eliminará "${pass.title}" solo si no tiene reclamos.`,
       action: async () => {
         try {
           showLoading("Eliminando pase...");
@@ -1533,7 +1397,7 @@ export const AdminBattlePassManager = () => {
   const confirmDeleteLevel = (level: AdminBattlePassLevel) => {
     openConfirmation({
       text: "Eliminar nivel",
-      description: `Se eliminara el nivel ${level.levelNumber} solo si no tiene reclamos.`,
+      description: `Se eliminará el nivel ${level.levelNumber} solo si no tiene reclamos.`,
       action: async () => {
         try {
           showLoading("Eliminando nivel...");
@@ -1559,118 +1423,53 @@ export const AdminBattlePassManager = () => {
     });
   };
 
-  const fulfillClaims = async (userId: string, levelIds: string[]) => {
-    try {
-      showLoading("Marcando recompensas...");
-      const delivered = await fulfillStoreBattlePassDeliveriesAction({ userId, levelIds });
-      deliveryRequestRef.current += 1;
-      const removed = manualClaims.filter((item) => item.user.id === userId && delivered.levelIds.includes(item.level.id));
-      setManualClaims((current) => current.filter((item) => item.user.id !== userId || !delivered.levelIds.includes(item.level.id)));
-      setManualClaimsTotal((current) => Math.max(0, current - removed.length));
-      const userStillPending = manualClaims.some((item) => item.user.id === userId && !delivered.levelIds.includes(item.level.id));
-      const playersTotal = Math.max(0, deliveryPlayersTotal - (removed.length > 0 && !userStillPending ? 1 : 0));
-      setDeliveryPlayersTotal(playersTotal);
-      setManualClaimsTotalPages(Math.max(manualClaimsPage, Math.ceil(playersTotal / MANUAL_CLAIMS_PAGE_SIZE)));
-      const updateLevelClaims = (levels: AdminBattlePassLevel[]) => levels.map((level) => ({
-        ...level,
-        claimsCount: level.claimsCount + (delivered.newlyClaimedLevelIds.includes(level.id) ? 1 : 0),
-      }));
-      setLevelItems(updateLevelClaims);
-      setPasses((current) => current.map((pass) => ({
-        ...pass,
-        claimsCount: pass.claimsCount + delivered.items.filter((item) =>
-          item.battlePass.id === pass.id && delivered.newlyClaimedLevelIds.includes(item.level.id),
-        ).length,
-      })));
-      setDetail((current) => {
-        if (!current) return current;
-        const passItems = removed.filter((item) => item.battlePass.id === current.id);
-        const newClaims = passItems.filter((item) => delivered.newlyClaimedLevelIds.includes(item.level.id)).length;
-        const claimsCount = current.claimsCount + newClaims;
-        const possibleClaims = current.stats.playersWithProgress * current.levels.length;
-        return {
-          ...current,
-          claimsCount,
-          levels: updateLevelClaims(current.levels),
-          stats: {
-            ...current.stats,
-            pendingStoreDeliveriesCount: Math.max(0, current.stats.pendingStoreDeliveriesCount - passItems.length),
-            claimRatioPercent: possibleClaims > 0 ? Math.min(100, Math.round(claimsCount / possibleClaims * 100)) : 0,
-          },
-        };
-      });
-      showToast("Recompensas marcadas como entregadas.", "success");
-    } catch (err) {
-      showToast(
-        err instanceof Error
-          ? err.message
-          : "No se pudieron actualizar los reclamos.",
-        "error",
-      );
-      throw err;
-    } finally {
-      hideLoading();
-    }
-  };
 
   return (
-    <div className="bp-admin min-w-0 overflow-hidden rounded-2xl bg-slate-50 text-slate-900 dark:bg-[#180f21] dark:text-[#edddf7]">
+    <div className="bp-admin min-w-0 overflow-hidden rounded-2xl bg-six-ink/5 text-six-ink">
       <div className="flex min-w-0 flex-col gap-4 pb-8">
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-[#93000a] dark:bg-[#93000a]/20 dark:text-[#ffb4ab]">
+          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-300 dark:border-red-500/40">
             {error}
           </div>
         )}
 
-        <header className="flex min-w-0 flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-transparent dark:bg-[#251c2e] dark:shadow-lg sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+        <header className="flex min-w-0 flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-[#edddf7]">
-                Pase de Batalla
-              </h1>
-              {detail && (
-                <span
-                  className={clsx(
-                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase",
-                    getStatusBadgeClassName(detail.status),
-                  )}
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#4edea3]" />
-                  T{detail.seasonNumber}: {detail.title}
-                </span>
-              )}
-            </div>
-            <p className="mt-1 max-w-2xl text-sm text-slate-500 dark:text-[#cfc2d6]">
-              Administra temporadas, progresion dinamica de niveles y despacho
-              de recompensas fisicas y digitales.
+            <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
+              Pase de batalla
+            </h1>
+            <p className="mt-0.5 text-sm text-six-mut">
+              Administra temporadas, niveles y entrega de recompensas físicas y
+              digitales.
             </p>
           </div>
 
-          <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:justify-end">
+          <div className="flex flex-wrap items-center gap-2">
             {selectedPass && (
               <>
                 <button
                   type="button"
-                  onClick={() => editPass(selectedPass)}
-                  className="inline-flex items-center gap-1.5 rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 dark:bg-blue-500/20 dark:text-blue-100 dark:hover:bg-blue-500/30"
+                  onClick={() => confirmDeletePass(selectedPass)}
+                  aria-label="Eliminar pase"
+                  title="Eliminar pase"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-300 text-red-600 transition hover:bg-red-50 dark:border-red-500/40 dark:text-red-300 dark:hover:bg-red-900/20"
                 >
-                  <IoCreateOutline className="h-4 w-4" />
-                  Editar pase
+                  <IoTrashOutline className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => confirmDeletePass(selectedPass)}
-                  className="inline-flex items-center gap-1.5 rounded border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 shadow-sm transition hover:bg-red-100 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-200 dark:hover:bg-red-500/25"
+                  onClick={() => editPass(selectedPass)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-six-ink transition hover:bg-six-ink/5 disabled:cursor-not-allowed disabled:opacity-50 dark:border-tournament-dark-border dark:hover:bg-white/10"
                 >
-                  <IoTrashOutline className="h-4 w-4" />
-                  Eliminar
+                  <IoCreateOutline className="h-4 w-4" />
+                  Editar pase
                 </button>
               </>
             )}
             <button
               type="button"
               onClick={resetPassForm}
-              className="inline-flex items-center gap-1.5 rounded bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-100 dark:hover:bg-emerald-500/30"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-six-ink transition hover:bg-six-ink/5 disabled:cursor-not-allowed disabled:opacity-50 dark:border-tournament-dark-border dark:hover:bg-white/10"
             >
               <IoAddCircleOutline className="h-4 w-4" />
               Nuevo pase
@@ -1679,113 +1478,25 @@ export const AdminBattlePassManager = () => {
               type="button"
               onClick={resetLevelForm}
               disabled={!selectedPassId}
-              className="inline-flex items-center gap-1.5 rounded bg-purple-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-md transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#7c03d3] dark:text-[#edddf7] dark:hover:bg-[#b76dff] dark:hover:text-[#400071]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-six-vio px-3 text-sm font-semibold text-white transition hover:bg-six-vio/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <IoAddCircleOutline className="h-4 w-4" />
               Nuevo nivel
             </button>
-            <Link
-              href="/admin/pase-batalla/progreso-jugadores"
-              className="inline-flex items-center gap-1.5 rounded border border-purple-200 bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-700 transition hover:bg-purple-100 dark:border-purple-400/30 dark:bg-purple-500/10 dark:text-purple-200 dark:hover:bg-purple-500/20"
-            >
-              <IoPeopleOutline className="h-4 w-4" />
-              Administrar progreso
-            </Link>
           </div>
         </header>
 
-        <section className="-mx-4 min-w-0 overflow-x-auto border-y border-slate-200 bg-white px-4 py-2 shadow-sm dark:border-transparent dark:bg-[#21182a] sm:-mx-0 sm:rounded-xl sm:border">
-          <div className="flex w-max min-w-full items-center gap-2">
-            {passes.map((pass) => (
-              <button
-                key={pass.id}
-                type="button"
-                onClick={() => setSelectedPassId(pass.id)}
-                className={clsx(
-                  "flex shrink-0 items-center gap-3 rounded-xl px-3 py-2 text-left transition active:scale-[0.98]",
-                  selectedPassId === pass.id
-                    ? "bg-purple-100 text-purple-950 shadow-md dark:bg-[#302639] dark:text-[#edddf7]"
-                    : "bg-slate-50 text-slate-600 hover:bg-slate-100 dark:bg-[#251c2e] dark:text-[#cfc2d6] dark:hover:bg-[#302639]",
-                )}
-              >
-                <span
-                  className={clsx(
-                    "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                    selectedPassId === pass.id
-                      ? "bg-[#130a1c] text-[#4edea3]"
-                      : "bg-[#130a1c] text-[#988d9f]",
-                  )}
-                >
-                  {pass.status === "ARCHIVED" ? (
-                    <IoArchiveOutline className="h-4 w-4" />
-                  ) : (
-                    <IoTrophyOutline className="h-4 w-4" />
-                  )}
-                </span>
-                <span className="min-w-0">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span className="max-w-[180px] truncate text-xs font-bold sm:max-w-[260px]">
-                      {pass.title}
-                    </span>
-                    <span
-                      className={clsx(
-                        "rounded px-1.5 py-0.5 text-[10px] font-bold uppercase",
-                        getStatusBadgeClassName(pass.status),
-                      )}
-                    >
-                      {statusLabels[pass.status]}
-                    </span>
-                  </span>
-                  <span className="mt-0.5 block font-mono text-[11px] text-slate-500 dark:text-[#988d9f]">
-                    T{pass.seasonNumber} - {pass.levelsCount} niveles -{" "}
-                    {pass.claimsCount} reclamos
-                  </span>
-                </span>
-              </button>
-            ))}
-
-            {passes.length === 0 && (
-              <div className="rounded-xl border border-dashed border-slate-300 px-4 py-3 text-sm text-slate-500 dark:border-[#4d4354] dark:text-[#cfc2d6]">
-                No hay pases creados.
-              </div>
-            )}
-
-          </div>
-        </section>
+        <BattlePassPassPicker
+          passes={passes}
+          selectedPassId={selectedPassId}
+          onSelect={selectPass}
+        />
 
         <MobileSummaryPanel
           detail={detail}
           levelItems={levelItems}
           onEditPass={editSelectedPass}
-          selectedManualClaimsCount={selectedManualClaims.length}
         />
-
-        <div className="flex rounded-xl bg-slate-200 p-1 dark:bg-[#21182a] xl:hidden">
-          <button
-            type="button"
-            onClick={() => setMobileView("levels")}
-            className={clsx(
-              "flex-1 rounded-lg py-2 text-xs font-bold transition",
-              mobileView === "levels"
-                ? "bg-white text-purple-700 shadow-sm dark:bg-[#251c2e] dark:text-[#ddb7ff]"
-                : "text-slate-600 hover:text-slate-900 dark:text-[#cfc2d6] dark:hover:text-[#edddf7]",
-            )}
-          >
-            Escalafon de niveles
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileView("deliveries")}
-            className={clsx(
-              "flex-1 rounded-lg py-2 text-xs font-bold transition",
-              mobileView === "deliveries"
-                ? "bg-white text-purple-700 shadow-sm dark:bg-[#251c2e] dark:text-[#ddb7ff]"
-                : "text-slate-600 hover:text-slate-900 dark:text-[#cfc2d6] dark:hover:text-[#edddf7]",
-            )}
-          >
-            Entregas en tienda ({manualClaimsTotal})
-          </button>
-        </div>
 
         <div className="hidden min-w-0 grid-cols-1 gap-4 xl:grid xl:grid-cols-12">
           <div className="xl:col-span-4">
@@ -1793,7 +1504,6 @@ export const AdminBattlePassManager = () => {
               detail={detail}
               levelItems={levelItems}
               onEditPass={editSelectedPass}
-              selectedManualClaimsCount={selectedManualClaims.length}
             />
           </div>
           <div className="xl:col-span-8">
@@ -1815,49 +1525,19 @@ export const AdminBattlePassManager = () => {
         </div>
 
         <div className="xl:hidden">
-          {mobileView === "levels" ? (
-            <LevelsPanel
-              canReorder={canReorder}
-              detail={detail}
-              isOrderDirty={isOrderDirty}
-              isSavingOrder={isSavingOrder}
-              levelItems={levelItems}
-              onCreateLevel={resetLevelForm}
-              onDeleteLevel={confirmDeleteLevel}
-              onEditLevel={editLevel}
-              onMoveLevel={moveLevel}
-              onSaveOrder={persistLatestLevelOrder}
-              reorderHelp={reorderHelp}
-              selectedPassId={selectedPassId}
-            />
-          ) : (
-            <DeliveriesPanel
-              battlePassId={selectedPassId}
-              passLabel={selectedPass ? `T${selectedPass.seasonNumber} · ${selectedPass.title}` : undefined}
-              claims={manualClaims}
-              totalClaims={manualClaimsTotal}
-              currentPage={manualClaimsPage}
-              totalPages={manualClaimsTotalPages}
-              onPageChange={setManualClaimsPage}
-              onSearch={searchDeliveryPlayers}
-              onRefresh={loadManualClaims}
-              onDeliverClaims={fulfillClaims}
-            />
-          )}
-        </div>
-
-        <div className="hidden xl:block">
-          <DeliveriesPanel
-            battlePassId={selectedPassId}
-            passLabel={selectedPass ? `T${selectedPass.seasonNumber} · ${selectedPass.title}` : undefined}
-            claims={manualClaims}
-            totalClaims={manualClaimsTotal}
-            currentPage={manualClaimsPage}
-            totalPages={manualClaimsTotalPages}
-            onPageChange={setManualClaimsPage}
-            onSearch={searchDeliveryPlayers}
-              onRefresh={loadManualClaims}
-              onDeliverClaims={fulfillClaims}
+          <LevelsPanel
+            canReorder={canReorder}
+            detail={detail}
+            isOrderDirty={isOrderDirty}
+            isSavingOrder={isSavingOrder}
+            levelItems={levelItems}
+            onCreateLevel={resetLevelForm}
+            onDeleteLevel={confirmDeleteLevel}
+            onEditLevel={editLevel}
+            onMoveLevel={moveLevel}
+            onSaveOrder={persistLatestLevelOrder}
+            reorderHelp={reorderHelp}
+            selectedPassId={selectedPassId}
           />
         </div>
       </div>
@@ -1868,7 +1548,7 @@ export const AdminBattlePassManager = () => {
         title={passForm.id ? "Editar pase" : "Crear pase"}
       >
         <div className="grid gap-3">
-          <Field label="Titulo">
+          <Field label="Título">
             <input
               value={passForm.title}
               onChange={(event) =>
@@ -1880,7 +1560,7 @@ export const AdminBattlePassManager = () => {
               className={inputClassName}
             />
           </Field>
-          <Field label="Descripcion">
+          <Field label="Descripción">
             <textarea
               value={passForm.description}
               onChange={(event) =>
@@ -1955,16 +1635,16 @@ export const AdminBattlePassManager = () => {
               />
             </Field>
           </div>
-          <div className="grid gap-3 rounded-xl border border-[#4d4354] bg-[#130a1c] p-3">
+          <div className="grid gap-3 rounded-xl border border-slate-200 dark:border-tournament-dark-border bg-six-paper p-3">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-semibold text-[#cfc2d6]">
+              <span className="text-xs font-semibold text-six-mut">
                 Fondo del pase
               </span>
-              <span className="truncate text-xs text-[#988d9f]">
+              <span className="truncate text-xs text-six-mut">
                 Vista jugador
               </span>
             </div>
-            <div className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-xl border border-[#4d4354] bg-[#21182a]">
+            <div className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 dark:border-tournament-dark-border bg-six-surface">
               {passBackgroundPreviewSrc ? (
                 <Image
                   src={passBackgroundPreviewSrc}
@@ -1975,7 +1655,7 @@ export const AdminBattlePassManager = () => {
                   className="object-cover"
                 />
               ) : (
-                <IoImagesOutline className="h-10 w-10 text-[#988d9f]" />
+                <IoImagesOutline className="h-10 w-10 text-six-mut" />
               )}
             </div>
             <Field label="Fondo existente">
@@ -2012,14 +1692,14 @@ export const AdminBattlePassManager = () => {
                     }));
                   }
                 }}
-                className="w-full rounded-lg border border-[#4d4354] bg-[#130a1c] px-3 py-2 text-sm text-[#edddf7] file:mr-3 file:rounded-md file:border-0 file:bg-[#302639] file:px-3 file:py-1.5 file:text-xs file:font-bold file:uppercase file:text-[#ddb7ff] hover:file:bg-[#3b3144]"
+                className="w-full rounded-lg border border-slate-200 dark:border-tournament-dark-border bg-six-paper px-3 py-2 text-sm text-six-ink file:mr-3 file:rounded-md file:border-0 file:bg-six-ink/5 dark:file:bg-white/10 file:px-3 file:py-1.5 file:text-xs file:font-bold file:uppercase file:text-six-vio hover:file:bg-six-ink/5 dark:hover:file:bg-white/10"
               />
             </Field>
           </div>
           <button
             type="button"
             onClick={submitPass}
-            className="mt-2 rounded-xl bg-[#7c03d3] px-4 py-3 text-sm font-black uppercase text-[#edddf7] transition hover:bg-[#b76dff] hover:text-[#400071]"
+            className="mt-2 rounded-xl bg-six-vio px-4 py-3 text-sm font-semibold text-white transition hover:bg-six-vio/90"
           >
             Guardar pase
           </button>
@@ -2046,7 +1726,7 @@ export const AdminBattlePassManager = () => {
               className={inputClassName}
             />
           </Field>
-          <Field label="Descripcion">
+          <Field label="Descripción">
             <textarea
               value={levelForm.description}
               onChange={(event) =>
@@ -2093,7 +1773,7 @@ export const AdminBattlePassManager = () => {
             levelForm.rewardType === "BANNER") && (
             <div className="grid gap-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#cfc2d6]">
+                <span className="text-xs font-semibold text-six-mut">
                   Cosmetico
                 </span>
                 <button
@@ -2103,7 +1783,7 @@ export const AdminBattlePassManager = () => {
                       levelForm.rewardType === "AVATAR" ? "AVATAR" : "BANNER",
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#302639] px-2.5 py-1.5 text-[11px] font-bold uppercase text-[#ddb7ff] transition hover:bg-[#3b3144] hover:text-[#edddf7]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-six-ink/5 dark:bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-six-vio transition hover:bg-six-ink/5 dark:hover:bg-white/10 hover:text-six-ink"
                 >
                   <IoAddCircleOutline className="h-3.5 w-3.5" />
                   Crear{" "}
@@ -2172,19 +1852,19 @@ export const AdminBattlePassManager = () => {
             </Field>
           )}
 
-          <div className="grid gap-2 rounded-xl border border-[#4d4354] bg-[#130a1c] p-3">
+          <div className="grid gap-2 rounded-xl border border-slate-200 dark:border-tournament-dark-border bg-six-paper p-3">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-semibold text-[#cfc2d6]">
+              <span className="text-xs font-semibold text-six-mut">
                 Vista previa
               </span>
-              <span className="truncate text-xs text-[#988d9f]">
+              <span className="truncate text-xs text-six-mut">
                 {levelPreviewLabel}
               </span>
             </div>
             <div>
               <div
                 className={clsx(
-                  "relative flex shrink-0 items-center justify-center overflow-hidden border border-[#4d4354] bg-[#21182a]",
+                  "relative flex shrink-0 items-center justify-center overflow-hidden border border-slate-200 dark:border-tournament-dark-border bg-six-surface",
                   levelForm.rewardType === "BANNER"
                     ? "h-28 w-full rounded-lg"
                     : "h-24 w-24 rounded-xl",
@@ -2202,7 +1882,7 @@ export const AdminBattlePassManager = () => {
                     className="object-cover"
                   />
                 ) : (
-                  <IoGiftOutline className="h-10 w-10 text-[#ddb7ff]" />
+                  <IoGiftOutline className="h-10 w-10 text-six-vio" />
                 )}
               </div>
             </div>
@@ -2245,7 +1925,7 @@ export const AdminBattlePassManager = () => {
                       }));
                     }
                   }}
-                  className="w-full rounded-lg border border-[#4d4354] bg-[#130a1c] px-3 py-2 text-sm text-[#edddf7] file:mr-3 file:rounded-md file:border-0 file:bg-[#302639] file:px-3 file:py-1.5 file:text-xs file:font-bold file:uppercase file:text-[#ddb7ff] hover:file:bg-[#3b3144]"
+                  className="w-full rounded-lg border border-slate-200 dark:border-tournament-dark-border bg-six-paper px-3 py-2 text-sm text-six-ink file:mr-3 file:rounded-md file:border-0 file:bg-six-ink/5 dark:file:bg-white/10 file:px-3 file:py-1.5 file:text-xs file:font-bold file:uppercase file:text-six-vio hover:file:bg-six-ink/5 dark:hover:file:bg-white/10"
                 />
               </Field>
             </div>
@@ -2253,7 +1933,7 @@ export const AdminBattlePassManager = () => {
           <button
             type="button"
             onClick={submitLevel}
-            className="mt-2 rounded-xl bg-[#7c03d3] px-4 py-3 text-sm font-black uppercase text-[#edddf7] transition hover:bg-[#b76dff] hover:text-[#400071]"
+            className="mt-2 rounded-xl bg-six-vio px-4 py-3 text-sm font-semibold text-white transition hover:bg-six-vio/90"
           >
             Guardar nivel
           </button>
@@ -2338,15 +2018,15 @@ export const AdminBattlePassManager = () => {
               onChange={(event) =>
                 setQuickCosmeticFile(event.target.files?.[0] ?? null)
               }
-              className="w-full rounded-lg border border-[#4d4354] bg-[#130a1c] px-3 py-2 text-sm text-[#edddf7] file:mr-3 file:rounded-md file:border-0 file:bg-[#302639] file:px-3 file:py-1.5 file:text-xs file:font-bold file:uppercase file:text-[#ddb7ff] hover:file:bg-[#3b3144]"
+              className="w-full rounded-lg border border-slate-200 dark:border-tournament-dark-border bg-six-paper px-3 py-2 text-sm text-six-ink file:mr-3 file:rounded-md file:border-0 file:bg-six-ink/5 dark:file:bg-white/10 file:px-3 file:py-1.5 file:text-xs file:font-bold file:uppercase file:text-six-vio hover:file:bg-six-ink/5 dark:hover:file:bg-white/10"
             />
           </Field>
-          <div className="rounded-xl border border-[#4d4354] bg-[#130a1c] p-3">
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-[#cfc2d6]">
-              <IoImagesOutline className="h-4 w-4 text-[#ddb7ff]" />
+          <div className="rounded-xl border border-slate-200 dark:border-tournament-dark-border bg-six-paper p-3">
+            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-six-mut">
+              <IoImagesOutline className="h-4 w-4 text-six-vio" />
               Vista previa
             </div>
-            <div className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-xl bg-[#21182a]">
+            <div className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-xl bg-six-surface">
               {quickCosmeticPreviewUrl ? (
                 <Image
                   src={quickCosmeticPreviewUrl}
@@ -2357,14 +2037,14 @@ export const AdminBattlePassManager = () => {
                   className="object-contain"
                 />
               ) : (
-                <IoImagesOutline className="h-10 w-10 text-[#988d9f]" />
+                <IoImagesOutline className="h-10 w-10 text-six-mut" />
               )}
             </div>
           </div>
           <button
             type="button"
             onClick={submitQuickCosmetic}
-            className="mt-2 rounded-xl bg-[#7c03d3] px-4 py-3 text-sm font-black uppercase text-[#edddf7] transition hover:bg-[#b76dff] hover:text-[#400071]"
+            className="mt-2 rounded-xl bg-six-vio px-4 py-3 text-sm font-semibold text-white transition hover:bg-six-vio/90"
           >
             Crear y seleccionar
           </button>

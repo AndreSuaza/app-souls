@@ -44,12 +44,12 @@ export default function Page() {
   }, [showLoading, hideLoading]);
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
           Mazos estructurados
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-six-mut">
           Administra los mazos creados desde el panel de administración.
         </p>
       </header>

@@ -44,7 +44,7 @@ export const RankingMobileList = ({
           <div
             key={player.id}
             className={clsx(
-              "border rounded-md p-3 flex items-center justify-between bg-white border-slate-200 dark:bg-tournament-dark-surface dark:border-tournament-dark-border",
+              "border rounded-md p-3 flex items-center justify-between bg-six-surface border-slate-200 dark:border-tournament-dark-border",
               classNames?.card
             )}
           >
@@ -62,14 +62,14 @@ export const RankingMobileList = ({
 
             <div
               className={clsx(
-                "text-right text-sm text-slate-700 dark:text-slate-200",
+                "text-right text-sm text-six-ink",
                 classNames?.meta
               )}
             >
               <p className="font-bold">{player.points} pts</p>
               <p
                 className={clsx(
-                  "text-slate-500 dark:text-slate-400",
+                  "text-six-mut",
                   classNames?.metaSecondary
                 )}
               >

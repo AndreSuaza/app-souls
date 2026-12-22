@@ -19,14 +19,14 @@ export const TournamentInfoActions = ({
         <div className="flex gap-3 ml-auto">
           <button
             onClick={onDiscard}
-            className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 py-2 text-slate-700 transition-colors hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+            className="rounded-lg border border-slate-200 bg-six-ink/5 px-4 py-2 text-six-ink transition-colors hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
           >
             Descartar cambios
           </button>
 
           <button
             onClick={onSave}
-            className="flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-white shadow-lg shadow-purple-600/20 transition-colors hover:bg-purple-600/90"
+            className="flex items-center gap-2 rounded-lg bg-six-vio px-4 py-2 text-white transition-colors hover:bg-six-vio/90"
           >
             <IoSaveOutline />
             Guardar cambios

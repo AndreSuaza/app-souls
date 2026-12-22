@@ -4,8 +4,20 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { createPortal } from "react-dom";
 import clsx from "clsx";
+import {
+  AdminModal,
+  modalDangerButtonClass,
+  modalEmptyClass,
+  modalLabelClass,
+  modalPrimaryButtonClass,
+  modalSecondaryButtonClass,
+  modalSectionTitleClass,
+} from "@/components/admin/ui/AdminModal";
+import {
+  adminCardClass,
+  adminFieldClass,
+} from "@/components/admin/ui/admin-styles";
 import {
   adjustUserVictoryPointsAction,
   bulkAdjustUserVictoryPointsAction,
@@ -29,7 +41,8 @@ import { useAlertConfirmationStore, useToastStore, useUIStore } from "@/store";
 import { resolveCardImageUrl } from "@/utils/card-image";
 import {
   IoAddCircleOutline,
-  IoCloseOutline,
+  IoArrowForwardOutline,
+  IoCheckmarkCircle,
   IoCreateOutline,
   IoEyeOutline,
   IoGiftOutline,
@@ -70,8 +83,8 @@ const STATUS_OPTIONS: Array<{ value: StatusValue; label: string }> = [
 ];
 
 const ORDER_OPTIONS: Array<{ value: OrderValue; label: string }> = [
-  { value: "recent", label: "Mas recientes" },
-  { value: "oldest", label: "Mas antiguos" },
+  { value: "recent", label: "Más recientes" },
+  { value: "oldest", label: "Más antiguos" },
   { value: "name-asc", label: "Nombre A-Z" },
   { value: "name-desc", label: "Nombre Z-A" },
   { value: "pv-desc", label: "Mas PV" },
@@ -81,10 +94,10 @@ const ORDER_OPTIONS: Array<{ value: OrderValue; label: string }> = [
 ];
 
 const PER_PAGE_OPTIONS: Array<{ value: PerPageValue; label: string }> = [
-  { value: 10, label: "10 por pagina" },
-  { value: 20, label: "20 por pagina" },
-  { value: 50, label: "50 por pagina" },
-  { value: 100, label: "100 por pagina" },
+  { value: 10, label: "10 por página" },
+  { value: 20, label: "20 por página" },
+  { value: 50, label: "50 por página" },
+  { value: 100, label: "100 por página" },
 ];
 
 const roleLabels: Record<string, string> = {
@@ -105,7 +118,7 @@ const statusClasses: Record<string, string> = {
   active:
     "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 dark:ring-emerald-500/30",
   inactive:
-    "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-slate-800/60 dark:text-slate-300 dark:ring-slate-600/30",
+    "bg-six-ink/5 text-six-mut ring-slate-200 dark:bg-slate-800/60 dark:ring-slate-600/30",
   banned:
     "bg-red-50 text-red-700 ring-red-200 dark:bg-red-900/30 dark:text-red-200 dark:ring-red-500/30",
 };
@@ -150,16 +163,70 @@ type UserCardOwnershipItem = Awaited<
   ReturnType<typeof getAdminUserCardOwnershipAction>
 >[number];
 
-const AdminModalPortal = ({ children }: { children: ReactNode }) => {
-  const [mounted, setMounted] = useState(false);
+const pluralizeUsers = (count: number) =>
+  `${count} usuario${count === 1 ? "" : "s"}`;
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+// Lista compacta de los usuarios sobre los que actúa una acción masiva.
+const SelectedUsersSummary = ({
+  users,
+  max,
+}: {
+  users: AdminUserListItem[];
+  max?: number;
+}) => (
+  <section className="rounded-xl border border-slate-200 bg-six-paper p-3 dark:border-tournament-dark-border">
+    <div className="flex items-center justify-between gap-3">
+      <h3 className={modalSectionTitleClass}>Se aplicará a</h3>
+      <span className="text-xs tabular-nums text-six-mut">
+        {pluralizeUsers(users.length)}
+        {max ? ` · máximo ${max}` : ""}
+      </span>
+    </div>
+    {users.length > 0 ? (
+      <ul className="mt-2 flex max-h-24 flex-wrap gap-1.5 overflow-y-auto">
+        {users.map((user) => (
+          <li
+            key={user.id}
+            title={`${getDisplayName(user)}${user.email ? ` · ${user.email}` : ""}`}
+            className="rounded-full border border-slate-200 bg-six-surface px-2.5 py-1 text-xs font-medium text-six-ink dark:border-tournament-dark-border"
+          >
+            {user.nickname}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p className="mt-2 text-sm text-six-mut">
+        No hay usuarios seleccionados. Márcalos en la lista primero.
+      </p>
+    )}
+  </section>
+);
 
-  if (!mounted) return null;
-  return createPortal(children, document.body);
-};
+type DetailTab = "account" | "cards" | "pv";
+
+const DETAIL_TABS: Array<{ value: DetailTab; label: string }> = [
+  { value: "account", label: "Cuenta" },
+  { value: "pv", label: "Puntos de victoria" },
+  { value: "cards", label: "Cartas exclusivas" },
+];
+
+const AccountActionRow = ({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: ReactNode;
+}) => (
+  <li className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5">
+    <div className="min-w-0">
+      <p className="text-sm font-medium text-six-ink">{title}</p>
+      <p className="text-xs text-six-mut">{description}</p>
+    </div>
+    {children}
+  </li>
+);
 
 const UserDetailModal = ({
   user,
@@ -174,6 +241,7 @@ const UserDetailModal = ({
   onSendPasswordReset,
   onResendVerification,
 }: UserDetailModalProps) => {
+  const [tab, setTab] = useState<DetailTab>("account");
   const [role, setRole] = useState(user.role);
   const [status, setStatus] = useState(user.status);
   const [cardSearch, setCardSearch] = useState("");
@@ -216,8 +284,8 @@ const UserDetailModal = ({
     openConfirmation({
       text: card.owned ? "Revocar variante" : "Asignar variante",
       description: card.owned
-        ? `La variante ${card.code} se reemplazara por su carta base en los mazos de ${user.nickname}.`
-        : `Se habilitara la variante ${card.code} para ${user.nickname}.`,
+        ? `La variante ${card.code} se reemplazará por su carta base en los mazos de ${user.nickname}.`
+        : `Se habilitará la variante ${card.code} para ${user.nickname}.`,
       action: async () => {
         try {
           setOwnershipSaving(true);
@@ -247,56 +315,67 @@ const UserDetailModal = ({
     canResendVerification;
 
   return (
-    <AdminModalPortal>
-      <div className="fixed inset-0 z-[9997] flex min-h-dvh items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div
-        className="max-h-[84vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-tournament-dark-accent bg-white shadow-2xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
-        onWheel={(event) => {
-          event.currentTarget.scrollTop += event.deltaY;
-        }}
-      >
-        <div className="flex items-start justify-between border-b border-slate-200 p-5 dark:border-tournament-dark-border">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-purple-500">
-              Usuario
-            </p>
-            <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
-              {user.nickname}
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {getDisplayName(user)} · {user.email ?? "Sin correo"}
-            </p>
+    <AdminModal
+      eyebrow="Usuario"
+      title={user.nickname}
+      description={
+        <>
+          <p className="truncate">
+            {getDisplayName(user)} · {user.email ?? "Sin correo"}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <RoleBadge role={user.role} />
+            <StatusBadge status={user.status} />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-slate-200 p-2 text-slate-500 transition hover:text-slate-900 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-white"
-            aria-label="Cerrar detalle de usuario"
-          >
-            <IoCloseOutline className="h-6 w-6" />
-          </button>
+        </>
+      }
+      closeLabel="Cerrar detalle de usuario"
+      size="lg"
+      onClose={onClose}
+    >
+      <div className="space-y-4">
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <MetricCard label="PV" value={user.victoryPoints} />
+          <MetricCard label="ELO" value={user.eloPoints} />
+          <MetricCard label="Torneos" value={user.tournamentsPlayed} />
+          <MetricCard label="Partidas" value={user.matchesPlayed} />
+        </dl>
+
+        <div
+          role="tablist"
+          aria-label="Secciones del usuario"
+          className="flex gap-1 overflow-x-auto border-b border-slate-200 [scrollbar-width:none] dark:border-tournament-dark-border [&::-webkit-scrollbar]:hidden"
+        >
+          {DETAIL_TABS.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.value}
+              onClick={() => setTab(item.value)}
+              className={clsx(
+                "-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold transition",
+                tab === item.value
+                  ? "border-six-vio text-six-ink"
+                  : "border-transparent text-six-mut hover:text-six-ink",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5">
-          <div className="space-y-5">
-            <div className="grid grid-cols-2 gap-3">
-              <MetricCard label="PV" value={user.victoryPoints} />
-              <MetricCard label="ELO" value={user.eloPoints} />
-              <MetricCard label="Torneos" value={user.tournamentsPlayed} />
-              <MetricCard label="Partidas" value={user.matchesPlayed} />
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 p-5 dark:border-tournament-dark-border">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Gestion de cuenta
-              </h3>
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <label className="flex flex-col gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+        {tab === "account" && (
+          <div className="space-y-5 sm:min-h-[17rem]">
+            <section>
+              <h3 className={modalSectionTitleClass}>Rol y estado</h3>
+              <div className="mt-2 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <label className={modalLabelClass}>
                   Rol
                   <select
                     value={role}
                     onChange={(event) => setRole(event.target.value)}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm normal-case tracking-normal text-slate-900 focus:border-purple-500 focus:outline-none dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white"
+                    className={adminFieldClass}
                   >
                     {roleOptions.filter((item) => item.value !== "all").map(
                       (item) => (
@@ -308,12 +387,12 @@ const UserDetailModal = ({
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                <label className={modalLabelClass}>
                   Estado
                   <select
                     value={status}
                     onChange={(event) => setStatus(event.target.value)}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm normal-case tracking-normal text-slate-900 focus:border-purple-500 focus:outline-none dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white"
+                    className={adminFieldClass}
                   >
                     {STATUS_OPTIONS.filter((item) => item.value !== "all").map(
                       (item) => (
@@ -324,164 +403,149 @@ const UserDetailModal = ({
                     )}
                   </select>
                 </label>
-              </div>
 
-              {user.isCurrentAdmin && (
-                <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-900/20 dark:text-amber-200">
-                  No puedes quitarte el rol admin ni desactivar tu cuenta.
-                </p>
-              )}
-
-              <div className="mt-5 flex flex-wrap gap-3">
                 <button
                   type="button"
                   disabled={!hasChanges || saving}
                   onClick={() => onSave(role, status)}
-                  className="rounded-xl bg-purple-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={modalPrimaryButtonClass}
                 >
-                  Guardar cambios
-                </button>
-                <button
-                  type="button"
-                  onClick={onAdjustPv}
-                  className="rounded-xl border border-amber-400/50 px-4 py-2 text-sm font-semibold text-amber-600 transition hover:bg-amber-50 dark:text-amber-200 dark:hover:bg-amber-900/20"
-                >
-                  Ajustar PV
+                  Guardar
                 </button>
               </div>
-            </div>
+              {hasChanges && (
+                <p className="mt-2 text-xs text-amber-600 dark:text-amber-300">
+                  Tienes cambios sin guardar.
+                </p>
+              )}
+              {user.isCurrentAdmin && (
+                <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-900/20 dark:text-amber-200">
+                  No puedes quitarte el rol admin ni desactivar tu cuenta.
+                </p>
+              )}
+            </section>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/30">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Acciones de cuenta
-              </h3>
-              <div className="mt-4 flex flex-wrap gap-3">
-                {canDeactivate && (
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={() => onSetActiveStatus(false)}
-                    className="rounded-xl border border-red-300 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-500/40 dark:text-red-200 dark:hover:bg-red-900/20"
-                  >
-                    Desactivar usuario
-                  </button>
-                )}
-                {canActivate && (
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={() => onSetActiveStatus(true)}
-                    className="rounded-xl border border-emerald-300 px-4 py-2 text-sm font-semibold text-emerald-600 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-500/40 dark:text-emerald-200 dark:hover:bg-emerald-900/20"
-                  >
-                    Activar usuario
-                  </button>
-                )}
-                {canSendPasswordReset && (
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={onSendPasswordReset}
-                    className="rounded-xl border border-purple-300 px-4 py-2 text-sm font-semibold text-purple-700 transition hover:bg-purple-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-purple-500/40 dark:text-purple-200 dark:hover:bg-purple-900/20"
-                  >
-                    Enviar recuperación
-                  </button>
-                )}
-                {canResendVerification && (
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={onResendVerification}
-                    className="rounded-xl border border-sky-300 px-4 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-sky-500/40 dark:text-sky-200 dark:hover:bg-sky-900/20"
-                  >
-                    Reenviar verificacion
-                  </button>
-                )}
-                {!hasAccountActions && (
-                  <p className="rounded-xl border border-dashed border-slate-200 p-3 text-sm text-slate-500 dark:border-tournament-dark-border dark:text-slate-400">
-                    No hay acciones de cuenta disponibles para este usuario.
-                  </p>
-                )}
-              </div>
+            <section>
+              <h3 className={modalSectionTitleClass}>Acciones de cuenta</h3>
+              {hasAccountActions ? (
+                <ul className="mt-2 divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-tournament-dark-border dark:border-tournament-dark-border">
+                  {canSendPasswordReset && (
+                    <AccountActionRow
+                      title="Recuperar contraseña"
+                      description="Envía al correo un enlace para restablecerla."
+                    >
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={onSendPasswordReset}
+                        className={modalSecondaryButtonClass}
+                      >
+                        Enviar enlace
+                      </button>
+                    </AccountActionRow>
+                  )}
+                  {canResendVerification && (
+                    <AccountActionRow
+                      title="Verificación de correo"
+                      description="El correo aún no está verificado."
+                    >
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={onResendVerification}
+                        className={modalSecondaryButtonClass}
+                      >
+                        Reenviar correo
+                      </button>
+                    </AccountActionRow>
+                  )}
+                  {canActivate && (
+                    <AccountActionRow
+                      title="Activar cuenta"
+                      description="La cuenta está inactiva."
+                    >
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => onSetActiveStatus(true)}
+                        className={modalSecondaryButtonClass}
+                      >
+                        Activar
+                      </button>
+                    </AccountActionRow>
+                  )}
+                  {canDeactivate && (
+                    <AccountActionRow
+                      title="Desactivar cuenta"
+                      description="Queda inactiva hasta que la actives de nuevo."
+                    >
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => onSetActiveStatus(false)}
+                        className={modalDangerButtonClass}
+                      >
+                        Desactivar
+                      </button>
+                    </AccountActionRow>
+                  )}
+                </ul>
+              ) : (
+                <p className={clsx(modalEmptyClass, "mt-2")}>
+                  No hay acciones disponibles para este usuario.
+                </p>
+              )}
               {!user.email && (
-                <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-2 text-xs text-six-mut">
                   El usuario no tiene correo registrado.
                 </p>
               )}
-            </div>
-
-            <div className="text-xs text-slate-500 dark:text-slate-400">
-              <p>Creado: {formatDate(user.createdAt)}</p>
-              <p>Actualizado: {formatDate(user.updatedAt)}</p>
-            </div>
-
-            <section className="rounded-2xl border border-slate-200 p-4 dark:border-tournament-dark-border">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                    Cartas exclusivas
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    Las variantes asignadas se pueden utilizar en ambos laboratorios.
-                  </p>
-                </div>
-                <input
-                  value={cardSearch}
-                  onChange={(event) => setCardSearch(event.target.value)}
-                  placeholder="Buscar carta, código o idd"
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-purple-500 focus:outline-none dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white"
-                />
-              </div>
-              <div className="mt-4 max-h-72 space-y-2 overflow-y-auto">
-                {ownershipLoading && <p className="text-sm text-slate-500">Cargando variantes...</p>}
-                {!ownershipLoading && ownershipCards.length === 0 && (
-                  <p className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-500 dark:border-tournament-dark-border dark:text-slate-400">
-                    No hay variantes exclusivas configuradas.
-                  </p>
-                )}
-                {!ownershipLoading && ownershipCards.map((card) => (
-                  <div key={card.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/30">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{card.name}</p>
-                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">{card.code} · {card.product.name}</p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={ownershipSaving}
-                      onClick={() => changeOwnership(card)}
-                      className={clsx("shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition disabled:opacity-50", card.owned ? "border border-red-300 text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-200" : "bg-purple-600 text-white hover:bg-purple-700")}
-                    >
-                      {card.owned ? "Revocar" : "Asignar"}
-                    </button>
-                  </div>
-                ))}
-              </div>
             </section>
 
-            <section className="rounded-2xl border border-slate-200 p-4 dark:border-tournament-dark-border">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Historial reciente de PV
-              </h3>
-              <div className="mt-4 space-y-3">
-                {historyLoading && (
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
-                    Cargando historial...
-                  </p>
-                )}
-                {!historyLoading && history.length === 0 && (
-                  <p className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-500 dark:border-tournament-dark-border dark:text-slate-400">
-                    Este usuario no tiene ajustes manuales registrados.
-                  </p>
-                )}
-                {!historyLoading &&
-                  history.map((item) => (
-                    <div
-                      key={item.id}
-                      className="rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/40"
-                    >
-                      <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-six-mut">
+              Creado el {formatDate(user.createdAt)} · Actualizado el{" "}
+              {formatDate(user.updatedAt)}
+            </p>
+          </div>
+        )}
+
+        {tab === "pv" && (
+          <div className="space-y-3 sm:min-h-[17rem]">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-six-paper px-3 py-2.5 dark:border-tournament-dark-border">
+              <div>
+                <p className="text-xs text-six-mut">Saldo actual</p>
+                <p className="text-lg font-semibold tabular-nums text-six-ink">
+                  {user.victoryPoints} PV
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onAdjustPv}
+                className={modalPrimaryButtonClass}
+              >
+                <IoCreateOutline className="h-4 w-4" aria-hidden="true" />
+                Ajustar PV
+              </button>
+            </div>
+
+            <h3 className={modalSectionTitleClass}>Ajustes manuales recientes</h3>
+            {historyLoading && (
+              <p className="text-sm text-six-mut">Cargando historial...</p>
+            )}
+            {!historyLoading && history.length === 0 && (
+              <p className={modalEmptyClass}>
+                Este usuario no tiene ajustes manuales registrados.
+              </p>
+            )}
+            {!historyLoading && history.length > 0 && (
+              <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-tournament-dark-border dark:border-tournament-dark-border">
+                {history.map((item) => (
+                  <li key={item.id} className="px-3 py-2.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm text-six-ink">
                         <span
                           className={clsx(
-                            "text-sm font-bold",
+                            "font-semibold tabular-nums",
                             item.amount > 0
                               ? "text-emerald-600 dark:text-emerald-300"
                               : "text-red-600 dark:text-red-300",
@@ -490,31 +554,91 @@ const UserDetailModal = ({
                           {item.amount > 0 ? "+" : ""}
                           {item.amount} PV
                         </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400">
-                          {formatDate(item.createdAt)}
+                        <span className="ml-2 text-xs tabular-nums text-six-mut">
+                          {item.previousBalance} → {item.nextBalance}
                         </span>
-                      </div>
-                      <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">
-                        {item.previousBalance} → {item.nextBalance} PV
                       </p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        {item.reason}
+                      <span className="text-xs text-six-mut">
+                        {formatDate(item.createdAt)}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm text-six-ink">{item.reason}</p>
+                    <p className="mt-0.5 text-xs text-six-mut">
+                      Por{" "}
+                      {item.admin.nickname ?? item.admin.email ?? item.admin.id}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {tab === "cards" && (
+          <div className="space-y-3 sm:min-h-[17rem]">
+            <p className="text-sm text-six-mut">
+              Las variantes asignadas se pueden usar en ambos laboratorios.
+            </p>
+            <div className="relative">
+              <IoSearchOutline className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-six-mut" />
+              <input
+                type="search"
+                aria-label="Buscar carta exclusiva"
+                value={cardSearch}
+                onChange={(event) => setCardSearch(event.target.value)}
+                placeholder="Buscar por carta, código o IDD"
+                className={clsx(adminFieldClass, "pl-8")}
+              />
+            </div>
+            {ownershipLoading && (
+              <p className="text-sm text-six-mut">Cargando variantes...</p>
+            )}
+            {!ownershipLoading && ownershipCards.length === 0 && (
+              <p className={modalEmptyClass}>
+                No hay variantes exclusivas configuradas.
+              </p>
+            )}
+            {!ownershipLoading && ownershipCards.length > 0 && (
+              <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-tournament-dark-border dark:border-tournament-dark-border">
+                {ownershipCards.map((card) => (
+                  <li
+                    key={card.id}
+                    className="flex items-center justify-between gap-3 px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-six-ink">
+                        {card.name}
+                        {card.owned && (
+                          <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-200">
+                            Asignada
+                          </span>
+                        )}
                       </p>
-                      <p className="mt-2 text-xs text-slate-400">
-                        Admin:{" "}
-                        {item.admin.nickname ??
-                          item.admin.email ??
-                          item.admin.id}
+                      <p className="truncate text-xs text-six-mut">
+                        {card.code} · {card.product.name}
                       </p>
                     </div>
-                  ))}
-              </div>
-            </section>
+                    <button
+                      type="button"
+                      disabled={ownershipSaving}
+                      onClick={() => changeOwnership(card)}
+                      className={clsx(
+                        "shrink-0",
+                        card.owned
+                          ? modalDangerButtonClass
+                          : modalSecondaryButtonClass,
+                      )}
+                    >
+                      {card.owned ? "Revocar" : "Asignar"}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        </div>
+        )}
       </div>
-      </div>
-    </AdminModalPortal>
+    </AdminModal>
   );
 };
 
@@ -525,124 +649,160 @@ type PvAdjustmentModalProps = {
   onSubmit: (amount: number, reason: string) => void;
 };
 
+const PvModeToggle = ({
+  mode,
+  onChange,
+}: {
+  mode: BulkPvOperation;
+  onChange: (mode: BulkPvOperation) => void;
+}) => (
+  <div
+    role="radiogroup"
+    aria-label="Tipo de ajuste"
+    className="grid grid-cols-2 gap-1 rounded-lg bg-six-ink/5 p-1 dark:bg-white/5"
+  >
+    {(
+      [
+        { value: "add", label: "Sumar", Icon: IoAddCircleOutline },
+        { value: "subtract", label: "Restar", Icon: IoRemoveCircleOutline },
+      ] as const
+    ).map(({ value, label, Icon }) => (
+      <button
+        key={value}
+        type="button"
+        role="radio"
+        aria-checked={mode === value}
+        onClick={() => onChange(value)}
+        className={clsx(
+          "inline-flex h-8 items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition",
+          mode === value
+            ? "bg-six-surface text-six-ink shadow-sm"
+            : "text-six-mut hover:text-six-ink",
+        )}
+      >
+        <Icon className="h-4 w-4" aria-hidden="true" />
+        {label}
+      </button>
+    ))}
+  </div>
+);
+
 const PvAdjustmentModal = ({
   user,
   saving,
   onClose,
   onSubmit,
 }: PvAdjustmentModalProps) => {
-  const [mode, setMode] = useState<"add" | "subtract">("add");
+  const [mode, setMode] = useState<BulkPvOperation>("add");
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const numericAmount = Number(amount);
+  const validAmount = Number.isInteger(numericAmount) && numericAmount > 0;
   const signedAmount = mode === "add" ? numericAmount : -numericAmount;
+  const nextBalance = validAmount
+    ? user.victoryPoints + signedAmount
+    : user.victoryPoints;
+  // El servidor rechaza saldos negativos; se avisa antes de enviar.
+  const exceedsBalance = nextBalance < 0;
   const canSubmit =
-    Number.isInteger(numericAmount) &&
-    numericAmount > 0 &&
-    reason.trim().length >= 5;
+    validAmount && !exceedsBalance && reason.trim().length >= 5;
 
   return (
-    <AdminModalPortal>
-      <div className="fixed inset-0 z-[9997] flex min-h-dvh items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <form
-        className="w-full max-w-lg rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-2xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (!canSubmit) return;
-          onSubmit(signedAmount, reason);
-        }}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-amber-500">
-              Ajuste de PV
-            </p>
-            <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
-              {user.nickname}
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Saldo actual: {user.victoryPoints} PV
-            </p>
-          </div>
+    <AdminModal
+      eyebrow="Ajuste de PV"
+      title={user.nickname}
+      description={getDisplayName(user)}
+      closeLabel="Cerrar ajuste de PV"
+      onClose={onClose}
+      onSubmit={() => {
+        if (!canSubmit) return;
+        onSubmit(signedAmount, reason);
+      }}
+      footer={
+        <>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-200 p-2 text-slate-500 transition hover:text-slate-900 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-white"
-            aria-label="Cerrar ajuste de PV"
-          >
-            <IoCloseOutline className="h-6 w-6" />
-          </button>
-        </div>
-
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => setMode("add")}
-            className={clsx(
-              "flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition",
-              mode === "add"
-                ? "border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-200"
-                : "border-slate-200 text-slate-600 dark:border-tournament-dark-border dark:text-slate-300",
-            )}
-          >
-            <IoAddCircleOutline /> Sumar
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("subtract")}
-            className={clsx(
-              "flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition",
-              mode === "subtract"
-                ? "border-red-400 bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-200"
-                : "border-slate-200 text-slate-600 dark:border-tournament-dark-border dark:text-slate-300",
-            )}
-          >
-            <IoRemoveCircleOutline /> Restar
-          </button>
-        </div>
-
-        <label className="mt-5 flex flex-col gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-          Cantidad
-          <input
-            type="number"
-            min={1}
-            step={1}
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm normal-case tracking-normal text-slate-900 focus:border-purple-500 focus:outline-none dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white"
-            placeholder="Ej: 10"
-          />
-        </label>
-
-        <label className="mt-5 flex flex-col gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-          Motivo
-          <textarea
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            className="min-h-28 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm normal-case tracking-normal text-slate-900 focus:border-purple-500 focus:outline-none dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white"
-            placeholder="Describe por que se realiza este ajuste."
-          />
-        </label>
-
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:bg-tournament-dark-muted"
+            className={modalSecondaryButtonClass}
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={!canSubmit || saving}
-            className="rounded-xl bg-purple-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className={modalPrimaryButtonClass}
           >
-            Guardar ajuste
+            {mode === "add" ? "Sumar" : "Restar"}
+            {validAmount ? ` ${numericAmount} PV` : " PV"}
           </button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-six-paper px-4 py-3 dark:border-tournament-dark-border">
+          <div>
+            <p className="text-xs text-six-mut">Saldo actual</p>
+            <p className="text-xl font-semibold tabular-nums text-six-ink">
+              {user.victoryPoints} PV
+            </p>
+          </div>
+          <IoArrowForwardOutline
+            className="h-5 w-5 text-six-mut"
+            aria-hidden="true"
+          />
+          <div className="text-right">
+            <p className="text-xs text-six-mut">Saldo nuevo</p>
+            <p
+              className={clsx(
+                "text-xl font-semibold tabular-nums",
+                !validAmount && "text-six-mut",
+                validAmount && exceedsBalance && "text-red-600 dark:text-red-300",
+                validAmount &&
+                  !exceedsBalance &&
+                  (mode === "add"
+                    ? "text-emerald-600 dark:text-emerald-300"
+                    : "text-six-ink"),
+              )}
+            >
+              {nextBalance} PV
+            </p>
+          </div>
         </div>
-      </form>
+
+        <PvModeToggle mode={mode} onChange={setMode} />
+
+        <label className={modalLabelClass}>
+          Cantidad de PV
+          <input
+            type="number"
+            min={1}
+            step={1}
+            value={amount}
+            onChange={(event) => setAmount(event.target.value)}
+            className={adminFieldClass}
+            placeholder="Ej: 10"
+          />
+          {exceedsBalance && (
+            <span className="text-xs text-red-600 dark:text-red-300">
+              El usuario solo tiene {user.victoryPoints} PV.
+            </span>
+          )}
+        </label>
+
+        <label className={modalLabelClass}>
+          Motivo
+          <textarea
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            className={clsx(adminFieldClass, "h-auto min-h-20 py-2")}
+            placeholder="Ej: Corrección de un torneo mal reportado"
+          />
+          <span className="text-xs font-normal">
+            Queda en la auditoría. Mínimo 5 caracteres.
+          </span>
+        </label>
       </div>
-    </AdminModalPortal>
+    </AdminModal>
   );
 };
 
@@ -674,113 +834,32 @@ const BulkPvAdjustmentModal = ({
   const targetCount = selectedUsers.length;
   const exceedsMaxUsers = targetCount > BULK_PV_MAX_USERS;
   const isSubtract = operation === "subtract";
+  const numericAmount = Number(amount);
+  const validAmount = Number.isInteger(numericAmount) && numericAmount > 0;
+  const verb = isSubtract ? "Restar" : "Sumar";
 
   return (
-    <AdminModalPortal>
-      <div className="fixed inset-0 z-[9997] flex min-h-dvh items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <form
-        className="w-full max-w-2xl rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-2xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (!canSubmit) return;
-          onSubmit();
-        }}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-amber-500">
-              Ajuste masivo de PV
-            </p>
-            <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
-              {isSubtract ? "Restar puntos de victoria" : "Sumar puntos de victoria"}
-            </h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              {isSubtract
-                ? "Los saldos no bajaran de 0 PV."
-                : "Define la cantidad y deja un motivo de auditoria."}
-            </p>
-          </div>
+    <AdminModal
+      eyebrow="Ajuste masivo de PV"
+      title={`${verb} PV a ${pluralizeUsers(targetCount)}`}
+      description={
+        isSubtract
+          ? "Todos pierden la misma cantidad. Ningún saldo baja de 0 PV."
+          : "Todos reciben la misma cantidad."
+      }
+      closeLabel="Cerrar ajuste masivo de PV"
+      size="lg"
+      onClose={onClose}
+      onSubmit={() => {
+        if (!canSubmit) return;
+        onSubmit();
+      }}
+      footer={
+        <>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-200 p-2 text-slate-500 transition hover:text-slate-900 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-white"
-            aria-label="Cerrar ajuste masivo de PV"
-          >
-            <IoCloseOutline className="h-6 w-6" />
-          </button>
-        </div>
-
-        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-bold text-slate-900 dark:text-white">
-              Usuarios seleccionados
-            </p>
-            <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700 dark:bg-purple-900/40 dark:text-purple-200">
-              {targetCount}/{BULK_PV_MAX_USERS}
-            </span>
-          </div>
-
-          <div className="mt-3 max-h-44 space-y-2 overflow-y-auto pr-1">
-            {selectedUsers.length > 0 ? (
-              selectedUsers.map((user) => (
-                <div
-                  key={user.id}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
-                >
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                    {user.nickname}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {getDisplayName(user)}
-                    {user.email ? ` - ${user.email}` : ""}
-                  </p>
-                </div>
-              ))
-            ) : (
-              <p className="rounded-lg border border-dashed border-slate-300 px-3 py-4 text-sm text-slate-500 dark:border-tournament-dark-border dark:text-slate-400">
-                No hay usuarios seleccionados.
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-[160px_1fr]">
-          <label className="flex flex-col gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-            {isSubtract ? "PV a restar" : "PV a sumar"}
-            <input
-              type="number"
-              min={1}
-              step={1}
-              value={amount}
-              onChange={(event) => onAmountChange(event.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm normal-case tracking-normal text-slate-900 focus:border-purple-500 focus:outline-none dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white"
-              placeholder="Ej: 10"
-            />
-          </label>
-
-          <label className="flex flex-col gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-            Motivo
-            <input
-              value={reason}
-              onChange={(event) => onReasonChange(event.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm normal-case tracking-normal text-slate-900 focus:border-purple-500 focus:outline-none dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white"
-              placeholder="Ej: Recompensa por evento regional"
-            />
-          </label>
-        </div>
-
-        {exceedsMaxUsers && (
-          <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 dark:border-red-500/30 dark:bg-red-900/20 dark:text-red-200">
-            Solo puedes ajustar PV masivamente a un maximo de{" "}
-            {BULK_PV_MAX_USERS} usuarios.
-          </p>
-        )}
-
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:bg-tournament-dark-muted"
+            className={modalSecondaryButtonClass}
           >
             Cancelar
           </button>
@@ -788,18 +867,60 @@ const BulkPvAdjustmentModal = ({
             type="submit"
             disabled={!canSubmit || saving}
             className={clsx(
-              "rounded-xl px-4 py-2 text-sm font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-50",
-              isSubtract
-                ? "bg-red-600 hover:bg-red-700"
-                : "bg-amber-500 text-slate-950 hover:bg-amber-400",
+              modalPrimaryButtonClass,
+              isSubtract && "!bg-red-600 hover:!bg-red-700",
             )}
           >
-            {isSubtract ? "Restar PV" : "Asignar PV"}
+            {verb}
+            {validAmount ? ` ${numericAmount} PV` : " PV"} a{" "}
+            {pluralizeUsers(targetCount)}
           </button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <SelectedUsersSummary users={selectedUsers} max={BULK_PV_MAX_USERS} />
+
+        {exceedsMaxUsers && (
+          <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-900/20 dark:text-red-200">
+            Solo puedes ajustar PV masivamente a un máximo de{" "}
+            {BULK_PV_MAX_USERS} usuarios.
+          </p>
+        )}
+
+        <div className="grid gap-3 sm:grid-cols-[140px_1fr]">
+          <label className={modalLabelClass}>
+            PV por usuario
+            <input
+              type="number"
+              min={1}
+              step={1}
+              value={amount}
+              onChange={(event) => onAmountChange(event.target.value)}
+              className={adminFieldClass}
+              placeholder="Ej: 10"
+            />
+          </label>
+
+          <label className={modalLabelClass}>
+            Motivo
+            <input
+              value={reason}
+              onChange={(event) => onReasonChange(event.target.value)}
+              className={adminFieldClass}
+              placeholder={
+                isSubtract
+                  ? "Ej: Corrección de una recompensa duplicada"
+                  : "Ej: Recompensa por evento regional"
+              }
+            />
+          </label>
         </div>
-      </form>
+        <p className="text-xs text-six-mut">
+          El motivo queda en la auditoría de cada usuario. Mínimo 5 caracteres.
+        </p>
       </div>
-    </AdminModalPortal>
+    </AdminModal>
   );
 };
 
@@ -822,7 +943,6 @@ const BulkCardOwnershipModal = ({
   const [selectedCard, setSelectedCard] = useState<UserCardOwnershipItem | null>(null);
   const [note, setNote] = useState("");
   const [searchLoading, setSearchLoading] = useState(false);
-  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const showToast = useToastStore((state) => state.showToast);
   const userId = selectedUsers[0]?.id;
 
@@ -864,229 +984,184 @@ const BulkCardOwnershipModal = ({
     };
   }, [debouncedSearch, showToast, userId]);
 
-  const selectCard = (card: UserCardOwnershipItem) => {
-    setSelectedCard(card);
-    setSearchInput("");
-    setSuggestionsOpen(false);
-  };
-
-  const clearCard = () => {
-    setSelectedCard(null);
-    setSearchInput("");
-    setSuggestionsOpen(true);
-  };
-
   const selectedCardImage = selectedCard
     ? resolveCardImageUrl(selectedCard)
     : "";
 
   return (
-    <AdminModalPortal>
-      <div className="fixed inset-0 z-[9997] flex min-h-dvh items-center justify-center bg-black/70 p-4 backdrop-blur-sm sm:p-6">
-      <form
-        className="max-h-[calc(100dvh-2rem)] w-full max-w-5xl overflow-y-auto rounded-2xl border border-tournament-dark-border bg-tournament-dark-surface p-5 text-white shadow-2xl sm:p-6"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (selectedCard && selectedUsers.length > 0) {
-            onSubmit(selectedCard.id, note);
-          }
-        }}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-purple-400">
-              Cartas exclusivas
-            </p>
-            <h2 className="mt-2 text-xl font-bold">Asignar a varios usuarios</h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Selecciona una carta para otorgar su desbloqueo a los usuarios elegidos.
-            </p>
-          </div>
+    <AdminModal
+      eyebrow="Cartas exclusivas"
+      title={`Regalar una carta a ${pluralizeUsers(selectedUsers.length)}`}
+      description="Elige la carta y todos los usuarios seleccionados la desbloquean."
+      closeLabel="Cerrar asignación de cartas"
+      size="xl"
+      onClose={onClose}
+      onSubmit={() => {
+        if (selectedCard && selectedUsers.length > 0) {
+          onSubmit(selectedCard.id, note);
+        }
+      }}
+      footer={
+        <>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-tournament-dark-border p-2 text-slate-300 transition hover:border-purple-400 hover:text-white"
-            aria-label="Cerrar asignacion de cartas"
-          >
-            <IoCloseOutline className="h-6 w-6" />
-          </button>
-        </div>
-
-        <div className="mt-5 grid gap-5 md:grid-cols-[minmax(0,1fr)_250px]">
-          <div className="min-w-0">
-            <div className="rounded-xl border border-tournament-dark-border bg-tournament-dark-muted/25 p-4">
-              <p className="text-sm font-semibold">{selectedUsers.length} usuarios seleccionados</p>
-              <div className="mt-2 flex max-h-20 flex-wrap gap-2 overflow-y-auto">
-                {selectedUsers.map((user) => (
-                  <span
-                    key={user.id}
-                    className="rounded-full bg-purple-500/15 px-2.5 py-1 text-xs text-purple-200"
-                  >
-                    {user.nickname}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="relative mt-5">
-              <label
-                htmlFor="bulk-exclusive-card-search"
-                className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400"
-              >
-                Buscar carta exclusiva
-              </label>
-              <div className="relative mt-2">
-                <IoSearchOutline className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-purple-300" />
-                <input
-                  id="bulk-exclusive-card-search"
-                  value={searchInput}
-                  onChange={(event) => {
-                    setSearchInput(event.target.value);
-                    setSuggestionsOpen(true);
-                    if (selectedCard) setSelectedCard(null);
-                  }}
-                  onFocus={() => setSuggestionsOpen(true)}
-                  placeholder="Nombre, código o IDD"
-                  autoComplete="off"
-                  role="combobox"
-                  aria-autocomplete="list"
-                  aria-expanded={suggestionsOpen}
-                  aria-controls="bulk-exclusive-card-suggestions"
-                  className="w-full rounded-xl border border-tournament-dark-border bg-tournament-dark-muted py-3 pl-10 pr-3 text-sm text-white outline-none transition focus:border-purple-400 focus:ring-2 focus:ring-purple-500/20"
-                />
-              </div>
-
-              {suggestionsOpen && (
-                <div
-                  id="bulk-exclusive-card-suggestions"
-                  className="absolute left-0 right-0 top-full z-20 mt-2 max-h-64 overflow-y-auto rounded-xl border border-tournament-dark-border bg-tournament-dark-surface p-1 shadow-2xl"
-                >
-                  {searchLoading ? (
-                    <p className="px-3 py-4 text-sm text-slate-400">Buscando cartas...</p>
-                  ) : cards.length === 0 ? (
-                    <p className="px-3 py-4 text-sm text-slate-400">
-                      No se encontraron cartas exclusivas.
-                    </p>
-                  ) : (
-                    cards.map((card) => (
-                      <button
-                        key={card.id}
-                        type="button"
-                        onClick={() => selectCard(card)}
-                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-purple-500/15"
-                      >
-                        <div className="relative h-12 w-9 shrink-0 overflow-hidden rounded border border-tournament-dark-border bg-tournament-dark-muted-strong">
-                          {resolveCardImageUrl(card) && (
-                            <Image
-                              src={resolveCardImageUrl(card)}
-                              alt=""
-                              fill
-                              sizes="36px"
-                              placeholder="blur"
-                              blurDataURL={cardImageBlurDataURL}
-                              className="object-cover"
-                            />
-                          )}
-                        </div>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold text-white">
-                            {card.name}
-                          </span>
-                          <span className="block truncate text-xs text-slate-400">
-                            {card.code} · {card.idd}
-                          </span>
-                        </span>
-                      </button>
-                    ))
-                  )}
-                </div>
-              )}
-            </div>
-
-            {selectedCard && (
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-purple-400/40 bg-purple-500/10 p-3">
-                <div className="min-w-0">
-                  <p className="text-xs uppercase tracking-[0.2em] text-purple-300">
-                    Carta seleccionada
-                  </p>
-                  <p className="mt-1 truncate text-sm font-semibold text-white">
-                    {selectedCard.name}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={clearCard}
-                  className="shrink-0 rounded-lg border border-tournament-dark-border px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-purple-400 hover:text-white"
-                >
-                  Cambiar
-                </button>
-              </div>
-            )}
-
-            <label className="mt-5 block text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-              Motivo opcional
-              <input
-                value={note}
-                maxLength={160}
-                onChange={(event) => setNote(event.target.value)}
-                placeholder="Ej. Recompensa por evento"
-                className="mt-2 w-full rounded-xl border border-tournament-dark-border bg-tournament-dark-muted px-3 py-3 text-sm normal-case tracking-normal text-white outline-none transition placeholder:text-slate-500 focus:border-purple-400"
-              />
-            </label>
-          </div>
-
-          {selectedCard && (
-            <aside className="relative aspect-[500/718] w-full overflow-hidden rounded-xl border border-tournament-dark-border bg-tournament-dark-muted-strong shadow-lg shadow-purple-950/40">
-              {selectedCardImage && (
-                <Image
-                  src={selectedCardImage}
-                  alt={selectedCard.name}
-                  fill
-                  sizes="250px"
-                  placeholder="blur"
-                  blurDataURL={cardImageBlurDataURL}
-                  className="object-cover"
-                />
-              )}
-            </aside>
-          )}
-        </div>
-
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-tournament-dark-border px-4 py-2 text-sm font-semibold text-slate-300 transition hover:border-purple-400 hover:text-white"
+            className={modalSecondaryButtonClass}
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={!selectedCard || saving || selectedUsers.length === 0}
-            className="rounded-xl bg-purple-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className={modalPrimaryButtonClass}
           >
-            Asignar carta
+            <IoGiftOutline className="h-4 w-4" aria-hidden="true" />
+            Regalar carta
           </button>
+        </>
+      }
+    >
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_200px]">
+        <div className="min-w-0 space-y-4">
+          <SelectedUsersSummary users={selectedUsers} />
+
+          <section>
+            <h3 className={modalSectionTitleClass}>Carta</h3>
+            <div className="relative mt-2">
+              <IoSearchOutline className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-six-mut" />
+              <input
+                type="search"
+                aria-label="Buscar carta exclusiva"
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Buscar por nombre, código o IDD"
+                autoComplete="off"
+                className={clsx(adminFieldClass, "pl-8")}
+              />
+            </div>
+
+            {/* La lista queda siempre visible: elegir es un clic y no tapa el resto. */}
+            <div
+              role="listbox"
+              aria-label="Cartas exclusivas"
+              className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-slate-200 p-1 dark:border-tournament-dark-border"
+            >
+              {searchLoading ? (
+                <p className="px-3 py-4 text-sm text-six-mut">
+                  Buscando cartas...
+                </p>
+              ) : cards.length === 0 ? (
+                <p className="px-3 py-4 text-sm text-six-mut">
+                  No se encontraron cartas exclusivas.
+                </p>
+              ) : (
+                cards.map((card) => {
+                  const selected = selectedCard?.id === card.id;
+                  const image = resolveCardImageUrl(card);
+                  return (
+                    <button
+                      key={card.id}
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      onClick={() => setSelectedCard(selected ? null : card)}
+                      className={clsx(
+                        "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition",
+                        selected
+                          ? "bg-six-vio/10 ring-1 ring-inset ring-six-vio/40"
+                          : "hover:bg-six-ink/5 dark:hover:bg-white/10",
+                      )}
+                    >
+                      <span className="relative h-11 w-8 shrink-0 overflow-hidden rounded border border-slate-200 bg-six-paper dark:border-tournament-dark-border">
+                        {image && (
+                          <Image
+                            src={image}
+                            alt=""
+                            fill
+                            sizes="32px"
+                            placeholder="blur"
+                            blurDataURL={cardImageBlurDataURL}
+                            className="object-cover"
+                          />
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium text-six-ink">
+                          {card.name}
+                        </span>
+                        <span className="block truncate text-xs text-six-mut">
+                          {card.code} · {card.idd}
+                        </span>
+                      </span>
+                      {selected && (
+                        <IoCheckmarkCircle
+                          className="h-5 w-5 shrink-0 text-six-vio"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </section>
+
+          <label className={modalLabelClass}>
+            Motivo (opcional)
+            <input
+              value={note}
+              maxLength={160}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder="Ej: Recompensa por evento"
+              className={adminFieldClass}
+            />
+          </label>
         </div>
-      </form>
+
+        <aside className="hidden md:block">
+          <div className="relative aspect-[500/718] w-full overflow-hidden rounded-xl border border-slate-200 bg-six-paper dark:border-tournament-dark-border">
+            {selectedCard && selectedCardImage ? (
+              <Image
+                src={selectedCardImage}
+                alt={selectedCard.name}
+                fill
+                sizes="200px"
+                placeholder="blur"
+                blurDataURL={cardImageBlurDataURL}
+                className="object-cover"
+              />
+            ) : (
+              <p className="absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-six-mut">
+                {selectedCard
+                  ? "Esta carta no tiene imagen."
+                  : "Elige una carta para verla aquí."}
+              </p>
+            )}
+          </div>
+          {selectedCard && (
+            <p className="mt-2 truncate text-center text-xs font-medium text-six-ink">
+              {selectedCard.name}
+            </p>
+          )}
+        </aside>
       </div>
-    </AdminModalPortal>
+    </AdminModal>
   );
 };
 
 const MetricCard = ({ label, value }: { label: string; value: number }) => (
-  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
-    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+  <div className="rounded-xl border border-slate-200 bg-six-paper px-3 py-2 dark:border-tournament-dark-border">
+    <dt className="font-label text-[11px] uppercase tracking-[0.08em] text-six-mut">
       {label}
-    </p>
-    <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
+    </dt>
+    <dd className="mt-0.5 text-lg font-semibold tabular-nums text-six-ink">
       {value}
-    </p>
+    </dd>
   </div>
 );
 
 const RoleBadge = ({ role }: { role: string }) => (
-  <span className="inline-flex rounded-full bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-700 ring-1 ring-purple-200 dark:bg-purple-900/30 dark:text-purple-200 dark:ring-purple-500/30">
+  <span className="inline-flex rounded-full bg-six-vio/10 px-2.5 py-1 text-xs font-semibold text-six-vio ring-1 ring-purple-200 dark:bg-purple-900/30 dark:ring-purple-500/30">
     {roleLabels[role] ?? role}
   </span>
 );
@@ -1116,7 +1191,7 @@ const UserActions = ({ user, onView, onAdjustPv }: UserActionsProps) => (
         event.stopPropagation();
         onView(user);
       }}
-      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-purple-300 hover:text-purple-700 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-purple-300"
+      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-six-mut transition hover:border-six-vio hover:text-six-vio dark:border-tournament-dark-border"
     >
       <IoEyeOutline className="h-4 w-4" />
       Ver
@@ -1137,8 +1212,11 @@ const UserActions = ({ user, onView, onAdjustPv }: UserActionsProps) => (
 
 export const AdminUsersManager = ({
   creatorRoleEnabled,
+  headerAction,
 }: {
   creatorRoleEnabled: boolean;
+  // Acción de la cabecera que resuelve la página (depende del rol).
+  headerAction?: ReactNode;
 }) => {
   const roleOptions = creatorRoleEnabled
     ? ROLE_OPTIONS
@@ -1663,35 +1741,38 @@ export const AdminUsersManager = ({
   );
 
   return (
-    <section className="space-y-6">
-      <header className="rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-purple-500">
-          Admin
-        </p>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">
-          Administracion de usuarios
-        </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Gestiona roles, estados y ajustes manuales de PV con auditoria.
-        </p>
+    <section className="space-y-4">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
+            Usuarios
+          </h1>
+          <p className="mt-0.5 text-sm text-six-mut">
+            Gestiona roles, estados y ajustes manuales de PV con auditoría.
+          </p>
+        </div>
+        {headerAction}
       </header>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <label className="flex flex-1 flex-col gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Buscar
-            <div className="relative">
-              <IoSearchOutline className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-              <input
-                value={queryInput}
-                onChange={(event) => setQueryInput(event.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-purple-500 focus:outline-none dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white"
-                placeholder="Nickname, email, nombre o apellido"
-              />
-            </div>
-          </label>
+      <div className="space-y-4">
+        <div
+          className={clsx(
+            adminCardClass,
+            "flex flex-wrap items-center gap-2 rounded-xl p-1.5",
+          )}
+        >
+          <div className="relative min-w-[14rem] flex-[2]">
+            <IoSearchOutline className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-six-mut" />
+            <input
+              type="search"
+              aria-label="Buscar usuario"
+              value={queryInput}
+              onChange={(event) => setQueryInput(event.target.value)}
+              className={clsx(adminFieldClass, "pl-8")}
+              placeholder="Nickname, email, nombre o apellido"
+            />
+          </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:w-[900px] lg:grid-cols-4">
             <FilterSelect
               label="Rol"
               value={roleFilter}
@@ -1720,7 +1801,7 @@ export const AdminUsersManager = ({
               }}
             />
             <FilterSelect
-              label="Por pagina"
+              label="Por página"
               value={perPage}
               options={PER_PAGE_OPTIONS}
               onChange={(value) => {
@@ -1728,23 +1809,27 @@ export const AdminUsersManager = ({
                 setPage(1);
               }}
             />
-          </div>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs tabular-nums text-six-mut">
             {filteredLabel}
+            {" · "}
+            {selectedUsersCount > 0
+              ? `${selectedUsersCount} seleccionado${selectedUsersCount === 1 ? "" : "s"}`
+              : "marca usuarios para sumar o restar PV o regalar una carta"}
           </p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              disabled={selectedUsersCount === 0 || selectedUsersCount > BULK_PV_MAX_USERS}
               onClick={() => {
                 setBulkOperation("add");
                 setBulkModalOpen(true);
               }}
               aria-label="Asignar PV masivo"
               title="Asignar PV masivo"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-2 text-sm font-bold text-slate-950 transition hover:bg-amber-400"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-amber-500 px-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <IoAddCircleOutline className="h-4 w-4" aria-hidden="true" />
               <span>Asignar</span>
@@ -1758,7 +1843,7 @@ export const AdminUsersManager = ({
               }}
               aria-label="Restar PV masivo"
               title="Restar PV masivo"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <IoRemoveCircleOutline className="h-4 w-4" aria-hidden="true" />
               <span>Restar</span>
@@ -1769,7 +1854,7 @@ export const AdminUsersManager = ({
               onClick={() => setBulkCardModalOpen(true)}
               aria-label="Asignar carta exclusiva"
               title="Asignar carta exclusiva"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-six-vio px-3 text-sm font-semibold text-white transition hover:bg-six-vio/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <IoGiftOutline className="h-4 w-4" aria-hidden="true" />
               <span>Carta</span>
@@ -1778,30 +1863,30 @@ export const AdminUsersManager = ({
         </div>
 
         {!loading && error && (
-          <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-600 dark:border-red-500/30 dark:bg-red-900/20 dark:text-red-200">
+          <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-600 dark:border-red-500/30 dark:bg-red-900/20 dark:text-red-200">
             {error}
           </div>
         )}
 
         {!loading && !error && users.length === 0 && (
-          <div className="mt-6 rounded-xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500 dark:border-tournament-dark-border dark:text-slate-400">
+          <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-sm text-six-mut dark:border-tournament-dark-border">
             No hay usuarios que coincidan con los filtros actuales.
           </div>
         )}
 
         {!error && users.length > 0 && (
           <>
-            <div className="mt-6 hidden overflow-x-auto rounded-2xl border border-slate-200 dark:border-tournament-dark-border lg:block">
+            <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-six-surface dark:border-tournament-dark-border lg:block">
               <table className="w-full min-w-[1040px] divide-y divide-slate-200 dark:divide-tournament-dark-border">
-                <thead className="bg-slate-50 dark:bg-tournament-dark-muted">
+                <thead className="bg-six-paper">
                   <tr>
                     <TableHead>
                       <input
                         type="checkbox"
                         checked={allCurrentPageSelected}
                         onChange={toggleCurrentPageSelection}
-                        className="h-4 w-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
-                        aria-label="Seleccionar usuarios de esta pagina"
+                        className="h-4 w-4 rounded border-slate-300 text-six-vio focus:ring-six-vio dark:border-tournament-dark-border"
+                        aria-label="Seleccionar usuarios de esta página"
                       />
                     </TableHead>
                     <TableHead>Usuario</TableHead>
@@ -1819,9 +1904,9 @@ export const AdminUsersManager = ({
                       key={user.id}
                       onClick={() => handleOpenUser(user)}
                       className={clsx(
-                        "cursor-pointer bg-white transition hover:bg-slate-50 dark:bg-tournament-dark-surface dark:hover:bg-tournament-dark-muted/60",
+                        "cursor-pointer bg-six-surface transition hover:bg-six-ink/5 dark:hover:bg-tournament-dark-muted/60",
                         selectedUser?.id === user.id &&
-                          "bg-purple-50 dark:bg-tournament-dark-muted/80",
+                          "bg-six-vio/10 dark:bg-tournament-dark-muted/80",
                       )}
                     >
                       <td className="px-4 py-4">
@@ -1830,18 +1915,18 @@ export const AdminUsersManager = ({
                           checked={selectedUserIds.includes(user.id)}
                           onClick={(event) => event.stopPropagation()}
                           onChange={() => toggleUserSelection(user)}
-                          className="h-4 w-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                          className="h-4 w-4 rounded border-slate-300 text-six-vio focus:ring-six-vio dark:border-tournament-dark-border"
                           aria-label={`Seleccionar a ${user.nickname}`}
                         />
                       </td>
                       <td className="px-4 py-4">
-                        <p className="font-semibold text-slate-900 dark:text-white">
+                        <p className="font-semibold text-six-ink">
                           {user.nickname}
                         </p>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                        <p className="text-sm text-six-mut">
                           {getDisplayName(user)}
                         </p>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-six-mut">
                           {user.email ?? "Sin correo"}
                         </p>
                       </td>
@@ -1851,17 +1936,17 @@ export const AdminUsersManager = ({
                       <td className="px-4 py-4">
                         <StatusBadge status={user.status} />
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-700 dark:text-slate-200">
+                      <td className="px-4 py-4 text-sm text-six-ink">
                         <p className="font-semibold text-amber-600 dark:text-amber-200">
                           {user.victoryPoints} PV
                         </p>
                         <p>{user.eloPoints} ELO</p>
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-700 dark:text-slate-200">
+                      <td className="px-4 py-4 text-sm text-six-ink">
                         <p>{user.tournamentsPlayed} torneos</p>
                         <p>{user.matchesPlayed} partidas</p>
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-500 dark:text-slate-400">
+                      <td className="px-4 py-4 text-sm text-six-mut">
                         {formatDate(user.updatedAt)}
                       </td>
                       <td className="px-4 py-4">
@@ -1877,15 +1962,15 @@ export const AdminUsersManager = ({
               </table>
             </div>
 
-            <div className="mt-6 grid gap-4 lg:hidden">
+            <div className="grid gap-3 lg:hidden">
               {users.map((user) => (
                 <article
                   key={user.id}
                   onClick={() => handleOpenUser(user)}
                   className={clsx(
-                    "cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-purple-300 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:hover:border-purple-500/50",
+                    "cursor-pointer rounded-2xl border border-slate-200 bg-six-surface p-4 transition hover:border-six-vio dark:border-tournament-dark-border dark:bg-white/5 dark:hover:border-purple-500/50",
                     selectedUser?.id === user.id &&
-                      "border-purple-300 dark:border-purple-500/60",
+                      "border-six-vio/40 dark:border-purple-500/60",
                   )}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -1895,14 +1980,14 @@ export const AdminUsersManager = ({
                         checked={selectedUserIds.includes(user.id)}
                         onClick={(event) => event.stopPropagation()}
                         onChange={() => toggleUserSelection(user)}
-                        className="mt-1 h-4 w-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                        className="mt-1 h-4 w-4 rounded border-slate-300 text-six-vio focus:ring-six-vio dark:border-tournament-dark-border"
                         aria-label={`Seleccionar a ${user.nickname}`}
                       />
                       <div>
-                        <h3 className="font-semibold text-slate-900 dark:text-white">
+                        <h3 className="font-semibold text-six-ink">
                           {user.nickname}
                         </h3>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                        <p className="text-sm text-six-mut">
                           {getDisplayName(user)}
                         </p>
                       </div>
@@ -2002,20 +2087,22 @@ const FilterSelect = ({
   options,
   onChange,
 }: FilterSelectProps) => (
-  <label className="flex flex-col gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-    {label}
-    <select
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-900 focus:border-purple-500 focus:outline-none dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-white"
-    >
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
-  </label>
+  <select
+    aria-label={label}
+    title={label}
+    value={value}
+    onChange={(event) => onChange(event.target.value)}
+    className={clsx(
+      adminFieldClass,
+      "min-w-[8rem] flex-1 sm:w-auto sm:max-w-[11rem] sm:flex-none",
+    )}
+  >
+    {options.map((option) => (
+      <option key={option.value} value={option.value}>
+        {option.label}
+      </option>
+    ))}
+  </select>
 );
 
 const TableHead = ({
@@ -2028,7 +2115,7 @@ const TableHead = ({
   <th
     scope="col"
     className={clsx(
-      "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400",
+      "px-4 py-3 text-left font-label text-[11px] font-normal uppercase tracking-[0.08em] text-six-mut",
       className,
     )}
   >

@@ -33,12 +33,22 @@ Textos en grises text-slate-500
   --admin-chart-axis: #64748b;
   --admin-chart-grid: rgba(100, 116, 139, 0.22);
   --admin-chart-tooltip-bg: #ffffff;
-  --admin-chart-tooltip-border: #c4b5fd;
+  --admin-chart-tooltip-border: transparent;
   --admin-chart-tooltip-text: #1e293b;
   --admin-chart-tooltip-label: #6d28d9;
   --admin-chart-legend: #475569;
   --admin-chart-total: #1e293b;
   --admin-chart-cursor: rgba(124, 58, 237, 0.08);
+  /* Series de los graficos del panel: orden fijo, validado para daltonismo en cada tema. */
+  --admin-series-1: #7422ff;
+  --admin-series-2: #f47230;
+  --admin-series-3: #00b894;
+  --admin-series-4: #f2a600;
+  --admin-series-5: #ee7fac;
+  --admin-series-6: #008a17;
+  --admin-series-7: #257de0;
+  --admin-series-8: #ec4647;
+  --admin-series-previous: #a39bb0;
 }
 
 .dark {
@@ -50,13 +60,23 @@ Textos en grises text-slate-500
   --six-mut: 184 170 204;
   --admin-chart-axis: #9d8aae;
   --admin-chart-grid: rgba(157, 138, 174, 0.18);
-  --admin-chart-tooltip-bg: #21162d;
-  --admin-chart-tooltip-border: #6b3ea2;
+  --admin-chart-tooltip-bg: #2d1a4a;
+  --admin-chart-tooltip-border: transparent;
   --admin-chart-tooltip-text: #f8fafc;
   --admin-chart-tooltip-label: #ddd6fe;
   --admin-chart-legend: #d8cbe2;
   --admin-chart-total: #f8fafc;
   --admin-chart-cursor: rgba(168, 85, 247, 0.08);
+  /* Series de los graficos del panel: orden fijo, validado para daltonismo en cada tema. */
+  --admin-series-1: #9887ef;
+  --admin-series-2: #e76624;
+  --admin-series-3: #00a888;
+  --admin-series-4: #d28e05;
+  --admin-series-5: #e24d8b;
+  --admin-series-6: #0aac23;
+  --admin-series-7: #338ced;
+  --admin-series-8: #eb6263;
+  --admin-series-previous: #7d6f90;
 }
 /* 
 @media (prefers-color-scheme: dark) {

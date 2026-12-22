@@ -73,12 +73,12 @@ export const TournamentTabs = ({
 
   return (
     <>
-      <div className="md:hidden font-bold text-slate-900 dark:text-white text-lg truncate">
+      <div className="md:hidden font-bold text-six-ink text-lg truncate">
         {tournamentTitle}
       </div>
 
       <div className="hidden md:flex flex-col gap-3 border-b border-slate-200 dark:border-tournament-dark-border pb-2 md:flex-row md:items-center md:justify-between">
-        <div className="font-bold text-slate-900 dark:text-white text-lg lg:text-xl truncate max-w-[70%]">
+        <div className="font-bold text-six-ink text-lg lg:text-xl truncate max-w-[70%]">
           {tournamentTitle}
         </div>
 
@@ -90,21 +90,21 @@ export const TournamentTabs = ({
               className={clsx(
                 "relative whitespace-nowrap text-sm font-medium transition-colors",
                 active === tab.id
-                  ? "text-purple-600"
-                  : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  ? "text-six-vio"
+                  : "text-six-mut hover:text-six-ink dark:hover:text-white"
               )}
             >
               {tab.id === "topCut" ? bracketTabLabel : tab.label}
 
               {active === tab.id && (
-                <span className="absolute -bottom-2 left-0 right-0 h-[2px] bg-purple-600 rounded-full" />
+                <span className="absolute -bottom-2 left-0 right-0 h-[2px] bg-six-vio rounded-full" />
               )}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-tournament-dark-accent dark:border-tournament-dark-border bg-white dark:bg-tournament-dark-surface">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 dark:border-tournament-dark-border bg-six-surface">
         <div className="flex gap-2 py-1 px-4 overflow-x-auto sm:justify-center">
           {visibleTabs.map((tab) => (
             <button
@@ -113,8 +113,8 @@ export const TournamentTabs = ({
               className={clsx(
                 "flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors",
                 active === tab.id
-                  ? "bg-purple-600/10 text-purple-600 dark:bg-purple-600/20"
-                  : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  ? "bg-six-vio/10 text-six-vio dark:bg-six-vio/20"
+                  : "text-six-mut hover:text-six-ink dark:hover:text-white"
               )}
             >
               {tab.icon}

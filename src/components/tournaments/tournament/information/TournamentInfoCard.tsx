@@ -42,10 +42,10 @@ export const TournamentInfoCard = ({
       : 300;
 
   return (
-    <div className="rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-sm space-y-6 dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+    <div className="rounded-2xl border border-slate-200 bg-six-surface p-6 space-y-6 dark:border-tournament-dark-border">
       {/* Header */}
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
+        <h2 className="text-xl font-semibold text-six-ink">
           Información del torneo
         </h2>
 
@@ -91,7 +91,7 @@ export const TournamentInfoCard = ({
               id="tournament-info-type"
               value={typeTournamentName ?? "-"}
               disabled
-              className="bg-slate-50 text-slate-600 dark:bg-tournament-dark-muted dark:text-slate-300"
+              className="bg-six-ink/5 text-six-mut dark:bg-white/5"
             />
           </FormField>
 
@@ -100,13 +100,13 @@ export const TournamentInfoCard = ({
               id="tournament-info-format"
               value={formatLabel ?? "-"}
               disabled
-              className="bg-slate-50 text-slate-600 dark:bg-tournament-dark-muted dark:text-slate-300"
+              className="bg-six-ink/5 text-six-mut dark:bg-white/5"
             />
           </FormField>
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
+          <label className="text-sm font-medium text-six-ink">
             Descripción
           </label>
           <MarkdownEditor
@@ -126,14 +126,14 @@ export const TournamentInfoCard = ({
           />
         </div>
 
-        <div className="space-y-3 rounded-xl border border-tournament-dark-accent bg-slate-50 p-4 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/40">
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-six-ink/5 p-4 dark:border-tournament-dark-border dark:bg-white/5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-six-ink">
                 <IoImageOutline />
                 Comprobante del torneo
               </h3>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+              <p className="mt-1 text-xs text-six-mut">
                 Carga una foto que demuestre que el torneo se realizó. Es obligatorio antes de finalizarlo.
               </p>
             </div>
@@ -146,7 +146,7 @@ export const TournamentInfoCard = ({
               className="max-h-80 w-full rounded-lg border border-slate-200 object-contain dark:border-tournament-dark-border"
             />
           ) : (
-            <div className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500 dark:border-tournament-dark-border dark:text-slate-300">
+            <div className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-six-mut dark:border-tournament-dark-border">
               El comprobante se solicitará al intentar finalizar el torneo.
             </div>
           )}

@@ -54,12 +54,12 @@ export default function AdminNewsPage() {
   };
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
-          Administración de noticias
+        <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
+          Noticias
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-six-mut">
           Gestiona las noticias publicadas en la plataforma.
         </p>
       </header>

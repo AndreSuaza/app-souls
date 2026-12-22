@@ -61,12 +61,12 @@ const FormFieldTooltip = ({ text }: { text: string }) => {
         onClick={() => setIsPinned((prev) => !prev)}
         onMouseEnter={() => setIsHover(true)}
         onMouseLeave={() => setIsHover(false)}
-        className="mt-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 transition hover:text-purple-600 dark:text-slate-500 dark:hover:text-purple-300"
+        className="mt-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-six-mut transition hover:text-six-vio"
       >
         <IoInformationCircleOutline className="h-4 w-4" />
       </button>
       {isOpen && (
-        <div id={tooltipId} role="tooltip" className="absolute left-0 top-full z-20 mt-2 w-60 rounded-md border border-tournament-dark-accent bg-white px-3 py-2 text-xs text-slate-600 shadow-lg dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-200">
+        <div id={tooltipId} role="tooltip" className="absolute left-0 top-full z-20 mt-2 w-60 rounded-md border border-slate-200 bg-six-surface px-3 py-2 text-xs text-six-mut shadow-lg dark:border-tournament-dark-border">
           {text}
         </div>
       )}
@@ -79,13 +79,13 @@ export const FormField = (props: Props) => {
     props;
   const isRequired = Object.prototype.hasOwnProperty.call(props, "error");
   return (
-    <div className={clsx("space-y-1", className)}>
+    <div className={clsx("space-y-2", className)}>
       {label && (
         <div className="flex items-center gap-2">
           <label
             htmlFor={labelFor}
             className={clsx(
-              "block text-sm font-medium text-slate-700 dark:text-slate-200",
+              "block text-sm font-semibold text-six-ink",
               labelClassName,
             )}
           >
@@ -96,7 +96,7 @@ export const FormField = (props: Props) => {
                   "ml-1",
                   error
                     ? "text-red-500 dark:text-red-400"
-                    : "text-slate-700 dark:text-slate-200",
+                    : "text-six-ink",
                 )}
               >
                 *

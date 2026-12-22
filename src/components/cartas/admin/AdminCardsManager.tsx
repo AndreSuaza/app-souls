@@ -6,13 +6,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReadonlyURLSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { FiEdit, FiImage, FiPlus, FiSearch, FiUpload } from "react-icons/fi";
+import { FiEdit, FiPlus, FiSearch } from "react-icons/fi";
 import { IoTrashOutline } from "react-icons/io5";
 import {
   deleteCardAction,
   getAdminCardsAction,
   type getAdminCardPropertiesAction,
 } from "@/actions/cards/admin-cards.action";
+import {
+  adminCardClass,
+  adminFieldClass,
+  adminGhostButtonClass,
+} from "@/components/admin/ui/admin-styles";
 import { PaginationLine } from "@/components/ui/pagination/paginationLine";
 import { useAlertConfirmationStore, useToastStore, useUIStore } from "@/store";
 import { resolveCardImageUrl } from "@/utils/card-image";
@@ -78,17 +83,30 @@ export const AdminCardsManager = ({ properties }: Props) => {
     image,
   ]);
 
-  const filters = useMemo(() => ({
-    text: debouncedText.trim() || undefined,
-    productId: productId || undefined,
-    rarityId: rarityId || undefined,
-    typeId: typeId || undefined,
-    archetypeId: archetypeId || undefined,
-    keywordId: keywordId || undefined,
-    rotation: rotation ? Number(rotation) : undefined,
-    status,
-    image,
-  }), [debouncedText, productId, rarityId, typeId, archetypeId, keywordId, rotation, status, image]);
+  const filters = useMemo(
+    () => ({
+      text: debouncedText.trim() || undefined,
+      productId: productId || undefined,
+      rarityId: rarityId || undefined,
+      typeId: typeId || undefined,
+      archetypeId: archetypeId || undefined,
+      keywordId: keywordId || undefined,
+      rotation: rotation ? Number(rotation) : undefined,
+      status,
+      image,
+    }),
+    [
+      debouncedText,
+      productId,
+      rarityId,
+      typeId,
+      archetypeId,
+      keywordId,
+      rotation,
+      status,
+      image,
+    ],
+  );
 
   const loadCards = useCallback(async () => {
     setLoading(true);
@@ -155,35 +173,21 @@ export const AdminCardsManager = ({ properties }: Props) => {
   };
 
   return (
-    <section className="space-y-6">
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <section className="space-y-4">
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
-            Administracion de cartas
+          <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
+            Cartas
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Gestiona cartas individuales, imagenes y estado de publicacion.
+          <p className="mt-0.5 text-sm text-six-mut">
+            Gestiona cartas individuales, imágenes y estado de publicación.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <AdminCardsExport filters={filters} properties={properties} />
           <Link
-            href="/admin/cartas/importar-cartas"
-            className="inline-flex items-center gap-2 rounded-lg border border-tournament-dark-accent bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
-          >
-            <FiUpload className="h-4 w-4" />
-            Importar cartas
-          </Link>
-          <Link
-            href="/admin/cartas/actualizar-imagenes"
-            className="inline-flex items-center gap-2 rounded-lg border border-tournament-dark-accent bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
-          >
-            <FiImage className="h-4 w-4" />
-            Actualizar imagenes
-          </Link>
-          <Link
             href="/admin/cartas/crear-carta"
-            className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:bg-purple-700"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-six-vio px-3 text-sm font-semibold text-white transition hover:bg-six-vio/90"
           >
             <FiPlus className="h-4 w-4" />
             Crear carta
@@ -191,119 +195,114 @@ export const AdminCardsManager = ({ properties }: Props) => {
         </div>
       </header>
 
-      <div className="space-y-4 rounded-xl border border-tournament-dark-accent bg-white p-4 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
-          <label className="flex min-w-0 flex-col sm:col-span-2 md:col-span-4 lg:col-span-1">
-            <span className="mb-1 text-xs font-semibold text-slate-500 dark:text-slate-400 lg:invisible">
-              Busqueda
-            </span>
-            <span className="relative block">
-              <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                placeholder="Buscar por nombre, código, numeración o efecto"
-                className="w-full rounded-lg border border-tournament-dark-accent bg-white py-2 pl-9 pr-3 text-sm text-slate-700 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200"
-              />
-            </span>
-          </label>
-
-          <Select value={productId} onChange={setProductId} label="Producto">
-            <option value="">Todos los productos</option>
-            {properties.products.map((product) => (
-              <option key={product.id} value={product.id}>
-                {product.code} - {product.name}
-              </option>
-            ))}
-          </Select>
-
-          <Select value={rarityId} onChange={setRarityId} label="Rareza">
-            <option value="">Todas las rarezas</option>
-            {properties.rarities.map((rarity) => (
-              <option key={rarity.id} value={rarity.id}>
-                {rarity.name}
-              </option>
-            ))}
-          </Select>
-
-          <Select value={typeId} onChange={setTypeId} label="Tipo">
-            <option value="">Todos los tipos</option>
-            {properties.types.map((type) => (
-              <option key={type.id} value={type.id}>
-                {type.name}
-              </option>
-            ))}
-          </Select>
-
-          <Select
-            value={status}
-            onChange={(value) => setStatus(value as StatusFilter)}
-            label="Estado"
-          >
-            <option value="active">Activas</option>
-            <option value="deleted">Desactivadas</option>
-            <option value="all">Todas</option>
-          </Select>
-
-          <Select
-            value={archetypeId}
-            onChange={setArchetypeId}
-            label="Arquetipo"
-          >
-            <option value="">Todos los arquetipos</option>
-            {properties.archetypes.map((archetype) => (
-              <option key={archetype.id} value={archetype.id}>
-                {archetype.name}
-              </option>
-            ))}
-          </Select>
-
-          <Select value={keywordId} onChange={setKeywordId} label="Keyword">
-            <option value="">Todas las keywords</option>
-            {properties.keywords.map((keyword) => (
-              <option key={keyword.id} value={keyword.id}>
-                {keyword.name}
-              </option>
-            ))}
-          </Select>
-
-          <Select value={rotation} onChange={setRotation} label="Rotacion">
-            <option value="">Todas</option>
-            {ROTATION_OPTIONS.map((item) => (
-              <option key={item} value={String(item)}>
-                {item}
-              </option>
-            ))}
-          </Select>
-
-          <Select
-            value={image}
-            onChange={(value) => setImage(value as ImageFilter)}
-            label="Imagen"
-          >
-            <option value="all">Todas</option>
-            <option value="missing">Sin imagen</option>
-          </Select>
+      <div
+        className={clsx(
+          adminCardClass,
+          "flex flex-wrap items-center gap-2 rounded-xl p-1.5",
+        )}
+      >
+        <div className="relative min-w-[14rem] flex-[2]">
+          <FiSearch className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-six-mut" />
+          <input
+            type="search"
+            aria-label="Buscar carta"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder="Buscar por nombre, código, numeración o efecto"
+            className={clsx(adminFieldClass, "pl-8")}
+          />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500 dark:text-slate-400">
-          <span>
-            {loading ? "Cargando..." : `${totalCount} cartas encontradas`}
-          </span>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="rounded-lg border border-tournament-dark-accent px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
-          >
-            Limpiar filtros
-          </button>
-        </div>
+        <Select value={productId} onChange={setProductId} label="Producto">
+          <option value="">Todos los productos</option>
+          {properties.products.map((product) => (
+            <option key={product.id} value={product.id}>
+              {product.code} - {product.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select value={rarityId} onChange={setRarityId} label="Rareza">
+          <option value="">Todas las rarezas</option>
+          {properties.rarities.map((rarity) => (
+            <option key={rarity.id} value={rarity.id}>
+              {rarity.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select value={typeId} onChange={setTypeId} label="Tipo">
+          <option value="">Todos los tipos</option>
+          {properties.types.map((type) => (
+            <option key={type.id} value={type.id}>
+              {type.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          value={status}
+          onChange={(value) => setStatus(value as StatusFilter)}
+          label="Estado"
+          active={status !== "active"}
+        >
+          <option value="active">Activas</option>
+          <option value="deleted">Desactivadas</option>
+          <option value="all">Todos los estados</option>
+        </Select>
+
+        <Select value={archetypeId} onChange={setArchetypeId} label="Arquetipo">
+          <option value="">Todos los arquetipos</option>
+          {properties.archetypes.map((archetype) => (
+            <option key={archetype.id} value={archetype.id}>
+              {archetype.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select value={keywordId} onChange={setKeywordId} label="Keyword">
+          <option value="">Todas las keywords</option>
+          {properties.keywords.map((keyword) => (
+            <option key={keyword.id} value={keyword.id}>
+              {keyword.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select value={rotation} onChange={setRotation} label="Rotación">
+          <option value="">Toda rotación</option>
+          {ROTATION_OPTIONS.map((item) => (
+            <option key={item} value={String(item)}>
+              {item}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          value={image}
+          onChange={(value) => setImage(value as ImageFilter)}
+          label="Imagen"
+          active={image !== "all"}
+        >
+          <option value="all">Con y sin imagen</option>
+          <option value="missing">Sin imagen</option>
+        </Select>
+        <p className="ml-auto whitespace-nowrap px-1 text-xs tabular-nums text-six-mut">
+          {loading ? "Cargando..." : `${totalCount} cartas`}
+        </p>
+        <button
+          type="button"
+          onClick={resetFilters}
+          className={adminGhostButtonClass}
+        >
+          Limpiar
+        </button>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-tournament-dark-accent bg-white shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-six-surface dark:border-tournament-dark-border">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-left text-sm">
-            <thead className="border-b border-tournament-dark-border/60 text-xs uppercase text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-slate-200 bg-six-paper font-label text-[11px] uppercase tracking-[0.08em] text-six-mut dark:border-tournament-dark-border">
               <tr>
                 <th className="px-4 py-3">Carta</th>
                 <th className="px-4 py-3">Código</th>
@@ -325,11 +324,11 @@ export const AdminCardsManager = ({ properties }: Props) => {
                 return (
                   <tr
                     key={card.id}
-                    className="border-b border-tournament-dark-border/40 text-slate-700 last:border-b-0 dark:text-slate-200"
+                    className="border-b border-slate-200 dark:border-tournament-dark-border text-six-ink last:border-b-0"
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="h-16 w-12 overflow-hidden rounded border border-tournament-dark-accent bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
+                        <div className="h-16 w-12 overflow-hidden rounded border border-slate-200 bg-six-ink/5 dark:border-tournament-dark-border dark:bg-white/5">
                           {imageSrc ? (
                             <Image
                               src={imageSrc}
@@ -339,7 +338,7 @@ export const AdminCardsManager = ({ properties }: Props) => {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <span className="flex h-full w-full items-center justify-center text-[10px] text-slate-400">
+                            <span className="flex h-full w-full items-center justify-center text-[10px] text-six-mut">
                               Sin img
                             </span>
                           )}
@@ -347,13 +346,11 @@ export const AdminCardsManager = ({ properties }: Props) => {
                         <div>
                           <Link
                             href={`/admin/cartas/${card.id}`}
-                            className="font-semibold text-slate-900 underline-offset-4 transition hover:text-purple-600 hover:underline dark:text-white dark:hover:text-purple-300"
+                            className="font-semibold text-six-ink underline-offset-4 transition hover:text-six-vio hover:underline"
                           >
                             {card.name}
                           </Link>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
-                            {card.idd}
-                          </p>
+                          <p className="text-xs text-six-mut">{card.idd}</p>
                         </div>
                       </div>
                     </td>
@@ -385,7 +382,7 @@ export const AdminCardsManager = ({ properties }: Props) => {
                           onClick={() =>
                             router.push(`/admin/cartas/${card.id}`)
                           }
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-tournament-dark-accent text-slate-600 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-six-mut transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:hover:bg-white/10"
                         >
                           <FiEdit className="h-4 w-4" />
                         </button>
@@ -407,7 +404,7 @@ export const AdminCardsManager = ({ properties }: Props) => {
                 <tr>
                   <td
                     colSpan={8}
-                    className="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400"
+                    className="px-4 py-10 text-center text-sm text-six-mut"
                   >
                     No hay cartas para mostrar.
                   </td>
@@ -433,23 +430,26 @@ const Select = ({
   label,
   value,
   onChange,
+  active,
   children,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  // Resalta el filtro cuando no está en su valor por defecto.
+  active?: boolean;
   children: React.ReactNode;
 }) => (
-  <label className="flex min-w-0 flex-col">
-    <span className="mb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-      {label}
-    </span>
-    <select
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      className="min-w-0 rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200"
-    >
-      {children}
-    </select>
-  </label>
+  <select
+    aria-label={label}
+    value={value}
+    onChange={(event) => onChange(event.target.value)}
+    className={clsx(
+      adminFieldClass,
+      "min-w-[9.5rem] flex-1 sm:w-auto sm:max-w-[13rem]",
+      (active ?? value !== "") && "border-six-vio text-six-vio",
+    )}
+  >
+    {children}
+  </select>
 );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
+import { IoStatsChartOutline } from "react-icons/io5";
 import { useUIStore } from "@/store";
 import { AdminTournamentsList } from "@/components/tournaments/admin/AdminTournamentsList";
 import {
@@ -39,13 +40,13 @@ export default function AdminTournamentsPage() {
           setTournaments(data);
           setTierOptions(
             Array.from(new Set(types.map((type) => type.name))).filter(
-              (name) => name.trim().length > 0
-            )
+              (name) => name.trim().length > 0,
+            ),
           );
           setStoreOptions(
             Array.from(new Set(stores.map((store) => store.name))).filter(
-              (name) => name.trim().length > 0
-            )
+              (name) => name.trim().length > 0,
+            ),
           );
         }
       } catch {
@@ -69,19 +70,23 @@ export default function AdminTournamentsPage() {
   }, [showLoading, hideLoading]);
 
   return (
-    <section className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+    <section className="space-y-4">
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
-          Administración de torneos
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Gestiona y administra los torneos creados desde tu tienda.
-        </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
+            Torneos
+          </h1>
+          <p className="mt-0.5 text-sm text-six-mut">
+            Gestiona los torneos creados desde tu tienda.
+          </p>
         </div>
         {isAdmin && (
-          <Link href="/admin/torneos/dashboard" className="inline-flex rounded-lg border border-purple-400/50 px-3 py-2 text-sm font-semibold text-purple-200 transition hover:bg-purple-600/20">
-            Ver dashboard →
+          <Link
+            href="/admin/torneos/dashboard"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-six-ink transition-colors hover:bg-six-ink/5 dark:border-tournament-dark-border dark:hover:bg-white/10"
+          >
+            <IoStatsChartOutline className="h-4 w-4" aria-hidden="true" />
+            Ver resumen
           </Link>
         )}
       </header>

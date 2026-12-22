@@ -75,12 +75,12 @@ export default function CreateProductPage() {
   };
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
           Crear producto
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-six-mut">
           Completa la información para publicar un nuevo producto.
         </p>
       </header>

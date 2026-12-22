@@ -13,6 +13,11 @@ interface State {
   isTournamentSidebarCollapsed: boolean;
   toggleTournamentSidebarCollapsed: () => void;
 
+  // Búsqueda rápida del panel de administración
+  isAdminPaletteOpen: boolean;
+  openAdminPalette: () => void;
+  closeAdminPalette: () => void;
+
   // Loading global
   isLoading: boolean;
   loadingMessage?: string;
@@ -35,6 +40,11 @@ export const useUIStore = create<State>()((set) => ({
     set((state) => ({
       isTournamentSidebarCollapsed: !state.isTournamentSidebarCollapsed,
     })),
+
+  // Búsqueda rápida del panel de administración
+  isAdminPaletteOpen: false,
+  openAdminPalette: () => set({ isAdminPaletteOpen: true }),
+  closeAdminPalette: () => set({ isAdminPaletteOpen: false }),
 
   // Loading global
   isLoading: false,

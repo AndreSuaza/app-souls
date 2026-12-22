@@ -54,7 +54,7 @@ export const MarkdownImageUrlModal = ({ isOpen, onClose, onInsert }: Props) => {
       close={onClose}
       hideCloseButton
     >
-      <div className="w-full max-w-2xl rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+      <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white">

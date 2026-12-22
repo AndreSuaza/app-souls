@@ -5,10 +5,15 @@ import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import {
   IoCheckmarkCircleOutline,
-  IoCloseOutline,
   IoGiftOutline,
 } from "react-icons/io5";
 import type { PendingBattlePassDelivery } from "@/actions/battle-pass/admin-battle-pass.action";
+import {
+  AdminModal,
+  modalPrimaryButtonClass,
+  modalSecondaryButtonClass,
+} from "@/components/admin/ui/AdminModal";
+import { adminCardClass } from "@/components/admin/ui/admin-styles";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { toAssetStorageUrl } from "@/utils/asset-path";
 
@@ -123,7 +128,7 @@ export const BattlePassDeliveryGroups = ({
 
   if (groups.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500 dark:border-tournament-dark-border dark:text-slate-400">
+      <div className="rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-six-mut dark:border-tournament-dark-border">
         {emptyMessage}
       </div>
     );
@@ -143,22 +148,22 @@ export const BattlePassDeliveryGroups = ({
           return (
             <article
               key={group.user.id}
-              className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-[#4d4354]/70 dark:bg-[#251c2e]"
+              className={clsx(adminCardClass, "p-4")}
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <h3 className="truncate text-sm font-black text-slate-900 dark:text-[#edddf7]">
+                  <h3 className="truncate text-sm font-semibold text-six-ink">
                     {displayName}
                   </h3>
-                  <p className="truncate text-xs text-slate-500 dark:text-[#cfc2d6]">
+                  <p className="truncate text-xs text-six-mut">
                     {fullName}
                   </p>
                   {Array.from(new Map(group.claims.map((claim) => [claim.battlePass.id, claim])).values()).map((claim) => (
-                    <p key={claim.battlePass.id} className="mt-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                      {claim.battlePass.title} · T{claim.battlePass.seasonNumber} · Niveles {claim.progress}/{claim.maxLevel}
+                    <p key={claim.battlePass.id} className="mt-1 text-xs text-six-mut">
+                      {claim.battlePass.title} · T{claim.battlePass.seasonNumber} · Nivel {claim.progress} de {claim.maxLevel}
                     </p>
                   ))}
-                  <p className="mt-1 text-xs font-semibold text-amber-700 dark:text-amber-200">
+                  <p className="mt-1 text-xs font-medium text-six-ink">
                     {group.claims.length} recompensa
                     {group.claims.length === 1 ? "" : "s"} pendiente
                     {group.claims.length === 1 ? "" : "s"}
@@ -168,10 +173,10 @@ export const BattlePassDeliveryGroups = ({
                 <button
                   type="button"
                   onClick={() => openGroup(group)}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-black uppercase text-white transition hover:bg-emerald-500 dark:bg-[#00a572] dark:text-[#003824] dark:hover:bg-[#4edea3]"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-six-vio px-3 text-sm font-semibold text-white transition hover:bg-six-vio/90"
                 >
                   <IoCheckmarkCircleOutline className="h-4 w-4" />
-                  Entregar recompensas
+                  Entregar
                 </button>
               </div>
 
@@ -179,11 +184,11 @@ export const BattlePassDeliveryGroups = ({
                 {group.claims.slice(0, 6).map((claim) => (
                   <div
                     key={claim.level.id}
-                    className="flex min-w-0 items-center gap-2 rounded-lg bg-white p-2 text-xs text-slate-600 dark:bg-[#130a1c] dark:text-[#cfc2d6]"
+                    className="flex min-w-0 items-center gap-2 rounded-lg bg-six-paper p-2 text-xs text-six-mut"
                   >
                     <RewardImage claim={claim} />
                     <div className="min-w-0">
-                      <p className="truncate font-bold text-slate-900 dark:text-white">
+                      <p className="truncate font-semibold text-six-ink">
                         {getRewardName(claim)}
                       </p>
                       <p className="truncate">
@@ -201,15 +206,15 @@ export const BattlePassDeliveryGroups = ({
 
       {pageCount > 1 && (
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Pagina {page} de {pageCount}
+          <p className="text-xs text-six-mut">
+            Página {page} de {pageCount}
           </p>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setPage((current) => Math.max(1, current - 1))}
               disabled={page === 1}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-purple-400 hover:text-purple-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#4d4354] dark:text-[#cfc2d6] dark:hover:text-white"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-six-ink transition hover:border-six-vio hover:text-six-vio disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-white dark:border-tournament-dark-border"
             >
               Anterior
             </button>
@@ -219,7 +224,7 @@ export const BattlePassDeliveryGroups = ({
                 setPage((current) => Math.min(pageCount, current + 1))
               }
               disabled={page === pageCount}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-purple-400 hover:text-purple-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#4d4354] dark:text-[#cfc2d6] dark:hover:text-white"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-six-ink transition hover:border-six-vio hover:text-six-vio disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-white dark:border-tournament-dark-border"
             >
               Siguiente
             </button>
@@ -228,96 +233,75 @@ export const BattlePassDeliveryGroups = ({
       )}
 
       {activeGroup && (
-        <div className="fixed inset-0 z-[9997] flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Cerrar"
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={closeGroup}
-          />
-          <div className="relative max-h-[88dvh] w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-[#4d4354] dark:bg-[#180f21]">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-200 p-5 dark:border-[#4d4354]">
-              <div className="min-w-0">
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-600 dark:text-[#4edea3]">
-                  Entrega en tienda
-                </p>
-                <h3 className="mt-1 text-xl font-black text-slate-900 dark:text-white">
-                  {activeGroup.user.nickname ||
-                    activeGroup.user.email ||
-                    "Jugador"}
-                </h3>
-                <p className="mt-1 text-sm text-slate-500 dark:text-[#cfc2d6]">
-                  Selecciona los objetos que vas a entregar ahora.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={closeGroup}
-                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-[#cfc2d6] dark:hover:bg-[#302639] dark:hover:text-white"
-              >
-                <IoCloseOutline className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="max-h-[52dvh] space-y-2 overflow-y-auto p-5">
-              {activeGroup.claims.map((claim) => {
-                const checked = selectedIds.includes(claim.level.id);
-
-                return (
-                  <label
-                    key={claim.level.id}
-                    className={clsx(
-                      "grid cursor-pointer grid-cols-[auto_52px_minmax(0,1fr)] items-center gap-3 rounded-xl border p-3 transition",
-                      checked
-                        ? "border-emerald-400 bg-emerald-50 dark:border-[#4edea3]/60 dark:bg-emerald-500/10"
-                        : "border-slate-200 bg-slate-50 dark:border-[#4d4354] dark:bg-[#21182a]",
-                    )}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleClaim(claim.level.id)}
-                      className="h-4 w-4 accent-emerald-500"
-                    />
-                    <RewardImage claim={claim} size="large" />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-black text-slate-900 dark:text-white">
-                        {getRewardName(claim)}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-[#cfc2d6]">
-                        Nivel {claim.level.levelNumber} -{" "}
-                        {claim.battlePass.title} T
-                        {claim.battlePass.seasonNumber}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-[#988d9f]">
-                        {claim.claimedAt ? `Reclamado el ${formatDate(claim.claimedAt)}` : "Disponible por nivel alcanzado"}
-                      </p>
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-col-reverse gap-3 border-t border-slate-200 p-5 sm:flex-row sm:justify-end dark:border-[#4d4354]">
+        <AdminModal
+          eyebrow="Entrega en tienda"
+          title={`Entregar a ${activeGroup.user.nickname || activeGroup.user.email || "jugador"}`}
+          description="Marca solo los premios que le entregas ahora. Los demás siguen pendientes."
+          closeLabel="Cerrar entrega"
+          size="lg"
+          onClose={closeGroup}
+          footer={
+            <>
               <button
                 type="button"
                 onClick={closeGroup}
                 disabled={isSubmitting}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-purple-400 hover:text-purple-600 disabled:opacity-60 dark:border-[#4d4354] dark:text-[#cfc2d6] dark:hover:text-white"
+                className={modalSecondaryButtonClass}
               >
                 Cancelar
               </button>
               <button
                 type="button"
-                onClick={deliverSelected}
+                onClick={() => void deliverSelected()}
                 disabled={selectedIds.length === 0 || isSubmitting}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-black uppercase text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#00a572] dark:text-[#003824] dark:hover:bg-[#4edea3]"
+                className={modalPrimaryButtonClass}
               >
-                Marcar seleccionadas
+                {selectedIds.length === 0
+                  ? "Marcar como entregados"
+                  : `Marcar ${selectedIds.length} como entregado${selectedIds.length === 1 ? "" : "s"}`}
               </button>
-            </div>
+            </>
+          }
+        >
+          <div className="space-y-2">
+          {activeGroup.claims.map((claim) => {
+            const checked = selectedIds.includes(claim.level.id);
+
+            return (
+              <label
+                key={claim.level.id}
+                className={clsx(
+                  "grid cursor-pointer grid-cols-[auto_52px_minmax(0,1fr)] items-center gap-3 rounded-xl border p-3 transition",
+                  checked
+                    ? "border-six-vio bg-six-vio/5"
+                    : "border-slate-200 bg-six-surface dark:border-tournament-dark-border",
+                )}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggleClaim(claim.level.id)}
+                  className="h-4 w-4 accent-six-vio"
+                />
+                <RewardImage claim={claim} size="large" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-six-ink">
+                    {getRewardName(claim)}
+                  </p>
+                  <p className="mt-1 text-xs text-six-mut">
+                    Nivel {claim.level.levelNumber} -{" "}
+                    {claim.battlePass.title} T
+                    {claim.battlePass.seasonNumber}
+                  </p>
+                  <p className="mt-1 text-xs text-six-mut">
+                    {claim.claimedAt ? `Reclamado el ${formatDate(claim.claimedAt)}` : "Disponible por nivel alcanzado"}
+                  </p>
+                </div>
+              </label>
+            );
+          })}
           </div>
-        </div>
+        </AdminModal>
       )}
     </>
   );
@@ -336,7 +320,7 @@ const RewardImage = ({
   return (
     <span
       className={clsx(
-        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#130a1c]",
+        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-six-paper",
         boxClassName,
       )}
     >
@@ -349,7 +333,7 @@ const RewardImage = ({
           className="object-cover object-center"
         />
       ) : (
-        <IoGiftOutline className="h-5 w-5 text-[#ddb7ff]" />
+        <IoGiftOutline className="h-5 w-5 text-six-vio" />
       )}
     </span>
   );

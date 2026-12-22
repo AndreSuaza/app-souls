@@ -48,12 +48,12 @@ export const AdminCardNumbering = () => {
   };
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
           Numeración disponible
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-six-mut">
           Encuentra números que ninguna carta está usando. Serán consecutivos si
           hay un hueco suficiente; si no, se combinan varios. No quedan
           reservados: siguen libres hasta que crees las cartas.
@@ -62,11 +62,11 @@ export const AdminCardNumbering = () => {
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-3 rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
+        className="space-y-3 rounded-2xl border border-slate-200 bg-six-surface p-6 dark:border-tournament-dark-border"
       >
         <label
           htmlFor="card-numbering-quantity"
-          className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+          className="block text-sm font-medium text-six-ink"
         >
           ¿Cuántos números necesitas?
         </label>
@@ -81,12 +81,12 @@ export const AdminCardNumbering = () => {
             required
             value={quantity}
             onChange={(event) => setQuantity(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-100 sm:w-40"
+            className="w-full rounded-lg border border-slate-300 bg-six-surface px-3 py-2 text-sm text-six-ink dark:border-tournament-dark-border dark:bg-white/5 sm:w-40"
           />
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex items-center justify-center rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center rounded-lg bg-six-vio px-4 py-2 text-sm font-semibold text-white transition hover:bg-six-vio/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? "Buscando..." : "Buscar números"}
           </button>
@@ -99,15 +99,15 @@ export const AdminCardNumbering = () => {
       </form>
 
       {numbers.length > 0 && (
-        <article className="space-y-4 rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+        <article className="space-y-4 rounded-2xl border border-slate-200 bg-six-surface p-6 dark:border-tournament-dark-border">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div aria-live="polite">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-semibold text-six-ink">
                 {ranges.length === 1
                   ? formatRange(ranges[0])
                   : `${ranges.length} rangos combinados`}
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-six-mut">
                 {numbers.length === 1
                   ? "1 número libre"
                   : ranges.length === 1
@@ -118,7 +118,7 @@ export const AdminCardNumbering = () => {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex w-fit items-center gap-2 rounded-lg border border-tournament-dark-accent px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
+              className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-six-mut transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:hover:bg-white/10"
             >
               <IoCopyOutline className="h-4 w-4" aria-hidden="true" />
               Copiar números
@@ -129,9 +129,9 @@ export const AdminCardNumbering = () => {
             {ranges.map((range) => (
               <div key={range[0]} className="space-y-2">
                 {ranges.length > 1 && (
-                  <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  <h3 className="text-sm font-semibold text-six-ink">
                     {formatRange(range)}{" "}
-                    <span className="font-normal text-slate-500 dark:text-slate-400">
+                    <span className="font-normal text-six-mut">
                       ({range.length} {range.length === 1 ? "número" : "números"})
                     </span>
                   </h3>
@@ -140,7 +140,7 @@ export const AdminCardNumbering = () => {
                   {range.map((number) => (
                     <li
                       key={number}
-                      className="rounded-lg border border-slate-200 py-1.5 text-center font-mono text-sm text-slate-700 dark:border-tournament-dark-border dark:text-slate-200"
+                      className="rounded-lg border border-slate-200 py-1.5 text-center font-mono text-sm text-six-ink dark:border-tournament-dark-border"
                     >
                       {number}
                     </li>
@@ -150,7 +150,7 @@ export const AdminCardNumbering = () => {
             ))}
           </div>
 
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-six-mut">
             Si los pegas en Excel, dale antes formato de texto a la columna para
             conservar los ceros iniciales.
           </p>

@@ -803,25 +803,62 @@ export const getAdminBattlePassPlayersAction = async (
   });
   if (!pass) throw new Error("El pase de batalla no existe.");
   const where = buildPlayerSearchFilter(parsed.query) ?? {};
-  const totalCount = await prisma.user.count({ where });
+  // El progreso del pase se calcula completo para saber a quién se le deben
+  // recompensas físicas: esos jugadores encabezan el listado.
+  const data = await getPassProgressData(prisma, pass);
+  const pendingCountByUser = new Map<string, number>();
+  for (const userId of data.progressByUser.keys()) {
+    const count = getPendingLevels(pass, data, userId).length;
+    if (count) pendingCountByUser.set(userId, count);
+  }
+  const pendingIds = Array.from(pendingCountByUser.keys());
+  const [totalCount, pendingMatches] = await Promise.all([
+    prisma.user.count({ where }),
+    pendingIds.length
+      ? prisma.user.findMany({
+          where: { AND: [where, { id: { in: pendingIds } }] },
+          select: { id: true, nickname: true },
+        })
+      : Promise.resolve([]),
+  ]);
+  // Más recompensas pendientes primero; a igualdad, por nickname.
+  const pendingOrder = pendingMatches
+    .sort((left, right) =>
+      (pendingCountByUser.get(right.id) ?? 0) - (pendingCountByUser.get(left.id) ?? 0) ||
+      (left.nickname ?? "").localeCompare(right.nickname ?? "") ||
+      left.id.localeCompare(right.id))
+    .map((user) => user.id);
   const totalPages = Math.max(1, Math.ceil(totalCount / parsed.perPage));
   const currentPage = Math.min(parsed.page, totalPages);
-  const users = await prisma.user.findMany({
-    where, orderBy: [{ nickname: "asc" }, { id: "asc" }],
-    skip: (currentPage - 1) * parsed.perPage, take: parsed.perPage,
-    select: { id: true, nickname: true, name: true, lastname: true, email: true },
-  });
+  const skip = (currentPage - 1) * parsed.perPage;
+  const userSelect = { id: true, nickname: true, name: true, lastname: true, email: true } as const;
+  const pagePendingIds = pendingOrder.slice(skip, skip + parsed.perPage);
+  const restTake = parsed.perPage - pagePendingIds.length;
+  const [pendingUsers, restUsers] = await Promise.all([
+    pagePendingIds.length
+      ? prisma.user.findMany({ where: { id: { in: pagePendingIds } }, select: userSelect })
+      : Promise.resolve([]),
+    restTake > 0
+      ? prisma.user.findMany({
+          where: { AND: [where, { id: { notIn: pendingOrder } }] },
+          orderBy: [{ nickname: "asc" }, { id: "asc" }],
+          skip: Math.max(0, skip - pendingOrder.length), take: restTake,
+          select: userSelect,
+        })
+      : Promise.resolve([]),
+  ]);
+  const pendingUserById = new Map(pendingUsers.map((user) => [user.id, user]));
+  const users = [
+    ...pagePendingIds.flatMap((id) => pendingUserById.get(id) ?? []),
+    ...restUsers,
+  ];
   const pagination = { totalCount, totalPages, currentPage, perPage: parsed.perPage };
   if (!users.length) return { items: [], ...pagination };
-  const userIds = users.map((user) => user.id);
-  const [data, adjustments] = await Promise.all([
-    getPassProgressData(prisma, pass, userIds),
-    prisma.battlePassProgressAdjustment.findMany({
-      where: { battlePassId: pass.id, userId: { in: userIds } },
-      orderBy: { createdAt: "desc" }, distinct: ["userId"],
-      select: { userId: true, createdAt: true },
-    }),
-  ]);
+  const adjustments = await prisma.battlePassProgressAdjustment.findMany({
+    where: { battlePassId: pass.id, userId: { in: users.map((user) => user.id) } },
+    orderBy: { createdAt: "desc" }, distinct: ["userId"],
+    select: { userId: true, createdAt: true },
+  });
   const lastAdjustmentByUser = new Map(adjustments.map((item) => [item.userId, item.createdAt]));
   return {
     ...pagination,

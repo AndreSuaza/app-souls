@@ -511,7 +511,7 @@ export const NewsForm = ({
   return (
     <form
       onSubmit={handleFormSubmit}
-      className="rounded-xl border border-tournament-dark-accent bg-white p-6 shadow-sm space-y-5 dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
+      className="rounded-xl border border-slate-200 bg-six-surface p-6 space-y-5 dark:border-tournament-dark-border"
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <FormField
@@ -569,7 +569,7 @@ export const NewsForm = ({
               },
             })}
           />
-          <span className="pointer-events-none absolute bottom-2 right-3 text-xs text-slate-400 dark:text-slate-500">
+          <span className="pointer-events-none absolute bottom-2 right-3 text-xs text-six-mut">
             {shortSummaryValue.length}/{SHORT_SUMMARY_MAX}
           </span>
         </div>
@@ -621,7 +621,7 @@ export const NewsForm = ({
               <button
                 type="button"
                 onClick={() => handleOpenImageModal("banners")}
-                className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+                className="rounded-lg border border-slate-200 bg-six-ink/5 px-4 py-2 text-sm font-semibold text-six-ink transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
               >
                 Seleccionar
               </button>
@@ -651,7 +651,7 @@ export const NewsForm = ({
               <button
                 type="button"
                 onClick={() => handleOpenImageModal("cards")}
-                className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+                className="rounded-lg border border-slate-200 bg-six-ink/5 px-4 py-2 text-sm font-semibold text-six-ink transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
               >
                 Seleccionar
               </button>
@@ -731,14 +731,14 @@ export const NewsForm = ({
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center gap-2 rounded-full border border-purple-400/60 bg-purple-50 px-3 py-1 text-xs font-medium text-purple-700 dark:border-purple-400/50 dark:bg-purple-500/10 dark:text-purple-200"
+                className="inline-flex items-center gap-2 rounded-full border border-purple-400/60 bg-six-vio/10 px-3 py-1 text-xs font-medium text-six-vio dark:border-purple-400/50"
               >
                 {tag}
                 {!readOnly && (
                   <button
                     type="button"
                     onClick={() => handleRemoveTag(tag)}
-                    className="text-purple-500 transition hover:text-purple-700 dark:text-purple-200 dark:hover:text-white"
+                    className="text-six-vio transition hover:text-six-vio dark:hover:text-white"
                     aria-label={`Eliminar ${tag}`}
                   >
                     <FiX className="h-3 w-3" />
@@ -751,8 +751,8 @@ export const NewsForm = ({
       </FormField>
 
       {userId && (
-        <div className="rounded-lg border border-dashed border-slate-300 p-3 text-xs text-slate-500 dark:border-tournament-dark-border dark:text-slate-300">
-          <span className="font-semibold text-slate-700 dark:text-slate-200">
+        <div className="rounded-lg border border-dashed border-slate-300 p-3 text-xs text-six-mut dark:border-tournament-dark-border">
+          <span className="font-semibold text-six-ink">
             Autor:
           </span>{" "}
           {userId}
@@ -777,7 +777,7 @@ export const NewsForm = ({
         <div className="flex flex-wrap items-center justify-end gap-3">
           <Link
             href="/admin/noticias"
-            className="inline-flex h-10 items-center justify-center rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 font-medium text-slate-700 transition-colors hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+            className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-six-ink/5 px-4 font-medium text-six-ink transition-colors hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
           >
             Cancelar
           </Link>
@@ -785,7 +785,7 @@ export const NewsForm = ({
             <button
               type="submit"
               disabled={isUploadingImages}
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-purple-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-700"
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-six-vio px-4 text-sm font-semibold text-white transition hover:bg-six-vio/90"
             >
               {submitLabel}
             </button>

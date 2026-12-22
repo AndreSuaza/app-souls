@@ -94,21 +94,21 @@ export const NewsImageModal = ({
       close={onClose}
       hideCloseButton
     >
-      <div className="w-full max-w-6xl rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-6xl font-display overflow-y-auto rounded-2xl border border-slate-200 bg-six-surface p-4 shadow-xl sm:p-6 dark:border-tournament-dark-border">
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-lg font-semibold text-six-ink">
                 {title}
               </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-six-mut">
                 {description}
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-tournament-dark-accent text-slate-500 transition hover:bg-slate-100 hover:text-purple-600 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:bg-tournament-dark-muted dark:hover:text-purple-300"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-six-mut transition hover:bg-six-ink/10 hover:text-six-vio dark:border-tournament-dark-border dark:hover:bg-white/10"
               aria-label="Cerrar"
               title="Cerrar"
             >
@@ -117,22 +117,22 @@ export const NewsImageModal = ({
           </div>
 
           <div className="flex items-center justify-end">
-            <span className="text-xs text-slate-400 dark:text-slate-500">
+            <span className="text-xs text-six-mut">
               {filteredImages.length} resultados
             </span>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex w-full max-w-sm items-center gap-2 rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
+            <div className="flex w-full items-center sm:max-w-sm gap-2 rounded-lg border border-slate-200 bg-six-surface px-3 py-2 dark:border-tournament-dark-border dark:bg-white/5">
               <input
                 type="text"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Buscar por nombre de archivo"
-                className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400 dark:text-slate-200 dark:placeholder:text-slate-500"
+                className="w-full bg-transparent text-sm text-six-ink outline-none focus-visible:outline-none placeholder:text-six-mut/70"
               />
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-purple-500 bg-purple-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-700">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-six-vio bg-six-vio px-4 py-2 text-sm font-semibold text-white transition hover:bg-six-vio/90">
               <input
                 type="file"
                 accept="image/*"
@@ -143,16 +143,16 @@ export const NewsImageModal = ({
             </label>
           </div>
 
-          <div className="relative max-h-[420px] min-h-[320px] overflow-y-auto rounded-lg border border-dashed border-tournament-dark-accent bg-slate-50 p-3 dark:border-tournament-dark-border dark:bg-tournament-dark-muted-strong">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="relative max-h-[45dvh] min-h-[200px] overflow-y-auto sm:max-h-[420px] sm:min-h-[320px] rounded-lg border border-dashed border-slate-200 bg-six-ink/5 p-3 dark:border-tournament-dark-border dark:bg-white/5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {localPreview && (
                 <button
                   type="button"
                   onClick={onSelectLocalPreview}
                   className={clsx(
-                    "relative flex h-full min-h-[220px] flex-col rounded-lg border bg-white p-2 text-left transition hover:border-purple-400 dark:bg-tournament-dark-surface",
+                    "relative flex h-full min-h-[140px] min-w-0 flex-col sm:min-h-[220px] rounded-lg border bg-six-surface p-2 text-left transition hover:border-six-vio",
                     localPreview.url === selectedImage
-                      ? "border-purple-500 ring-2 ring-purple-400/40"
+                      ? "border-six-vio ring-2 ring-six-vio/40"
                       : "border-transparent",
                   )}
                 >
@@ -166,7 +166,7 @@ export const NewsImageModal = ({
                       className="h-auto w-full rounded-md object-cover"
                     />
                   </div>
-                  <span className="mt-auto block truncate pt-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span className="mt-auto block truncate pt-2 text-xs text-six-mut">
                     {localPreview.name} (local)
                   </span>
                 </button>
@@ -182,9 +182,9 @@ export const NewsImageModal = ({
                     type="button"
                     onClick={() => onSelect(image)}
                     className={clsx(
-                      "relative flex h-full min-h-[220px] flex-col rounded-lg border bg-white p-2 text-left transition hover:border-purple-400 dark:bg-tournament-dark-surface",
+                      "relative flex h-full min-h-[140px] min-w-0 flex-col sm:min-h-[220px] rounded-lg border bg-six-surface p-2 text-left transition hover:border-six-vio",
                       isSelected
-                        ? "border-purple-500 ring-2 ring-purple-400/40"
+                        ? "border-six-vio ring-2 ring-six-vio/40"
                         : "border-transparent",
                     )}
                   >
@@ -197,7 +197,7 @@ export const NewsImageModal = ({
                         className="h-auto w-full rounded-md object-cover"
                       />
                     </div>
-                    <span className="mt-auto block truncate pt-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span className="mt-auto block truncate pt-2 text-xs text-six-mut">
                       {label}
                     </span>
                   </button>
@@ -205,7 +205,7 @@ export const NewsImageModal = ({
               })}
 
               {pageImages.length === 0 && (
-                <div className="col-span-full flex items-center justify-center py-10 text-sm text-slate-500 dark:text-slate-400">
+                <div className="col-span-full flex items-center justify-center py-10 text-sm text-six-mut">
                   No hay imágenes disponibles en R2 para esta búsqueda.
                 </div>
               )}
@@ -221,21 +221,21 @@ export const NewsImageModal = ({
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm text-slate-500 dark:text-slate-400">
+            <span className="text-sm text-six-mut">
               {selectedImage ? "1 seleccionada" : "0 seleccionadas"}
             </span>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+                className="rounded-lg border border-slate-200 bg-six-ink/5 px-4 py-2 text-sm font-semibold text-six-mut transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={onConfirm}
-                className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:bg-purple-700"
+                className="rounded-lg bg-six-vio px-4 py-2 text-sm font-semibold text-white transition hover:bg-six-vio/90"
                 disabled={!selectedImage}
               >
                 Usar imagen

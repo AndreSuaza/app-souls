@@ -90,25 +90,25 @@ export const AdminCardImagesBulkUpdate = () => {
   };
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
-          Actualizar imagenes de cartas
+        <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
+          Actualizar imágenes de cartas
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Reemplaza masivamente imagenes existentes en R2 usando un ZIP. La
-          operacion valida todo antes de reemplazar y restaura desde backup si
+        <p className="text-sm text-six-mut">
+          Reemplaza masivamente imágenes existentes en R2 usando un ZIP. La
+          operación valida todo antes de reemplazar y restaura desde backup si
           ocurre un error.
         </p>
       </header>
 
-      <article className="space-y-4 rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+      <article className="space-y-4 rounded-2xl border border-slate-200 bg-six-surface p-6 dark:border-tournament-dark-border">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-slate-200 p-4 dark:border-tournament-dark-border">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-semibold uppercase tracking-wide text-six-mut">
               ZIP esperado
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-slate-700 dark:text-slate-200">
+            <ul className="mt-2 space-y-1 text-sm text-six-ink">
               <li>- Formato: .zip</li>
               <li>- Imagenes: .webp, .png, .jpg, .jpeg o .avif</li>
               <li>- Nombre: {"{code}-{idd}"}</li>
@@ -117,10 +117,10 @@ export const AdminCardImagesBulkUpdate = () => {
           </div>
 
           <div className="rounded-xl border border-slate-200 p-4 dark:border-tournament-dark-border">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-semibold uppercase tracking-wide text-six-mut">
               Reglas
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-slate-700 dark:text-slate-200">
+            <ul className="mt-2 space-y-1 text-sm text-six-ink">
               <li>- Cada imagen debe existir como carta en la DB.</li>
               <li>- La imagen actual debe existir en R2.</li>
               <li>- No se aceptan duplicados ni archivos extra.</li>
@@ -130,7 +130,7 @@ export const AdminCardImagesBulkUpdate = () => {
         </div>
 
         <div className="space-y-3 rounded-xl border border-dashed border-slate-300 p-4 dark:border-tournament-dark-border">
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+          <label className="block text-sm font-medium text-six-ink">
             ZIP de imagenes (.zip)
           </label>
           <input
@@ -141,10 +141,10 @@ export const AdminCardImagesBulkUpdate = () => {
               setImagesZip(selected);
               setResult(null);
             }}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-100"
+            className="w-full rounded-lg border border-slate-300 bg-six-surface px-3 py-2 text-sm text-six-ink dark:border-tournament-dark-border dark:bg-white/5"
           />
           {imagesZip && (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-six-mut">
               ZIP seleccionado:{" "}
               <span className="font-medium">{imagesZip.name}</span>
             </p>
@@ -153,7 +153,7 @@ export const AdminCardImagesBulkUpdate = () => {
             type="button"
             onClick={handleUpdate}
             disabled={!canSubmit}
-            className="inline-flex items-center rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center rounded-lg bg-six-vio px-4 py-2 text-sm font-semibold text-white transition hover:bg-six-vio/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isProcessing || isPending
               ? "Actualizando..."
@@ -169,9 +169,9 @@ export const AdminCardImagesBulkUpdate = () => {
       </article>
 
       {result && (
-        <article className="space-y-4 rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+        <article className="space-y-4 rounded-2xl border border-slate-200 bg-six-surface p-6 dark:border-tournament-dark-border">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-lg font-semibold text-six-ink">
               Resultado
             </h2>
             <span
@@ -185,40 +185,40 @@ export const AdminCardImagesBulkUpdate = () => {
             </span>
           </div>
 
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-sm text-six-mut">
             {result.message}
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border">
-              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="text-xs uppercase tracking-wide text-six-mut">
                 Imagenes leidas
               </p>
-              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
+              <p className="mt-1 text-xl font-semibold text-six-ink">
                 {result.summary.imagesRead}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border">
-              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="text-xs uppercase tracking-wide text-six-mut">
                 Coincidencias
               </p>
-              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
+              <p className="mt-1 text-xl font-semibold text-six-ink">
                 {result.summary.matchedImages}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border">
-              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="text-xs uppercase tracking-wide text-six-mut">
                 Actualizadas
               </p>
-              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
+              <p className="mt-1 text-xl font-semibold text-six-ink">
                 {result.summary.updatedImages}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-tournament-dark-border">
-              <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="text-xs uppercase tracking-wide text-six-mut">
                 Backups
               </p>
-              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
+              <p className="mt-1 text-xl font-semibold text-six-ink">
                 {result.summary.backupsCreated}
               </p>
             </div>
@@ -237,41 +237,41 @@ export const AdminCardImagesBulkUpdate = () => {
 
           {result.updatedCards.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+              <h3 className="text-sm font-semibold text-six-ink">
                 Cartas actualizadas
               </h3>
 
               <div className="max-h-96 overflow-auto rounded-xl border border-slate-200 dark:border-tournament-dark-border">
                 <table className="min-w-full divide-y divide-slate-200 text-sm dark:divide-tournament-dark-border">
-                  <thead className="bg-slate-50 dark:bg-tournament-dark-muted">
+                  <thead className="bg-six-ink/5 dark:bg-white/5">
                     <tr>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         Code
                       </th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         IDD
                       </th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         Carta
                       </th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-200">
+                      <th className="px-3 py-2 text-left font-semibold text-six-mut">
                         R2
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-tournament-dark-border">
+                  <tbody className="divide-y divide-slate-200 dark:divide-tournament-dark-border">
                     {result.updatedCards.map((card) => (
                       <tr key={`${card.code}-${card.idd}`}>
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {card.code}
                         </td>
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {card.idd}
                         </td>
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {card.name}
                         </td>
-                        <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                        <td className="px-3 py-2 text-six-ink">
                           {card.imageKey}
                         </td>
                       </tr>

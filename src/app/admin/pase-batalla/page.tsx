@@ -7,7 +7,7 @@ export default async function AdminBattlePassPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-2xl border border-tournament-dark-accent bg-white p-6 text-sm text-slate-500 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-300">
+        <div className="rounded-2xl border border-slate-200 bg-six-surface p-6 text-sm text-six-mut dark:border-tournament-dark-border">
           Cargando pase de batalla...
         </div>
       }

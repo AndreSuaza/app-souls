@@ -42,7 +42,7 @@ const PAGE_SIZE = 16;
 const GenerateCodesLink = ({ item }: { item: ProfileMediaItem }) =>
   item.availability && item.availability !== "PUBLIC" ? (
     <Link href={`/admin/medios?section=codes&cosmeticId=${encodeURIComponent(item.id)}`}
-      className="rounded-lg border border-purple-400 px-3 py-2 text-sm font-semibold text-purple-700 dark:text-purple-300">
+      className="rounded-lg border border-six-vio px-3 py-2 text-sm font-semibold text-six-vio">
       Generar códigos
     </Link>
   ) : null;
@@ -101,7 +101,7 @@ const DEFAULT_FORM_STATE: FormState = {
 };
 
 const rarityBadgeColors: Record<ReturnType<typeof normalizeAvatarRarity>, string> = {
-  COMMON: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-100",
+  COMMON: "bg-six-ink/5 text-six-ink dark:bg-slate-700",
   RARE: "bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-200",
   ULTRA: "bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-950 dark:text-fuchsia-200",
   SECRET: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
@@ -428,14 +428,14 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-600/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-200">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-six-vio/10 text-six-vio">
             <IoImagesOutline size={20} />
           </div>
           <div>
-            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+            <p className="text-sm font-semibold text-six-ink">
               {sectionConfig.label}
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-six-mut">
               Limite de carga: {sectionConfig.maxSizeMb}MB
             </p>
           </div>
@@ -444,7 +444,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-lg border border-purple-500 bg-purple-600 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-purple-700"
+            className="inline-flex items-center gap-2 rounded-lg border border-six-vio bg-six-vio px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-six-vio/90"
           >
             <IoCloudUploadOutline size={16} />
             Subir nueva
@@ -454,20 +454,20 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
 
       <div className="flex flex-wrap items-center gap-3 lg:flex-nowrap">
         <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:flex-nowrap lg:items-center">
-          <div className="flex w-full items-center gap-2 rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 lg:max-w-sm dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
+          <div className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-six-surface px-3 py-2 lg:max-w-sm dark:border-tournament-dark-border dark:bg-white/5">
             <input
               type="text"
               placeholder="Buscar por nombre"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400 dark:text-slate-200 dark:placeholder:text-slate-500"
+              className="w-full bg-transparent text-sm text-six-ink outline-none focus-visible:outline-none placeholder:text-six-mut/70"
             />
           </div>
           <div className="flex w-full sm:w-44 lg:w-44">
             <select
               value={selectedRarity}
               onChange={(event) => setSelectedRarity(event.target.value)}
-              className="w-full rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30"
+              className="w-full rounded-lg border border-slate-200 bg-six-surface px-3 py-2 text-sm text-six-ink placeholder:text-six-mut/70 dark:border-tournament-dark-border focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/30"
             >
               <option value="ALL">Todas las rarezas</option>
               {AVATAR_RARITIES.map((rarity) => (
@@ -481,7 +481,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
             <select
               value={selectedAvailability}
               onChange={(event) => setSelectedAvailability(event.target.value)}
-              className="w-full rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30"
+              className="w-full rounded-lg border border-slate-200 bg-six-surface px-3 py-2 text-sm text-six-ink placeholder:text-six-mut/70 dark:border-tournament-dark-border focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/30"
             >
               <option value="ALL">Todas las zonas</option>
               {AVATAR_AVAILABILITIES.map((availability) => (
@@ -492,7 +492,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
             </select>
           </div>
         </div>
-        <span className="text-xs text-slate-400 dark:text-slate-500 lg:ml-auto lg:whitespace-nowrap">
+        <span className="text-xs text-six-mut lg:ml-auto lg:whitespace-nowrap">
           {filteredItems.length} resultados
         </span>
       </div>
@@ -503,9 +503,9 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
         </div>
       )}
 
-      <div className="relative max-h-[520px] min-h-[280px] overflow-y-auto rounded-lg border border-dashed border-tournament-dark-accent bg-slate-50 p-4 dark:border-tournament-dark-border dark:bg-tournament-dark-muted-strong">
+      <div className="relative max-h-[520px] min-h-[280px] overflow-y-auto rounded-lg border border-dashed border-slate-200 bg-six-ink/5 p-4 dark:border-tournament-dark-border dark:bg-white/5">
         {loading ? (
-          <div className="flex h-full min-h-[280px] items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+          <div className="flex h-full min-h-[280px] items-center justify-center text-sm text-six-mut">
             Cargando imágenes...
           </div>
         ) : (
@@ -513,12 +513,12 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
             {pageItems.map((item) => (
               <div
                 key={item.id}
-                className="relative flex flex-col overflow-hidden rounded-lg border border-transparent bg-white shadow-sm transition hover:border-purple-400 dark:bg-tournament-dark-surface"
+                className="relative flex flex-col overflow-hidden rounded-lg border border-transparent bg-six-surface transition hover:border-six-vio"
               >
                 <button
                   type="button"
                   onClick={() => handleOpenPreview(item.id)}
-                  className="relative flex h-36 items-center justify-center bg-slate-100 dark:bg-tournament-dark-muted"
+                  className="relative flex h-36 items-center justify-center bg-six-ink/5 dark:bg-white/5"
                   title="Ver imagen"
                 >
                   <Image
@@ -531,13 +531,13 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                 </button>
                 <div className="flex flex-1 flex-col gap-2 p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                    <span className="truncate text-sm font-semibold text-six-ink">
                       {item.name}
                     </span>
                     <button
                       type="button"
                       onClick={() => openEditModal(item)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-purple-400 hover:text-purple-600 dark:border-tournament-dark-border dark:text-slate-300"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-six-mut transition hover:border-six-vio hover:text-six-vio dark:border-tournament-dark-border"
                       title="Editar"
                     >
                       <IoCreateOutline size={16} />
@@ -547,11 +547,11 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                     <span className={`rounded-full px-2 py-1 ${rarityBadgeColors[normalizeAvatarRarity(item.rarity)]}`}>
                       {resolveAvatarRarityLabel(item.rarity)}
                     </span>
-                    <span className="rounded-full bg-slate-200 px-2 py-1 text-slate-700 dark:bg-tournament-dark-muted dark:text-slate-200">
+                    <span className="rounded-full bg-six-ink/10 px-2 py-1 text-six-ink dark:bg-white/5">
                       {resolveAvailabilityLabel(item.availability)}
                     </span>
                     {(item.price ?? 0) > 0 && (
-                      <span className="rounded-full bg-purple-100 px-2 py-1 text-purple-700 dark:bg-purple-500/20 dark:text-purple-200">
+                      <span className="rounded-full bg-six-vio/10 px-2 py-1 text-six-vio">
                         {item.price} PV
                       </span>
                     )}
@@ -559,7 +559,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                       className={`rounded-full px-2 py-1 ${
                         item.storeVisible
                           ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200"
-                          : "bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-200"
+                          : "bg-six-ink/10 text-six-mut dark:bg-slate-700"
                       }`}
                     >
                       {item.storeVisible ? "Visible" : "Oculta"}
@@ -575,11 +575,11 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                       </span>
                     )}
                   </div>
-                  <span className="truncate text-xs text-slate-400 dark:text-slate-500">
+                  <span className="truncate text-xs text-six-mut">
                     {getFileLabel(item.imageUrl)}
                   </span>
                   {item.availability && item.availability !== "PUBLIC" && (
-                    <button type="button" onClick={() => setAssignmentItem(item)} className="mt-auto rounded-lg border border-purple-400 px-3 py-2 text-sm font-semibold text-purple-700 transition-colors hover:bg-purple-50 dark:text-purple-300 dark:hover:bg-purple-400/10">
+                    <button type="button" onClick={() => setAssignmentItem(item)} className="mt-auto rounded-lg border border-six-vio px-3 py-2 text-sm font-semibold text-six-vio transition-colors hover:bg-six-vio/10 dark:hover:bg-purple-400/10">
                       Asignar a jugador
                     </button>
                   )}
@@ -596,7 +596,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
             ))}
 
             {filteredItems.length === 0 && !loading && (
-              <div className="col-span-full flex items-center justify-center py-12 text-sm text-slate-500 dark:text-slate-400">
+              <div className="col-span-full flex items-center justify-center py-12 text-sm text-six-mut">
                 No hay imágenes disponibles para esta sección.
               </div>
             )}
@@ -618,21 +618,21 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
           close={closeFormModal}
           hideCloseButton
         >
-          <div className="my-4 w-full max-w-2xl overflow-y-auto rounded-2xl border border-tournament-dark-accent bg-white p-6 shadow-xl max-h-[calc(100dvh-2rem)] dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
+          <div className="my-4 w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-six-surface p-6 shadow-xl max-h-[calc(100dvh-2rem)] dark:border-tournament-dark-border">
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+                  <h3 className="text-lg font-semibold text-six-ink">
                     {editingItem ? "Editar imagen" : "Subir imagen"}
                   </h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                  <p className="text-sm text-six-mut">
                     {sectionConfig.label}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={closeFormModal}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-tournament-dark-accent text-slate-500 transition hover:bg-slate-100 hover:text-purple-600 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:bg-tournament-dark-muted dark:hover:text-purple-300"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-six-mut transition hover:bg-six-ink/10 hover:text-six-vio dark:border-tournament-dark-border dark:hover:bg-white/10"
                   aria-label="Cerrar"
                   title="Cerrar"
                 >
@@ -642,7 +642,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
 
               {!editingItem && (
                 <div className="flex flex-col gap-2">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-semibold text-six-mut">
                     Archivo
                   </span>
                   <input
@@ -652,18 +652,18 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                       const file = event.target.files?.[0] ?? null;
                       setFormFile(file);
                     }}
-                    className="w-full rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-700 file:mr-4 file:rounded-md file:border-0 file:bg-purple-600 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-purple-500 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200"
+                    className="w-full rounded-lg border border-slate-200 bg-six-surface px-3 py-2 text-sm text-six-ink file:mr-4 file:rounded-md file:border-0 file:bg-purple-600 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-purple-500 dark:border-tournament-dark-border dark:bg-white/5"
                   />
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-six-mut">
                     Maximo {sectionConfig.maxSizeMb}MB. Se convierte a WebP.
                   </p>
                   {formFile && formFilePreviewUrl && (
-                    <div className="mt-2 overflow-hidden rounded-xl border border-tournament-dark-accent bg-slate-50 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-tournament-dark-accent px-3 py-2 text-xs dark:border-tournament-dark-border">
-                        <span className="font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">
+                    <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-six-ink/5 dark:border-tournament-dark-border dark:bg-white/5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 text-xs dark:border-tournament-dark-border">
+                        <span className="font-semibold uppercase tracking-wide text-six-mut">
                           Vista previa
                         </span>
-                        <span className="max-w-[70%] truncate text-slate-400">
+                        <span className="max-w-[70%] truncate text-six-mut">
                           {formFile.name}
                         </span>
                       </div>
@@ -683,7 +683,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
               )}
 
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-semibold text-six-mut">
                   Nombre
                 </span>
                 <input
@@ -695,13 +695,13 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                       name: event.target.value,
                     }))
                   }
-                  className="w-full rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200"
+                  className="w-full rounded-lg border border-slate-200 bg-six-surface px-3 py-2 text-sm text-six-ink placeholder:text-six-mut/70 dark:border-tournament-dark-border dark:bg-white/5"
                   placeholder="Nombre visible"
                 />
               </div>
 
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-semibold text-six-mut">
                   Rareza
                 </span>
                 <select
@@ -712,7 +712,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                       rarity: event.target.value,
                     }))
                   }
-                  className="w-full rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30"
+                  className="w-full rounded-lg border border-slate-200 bg-six-surface px-3 py-2 text-sm text-six-ink placeholder:text-six-mut/70 dark:border-tournament-dark-border focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/30"
                 >
                   {AVATAR_RARITIES.map((rarity) => (
                     <option key={rarity.value} value={rarity.value}>
@@ -730,7 +730,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                 }`}
               >
                 <div className="flex flex-col gap-2">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-semibold text-six-mut">
                     Disponibilidad
                   </span>
                   <select
@@ -742,7 +742,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                         price: event.target.value === "STORE" ? prev.price : 0,
                       }))
                     }
-                    className="w-full rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30"
+                    className="w-full rounded-lg border border-slate-200 bg-six-surface px-3 py-2 text-sm text-six-ink placeholder:text-six-mut/70 dark:border-tournament-dark-border focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/30"
                   >
                     {AVATAR_AVAILABILITIES.map((availability) => (
                       <option
@@ -756,7 +756,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                 </div>
                 {formState.availability === "STORE" && (
                   <div className="flex flex-col gap-2">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-semibold text-six-mut">
                       Precio (PV)
                     </span>
                     <input
@@ -776,7 +776,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                           ),
                         }))
                       }
-                      className="w-full rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200"
+                      className="w-full rounded-lg border border-slate-200 bg-six-surface px-3 py-2 text-sm text-six-ink placeholder:text-six-mut/70 dark:border-tournament-dark-border dark:bg-white/5"
                       placeholder="0"
                     />
                   </div>
@@ -784,7 +784,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="flex items-center justify-between rounded-lg border border-tournament-dark-accent bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200">
+                <label className="flex items-center justify-between rounded-lg border border-slate-200 bg-six-ink/5 px-3 py-2 text-sm text-six-ink dark:border-tournament-dark-border dark:bg-white/5">
                   Visible en tienda
                   <input
                     type="checkbox"
@@ -798,7 +798,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                     className="h-4 w-4 accent-purple-600"
                   />
                 </label>
-                <label className="flex items-center justify-between rounded-lg border border-tournament-dark-accent bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200">
+                <label className="flex items-center justify-between rounded-lg border border-slate-200 bg-six-ink/5 px-3 py-2 text-sm text-six-ink dark:border-tournament-dark-border dark:bg-white/5">
                   Destacado
                   <input
                     type="checkbox"
@@ -816,7 +816,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
 
               {formState.featured && (
                 <div className="flex flex-col gap-2">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-semibold text-six-mut">
                     Orden destacado
                   </span>
                   <input
@@ -838,12 +838,12 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                         ),
                       }))
                     }
-                    className="w-full rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200"
+                    className="w-full rounded-lg border border-slate-200 bg-six-surface px-3 py-2 text-sm text-six-ink placeholder:text-six-mut/70 dark:border-tournament-dark-border dark:bg-white/5"
                   />
                 </div>
               )}
 
-              <label className="flex items-center justify-between rounded-lg border border-tournament-dark-accent bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200">
+              <label className="flex items-center justify-between rounded-lg border border-slate-200 bg-six-ink/5 px-3 py-2 text-sm text-six-ink dark:border-tournament-dark-border dark:bg-white/5">
                 Item de temporada
                 <input
                   type="checkbox"
@@ -867,7 +867,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
               {formState.isSeasonal && (
                 <div className="grid gap-4 sm:grid-cols-1">
                   <div className="flex flex-col gap-2">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-semibold text-six-mut">
                       Temporada
                     </span>
                     <input
@@ -881,7 +881,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                           seasonNumber: event.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200"
+                      className="w-full rounded-lg border border-slate-200 bg-six-surface px-3 py-2 text-sm text-six-ink placeholder:text-six-mut/70 dark:border-tournament-dark-border dark:bg-white/5"
                       placeholder="Ej: 2"
                     />
                   </div>
@@ -893,14 +893,14 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}
-                  className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+                  className="rounded-lg border border-slate-200 bg-six-ink/5 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-six-mut transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
                 >
                   Cancelar
                 </button>
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="rounded-lg bg-purple-600 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white shadow-lg shadow-purple-500/20 transition hover:bg-purple-700"
+                  className="rounded-lg bg-six-vio px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-six-vio/90"
                 >
                   {editingItem ? "Guardar" : "Subir"}
                 </button>
@@ -919,12 +919,12 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
           hideCloseButton
         >
           <div className="relative h-full w-full overflow-hidden border-0 bg-gradient-to-br from-slate-50 via-white to-slate-100 shadow-2xl sm:h-auto sm:max-h-[85vh] sm:w-full sm:max-w-5xl sm:rounded-lg sm:mx-4 sm:my-6 dark:border-2 dark:border-tournament-dark-border dark:from-slate-950 dark:via-tournament-dark-surface dark:to-tournament-dark-bg">
-            <div className="flex items-center gap-2 border-b border-purple-600 bg-slate-100/90 px-6 py-4 dark:border-tournament-dark-border dark:bg-slate-950/70">
+            <div className="flex items-center gap-2 border-b border-six-vio bg-slate-100/90 px-6 py-4 dark:border-tournament-dark-border dark:bg-slate-950/70">
               <div className="min-w-0 flex-1">
-                <h3 className="text-lg font-semibold text-slate-900 sm:text-xl dark:text-white">
+                <h3 className="text-lg font-semibold text-six-ink sm:text-xl">
                   {sectionConfig.label}
                 </h3>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                <p className="truncate text-xs text-six-mut">
                   {getFileLabel(previewItem.imageUrl)}
                 </p>
               </div>
@@ -933,7 +933,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                 type="button"
                 aria-label="Cerrar vista previa"
                 onClick={handleClosePreview}
-                className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 bg-white text-slate-600 transition hover:border-purple-400 hover:text-purple-600 dark:border dark:border-tournament-dark-border dark:bg-slate-950/80 dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 bg-six-surface text-six-mut transition hover:border-six-vio hover:text-six-vio dark:border dark:border-tournament-dark-border dark:bg-slate-950/80 dark:hover:bg-white/10"
               >
                 <IoCloseOutline className="h-6 w-6" />
               </button>
@@ -943,7 +943,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
               type="button"
               aria-label="Imagen anterior"
               onClick={handlePrevPreview}
-              className="absolute left-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg border border-purple-600 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/90 dark:text-white dark:hover:bg-tournament-dark-muted-hover"
+              className="absolute left-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg border border-six-vio bg-six-surface text-six-ink transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
             >
               <IoChevronBack className="h-6 w-6" />
             </button>
@@ -951,14 +951,14 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
               type="button"
               aria-label="Imagen siguiente"
               onClick={handleNextPreview}
-              className="absolute right-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg border border-purple-600 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-muted/90 dark:text-white dark:hover:bg-tournament-dark-muted-hover"
+              className="absolute right-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg border border-six-vio bg-six-surface text-six-ink transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
             >
               <IoChevronForward className="h-6 w-6" />
             </button>
 
             <div className="grid h-[calc(100vh-72px)] grid-cols-1 overflow-y-auto px-4 pb-6 sm:h-auto sm:max-h-[calc(85vh-72px)]">
               <div className="relative flex flex-col items-center gap-4 py-6">
-                <div className="w-full max-w-3xl overflow-hidden rounded-lg bg-slate-950/80 shadow-lg shadow-gray-300/60 dark:bg-tournament-dark-muted-strong/40 dark:shadow-2xl dark:shadow-white/10">
+                <div className="w-full max-w-3xl overflow-hidden rounded-lg bg-slate-950/80 shadow-lg shadow-gray-300/60 dark:bg-white/5 dark:shadow-2xl dark:shadow-white/10">
                   <Image
                     src={toAssetStorageUrl(previewItem.imageUrl)}
                     alt={previewItem.name}
@@ -967,7 +967,7 @@ export const ProfileMediaManager = ({ section, type }: Props) => {
                     className="block w-full object-contain"
                   />
                 </div>
-                <p className="text-xs text-slate-400 dark:text-slate-500">
+                <p className="text-xs text-six-mut">
                   {previewIndex + 1} / {previewItems.length}
                 </p>
               </div>

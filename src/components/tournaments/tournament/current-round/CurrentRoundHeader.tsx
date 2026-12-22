@@ -108,7 +108,7 @@ export const CurrentRoundHeader = () => {
     : `Ronda ${tournament.currentRoundNumber}`;
 
   return (
-    <div className="w-full rounded-xl border border-tournament-dark-accent bg-white p-4 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div className="w-full rounded-xl border border-slate-200 bg-six-surface p-4 dark:border-tournament-dark-border flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       {/* Info de la ronda */}
       <div className="flex flex-col gap-2 flex-1">
         <div className="flex items-center justify-between md:flex-col md:items-start md:gap-2">
@@ -118,7 +118,7 @@ export const CurrentRoundHeader = () => {
               tournament.status === "in_progress"
                 ? "bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-900/30 dark:text-blue-200 dark:ring-blue-500/30"
                 : tournament.status === "finished"
-                ? "bg-slate-200 text-slate-700 ring-slate-300 dark:bg-tournament-dark-muted dark:text-slate-400 dark:ring-tournament-dark-accent"
+                ? "bg-six-ink/10 text-six-ink ring-slate-300 dark:bg-white/5 dark:ring-tournament-dark-border"
                 : "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:ring-amber-500/30"
             }`}
           >
@@ -130,7 +130,7 @@ export const CurrentRoundHeader = () => {
           </span>
 
           {/* Número de ronda */}
-          <h2 className="order-1 md:order-2 text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="order-1 md:order-2 text-xl font-bold text-six-ink">
             {currentRoundTitle}
             {/* Mostrar "de X" solo si se ha generado al menos la priemra ronda*/}
             {!isBracketStage(currentRound?.stage) &&

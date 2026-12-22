@@ -133,7 +133,7 @@ export const PlayerSearchInput = ({
     <div ref={containerRef} className="relative mb-4">
       <div className="relative">
         {/* Ícono buscar */}
-        <IoSearch className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+        <IoSearch className="absolute left-2 top-1/2 -translate-y-1/2 text-six-mut" />
 
         {/* Input */}
         <input
@@ -143,7 +143,7 @@ export const PlayerSearchInput = ({
           onKeyDown={handleKeyDown}
           disabled={disabled}
           className={clsx(
-            "w-full rounded-lg border border-tournament-dark-accent bg-white py-1 pl-8 pr-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-white dark:placeholder:text-slate-500",
+            "w-full rounded-lg border border-slate-200 bg-six-surface py-1 pl-8 pr-8 text-sm text-six-ink placeholder:text-six-mut/70 focus:border-six-vio focus:outline-none focus:ring-1 focus:ring-six-vio/30 dark:border-tournament-dark-border",
             disabled && "cursor-not-allowed opacity-60",
           )}
           placeholder={
@@ -162,7 +162,7 @@ export const PlayerSearchInput = ({
       {!disabled && query.length > 0 && (
         <button
           onClick={() => setQuery("")}
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
+          className="absolute right-2 top-1/2 -translate-y-1/2 text-six-mut hover:text-six-ink"
         >
           ✕
         </button>
@@ -170,10 +170,10 @@ export const PlayerSearchInput = ({
 
       {/* Dropdown */}
       {!disabled && showDropdown && (
-        <div className="absolute left-0 top-full mt-1 w-full rounded-lg border border-tournament-dark-accent bg-white text-slate-900 shadow-lg z-20 max-h-56 overflow-auto dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-100">
+        <div className="absolute left-0 top-full mt-1 w-full rounded-lg border border-slate-200 bg-six-surface text-six-ink shadow-lg z-20 max-h-56 overflow-auto dark:border-tournament-dark-border">
           {/* Loading */}
           {loading && (
-            <div className="px-3 py-2 text-sm text-slate-500 italic dark:text-slate-400">
+            <div className="px-3 py-2 text-sm text-six-mut italic">
               Buscando...
             </div>
           )}
@@ -196,8 +196,8 @@ export const PlayerSearchInput = ({
                 className={clsx(
                   "px-3 py-2 cursor-pointer flex items-center gap-3",
                   highlightedIndex === index
-                    ? "bg-purple-600/10 dark:bg-purple-600/20"
-                    : "hover:bg-slate-100 dark:hover:bg-tournament-dark-muted",
+                    ? "bg-six-vio/10 dark:bg-six-vio/20"
+                    : "hover:bg-six-ink/10 dark:hover:bg-white/10",
                 )}
               >
                 {/* Avatar */}
@@ -207,7 +207,7 @@ export const PlayerSearchInput = ({
                   title={user.nickname}
                   width={32}
                   height={32}
-                  className="w-8 h-8 rounded-full object-cover border border-tournament-dark-accent dark:border-tournament-dark-border"
+                  className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-tournament-dark-border"
                 />
 
                 {/* Info */}
@@ -217,7 +217,7 @@ export const PlayerSearchInput = ({
                   </span>
 
                   {(user.name || user.lastname) && (
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-six-mut">
                       {[user.name, user.lastname].filter(Boolean).join(" ")}
                     </span>
                   )}

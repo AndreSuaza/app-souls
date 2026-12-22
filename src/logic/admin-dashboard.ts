@@ -204,3 +204,50 @@ export const percentageChange = (current: number, previous: number) => {
 
 export const serializeDate = (date: Date | null | undefined) =>
   date ? date.toISOString() : null;
+
+// Serie del periodo con el valor del mismo día relativo del periodo anterior,
+// para dibujar ambas curvas sobre el mismo eje.
+export const buildComparedDateSeries = (
+  period: DashboardPeriod,
+  values: Map<string, number>,
+  previousValues: Map<string, number>,
+) => {
+  const previousCursor = new Date(period.previousFrom);
+
+  return buildDateSeries(period, values).map((point) => {
+    const previous = previousValues.get(toDateKey(previousCursor)) ?? 0;
+    previousCursor.setDate(previousCursor.getDate() + 1);
+    return { ...point, previous };
+  });
+};
+
+export const sumValues = (values: Iterable<number>) => {
+  let total = 0;
+  for (const value of values) total += value;
+  return total;
+};
+
+export const percentageOf = (part: number, total: number) =>
+  total === 0 ? 0 : Math.round((part / total) * 1000) / 10;
+
+// Divide a quienes estuvieron activos en dos periodos consecutivos.
+export const splitRetention = (
+  currentIds: Iterable<string>,
+  previousIds: Iterable<string>,
+) => {
+  const current = new Set(currentIds);
+  const previous = new Set(previousIds);
+  let returning = 0;
+  current.forEach((id) => {
+    if (previous.has(id)) returning += 1;
+  });
+
+  return {
+    returning,
+    fresh: current.size - returning,
+    lost: previous.size - returning,
+    previousTotal: previous.size,
+    currentTotal: current.size,
+    retentionRate: percentageOf(returning, previous.size),
+  };
+};

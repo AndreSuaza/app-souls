@@ -101,17 +101,17 @@ export const AdminMediaHub = ({ initialView = "news", cosmeticId }: Props) => {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
           Imágenes y cosméticos
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-six-mut">
           Gestiona las imágenes almacenadas y los cosméticos del perfil desde un
           mismo módulo.
         </p>
       </header>
 
       <div>
-        <div className="flex flex-wrap items-end gap-2 border-b border-tournament-dark-accent dark:border-tournament-dark-border">
+        <div className="flex flex-wrap items-end gap-2 border-b border-slate-200 dark:border-tournament-dark-border">
           {mediaGroups.map((group) => {
             const isActive = group.id === initialView;
             const Icon = group.icon;
@@ -124,8 +124,8 @@ export const AdminMediaHub = ({ initialView = "news", cosmeticId }: Props) => {
                 className={clsx(
                   "relative -mb-px inline-flex items-center gap-2 rounded-t-xl border border-b-0 px-4 py-2 text-sm font-semibold transition",
                   isActive
-                    ? "border-purple-500 bg-white text-purple-700 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-purple-200"
-                    : "border-tournament-dark-accent bg-slate-100 text-slate-500 hover:border-purple-400 hover:text-slate-700 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-300 dark:hover:bg-tournament-dark-muted-strong dark:hover:text-purple-100",
+                    ? "border-six-vio bg-six-surface text-six-vio dark:border-tournament-dark-border"
+                    : "border-slate-200 bg-six-ink/5 text-six-mut hover:border-six-vio hover:text-six-ink dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10",
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -150,8 +150,8 @@ export const AdminMediaHub = ({ initialView = "news", cosmeticId }: Props) => {
                     className={clsx(
                       "inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-semibold uppercase tracking-wide",
                       isActive
-                        ? "border-purple-500 bg-purple-100 text-purple-700 dark:bg-purple-600/20 dark:text-purple-200"
-                        : "border-tournament-dark-accent bg-white text-slate-600 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-200",
+                        ? "border-six-vio bg-six-vio/10 text-six-vio dark:bg-six-vio/20"
+                        : "border-slate-200 bg-six-surface text-six-mut dark:border-tournament-dark-border",
                     )}
                   >
                     <Icon className="h-4 w-4" />

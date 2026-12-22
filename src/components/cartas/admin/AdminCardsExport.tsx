@@ -252,7 +252,7 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
           setError(null);
           setIsOpen(true);
         }}
-        className="inline-flex items-center gap-2 rounded-lg border border-tournament-dark-accent bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:bg-tournament-dark-surface dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-six-surface px-3 text-sm font-semibold text-six-ink transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:hover:bg-white/10"
       >
         <FiDownload className="h-4 w-4" />
         Exportar cartas
@@ -262,18 +262,18 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
         <Modal
           close={close}
           hideCloseButton
-          className="left-1/2 top-1/2 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
+          className="left-1/2 top-1/2 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-slate-200 bg-six-surface shadow-2xl dark:border-tournament-dark-border"
         >
           <div>
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-5 dark:border-tournament-dark-border">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-purple-600 dark:text-purple-300">
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-six-vio">
                   Administración de cartas
                 </p>
-                <h2 className="mt-1 text-xl font-black text-slate-900 dark:text-white">
+                <h2 className="mt-1 text-xl font-black text-six-ink">
                   Exportar cartas
                 </h2>
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-sm text-six-mut">
                   Elige el alcance, las columnas y el formato del archivo.
                 </p>
               </div>
@@ -282,34 +282,34 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
                 onClick={close}
                 disabled={isDownloading}
                 aria-label="Cerrar modal"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg p-0 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-300 dark:hover:bg-tournament-dark-muted dark:hover:text-white"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg p-0 text-six-mut transition hover:bg-six-ink/10 hover:text-six-ink disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-white/10 dark:hover:text-white"
               >
                 <IoCloseOutline className="h-6 w-6" aria-hidden="true" />
               </button>
             </div>
 
             <div className="space-y-5 p-5">
-              {(activeFilters.length > 0 || selectedProducts.length > 0) && <section aria-label="Filtros de exportación" className="space-y-2 rounded-xl border border-purple-300 bg-purple-50 p-3 dark:border-purple-400/40 dark:bg-purple-500/10">
+              {(activeFilters.length > 0 || selectedProducts.length > 0) && <section aria-label="Filtros de exportación" className="space-y-2 rounded-xl border border-six-vio/40 bg-six-vio/10 p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-slate-800 dark:text-purple-100">Filtros de la descarga</h3>
+                  <h3 className="text-sm font-bold text-six-ink">Filtros de la descarga</h3>
                   {(activeFilters.length > 0 || selectedProducts.length > 0) && <button type="button"
                     onClick={() => { setDraft(ALL_CARDS); setSelectedProducts([]); setScope("allActive"); setError(null); }}
-                    className="text-xs font-semibold text-purple-700 hover:underline dark:text-purple-200">Quitar todos</button>}
+                    className="text-xs font-semibold text-six-vio hover:underline">Quitar todos</button>}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {activeFilters.map(({ key, label }) => <button key={key} type="button" aria-label={`Quitar ${label}`}
                     onClick={() => { setDraft((current) => ({ ...current, [key]: ALL_CARDS[key] })); setError(null); }}
-                    className="inline-flex items-center gap-1 rounded-full border border-purple-300 bg-white/70 px-2 py-1 text-xs text-purple-800 hover:bg-purple-100 dark:border-purple-300/70 dark:bg-purple-950/40 dark:text-purple-100 dark:hover:bg-purple-500/30">
+                    className="inline-flex items-center gap-1 rounded-full border border-six-vio/40 bg-white/70 px-2 py-1 text-xs text-six-vio hover:bg-six-vio/20 dark:border-purple-300/70 dark:bg-purple-950/40 dark:hover:bg-purple-500/30">
                     {label}<IoCloseOutline aria-hidden="true" />
                   </button>)}
                 </div>
               </section>}
               <fieldset className="space-y-2">
-                <legend className="text-sm font-bold text-slate-900 dark:text-white">
+                <legend className="text-sm font-bold text-six-ink">
                   Cartas a exportar
                 </legend>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-purple-300 bg-purple-50 p-3 dark:border-purple-400/40 dark:bg-purple-500/10">
+                  <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-six-vio/40 bg-six-vio/10 p-3">
                     <input
                       type="radio"
                       name="admin-card-export-scope"
@@ -321,10 +321,10 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
                       className="shrink-0 accent-purple-600"
                     />
                     <span>
-                      <span className="block text-sm font-semibold text-slate-900 dark:text-white">
+                      <span className="block text-sm font-semibold text-six-ink">
                         Todas las coincidencias
                       </span>
-                      <span className="block text-xs text-slate-500 dark:text-slate-400">
+                      <span className="block text-xs text-six-mut">
                         Incluye los resultados de todas las páginas.
                       </span>
                     </span>
@@ -341,10 +341,10 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
                       className="shrink-0 accent-purple-600"
                     />
                     <span>
-                      <span className="block text-sm font-semibold text-slate-900 dark:text-white">
+                      <span className="block text-sm font-semibold text-six-ink">
                         Por productos
                       </span>
-                      <span className="block text-xs text-slate-500 dark:text-slate-400">
+                      <span className="block text-xs text-six-mut">
                         Limita las coincidencias a los productos seleccionados.
                       </span>
                     </span>
@@ -355,10 +355,10 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
               {scope === "products" && (
                 <fieldset className="space-y-2">
                   <div className="flex items-center justify-between gap-3">
-                    <legend className="text-sm font-bold text-slate-900 dark:text-white">
+                    <legend className="text-sm font-bold text-six-ink">
                       Productos
                     </legend>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-six-mut">
                       {selectedProductLabel}
                     </span>
                   </div>
@@ -371,15 +371,15 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
                           className={clsx(
                             "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition",
                             checked
-                              ? "border-purple-400 bg-purple-50 text-purple-800 dark:border-purple-400/50 dark:bg-purple-500/10 dark:text-purple-100"
-                              : "border-transparent text-slate-700 hover:border-purple-300 dark:text-slate-200 dark:hover:border-purple-400/40",
+                              ? "border-six-vio bg-six-vio/10 text-six-vio dark:border-purple-400/50"
+                              : "border-transparent text-six-ink hover:border-six-vio",
                           )}
                         >
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleProduct(product.id)}
-                            className="h-4 w-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                            className="h-4 w-4 rounded border-slate-300 text-six-vio focus:ring-six-vio dark:border-tournament-dark-border"
                           />
                           <span className="truncate">
                             {product.code} - {product.name}
@@ -393,13 +393,13 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
 
               <fieldset className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <legend className="text-sm font-bold text-slate-900 dark:text-white">
+                  <legend className="text-sm font-bold text-six-ink">
                     Columnas
                   </legend>
                   <button
                     type="button"
                     onClick={toggleAllColumns}
-                    className="text-xs font-semibold text-purple-700 hover:underline dark:text-purple-300"
+                    className="text-xs font-semibold text-six-vio hover:underline"
                   >
                     {allColumnsSelected ? "Limpiar" : "Seleccionar todas"}
                   </button>
@@ -410,13 +410,13 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
                     return (
                       <label
                         key={key}
-                        className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
+                        className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-six-ink hover:bg-six-ink/5 dark:hover:bg-white/10"
                       >
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleColumn(key)}
-                          className="h-4 w-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                          className="h-4 w-4 rounded border-slate-300 text-six-vio focus:ring-six-vio dark:border-tournament-dark-border"
                         />
                         <span>{label}</span>
                       </label>
@@ -426,7 +426,7 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
               </fieldset>
 
               <fieldset className="space-y-2">
-                <legend className="text-sm font-bold text-slate-900 dark:text-white">
+                <legend className="text-sm font-bold text-six-ink">
                   Formato
                 </legend>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -436,8 +436,8 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
                       className={clsx(
                         "flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition",
                         format === option.value
-                          ? "border-purple-500 bg-purple-50 text-purple-800 dark:bg-purple-500/10 dark:text-purple-100"
-                          : "border-slate-200 text-slate-700 hover:border-purple-300 dark:border-tournament-dark-border dark:text-slate-200 dark:hover:border-purple-400/40",
+                          ? "border-six-vio bg-six-vio/10 text-six-vio"
+                          : "border-slate-200 text-six-ink hover:border-six-vio dark:border-tournament-dark-border",
                       )}
                     >
                       <input
@@ -466,7 +466,7 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
                   type="button"
                   onClick={close}
                   disabled={isDownloading}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-purple-400 hover:text-purple-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-tournament-dark-border dark:text-slate-300 dark:hover:text-white"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-six-ink transition hover:border-six-vio hover:text-six-vio disabled:cursor-not-allowed disabled:opacity-50 dark:border-tournament-dark-border dark:hover:text-white"
                 >
                   Cancelar
                 </button>
@@ -474,7 +474,7 @@ export const AdminCardsExport = ({ filters, properties }: Props) => {
                   type="button"
                   onClick={() => void download()}
                   disabled={!canDownload}
-                  className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-six-vio px-4 py-2 text-sm font-bold text-white transition hover:bg-six-vio/90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <FiDownload className="h-4 w-4" />
                   {isDownloading ? "Generando..." : "Descargar"}

@@ -328,7 +328,7 @@ export const ProductForm = ({
   return (
     <form
       onSubmit={handleFormSubmit}
-      className="space-y-5 rounded-xl border border-tournament-dark-accent bg-white p-6 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface"
+      className="space-y-5 rounded-xl border border-slate-200 bg-six-surface p-6 dark:border-tournament-dark-border"
     >
       <input
         type="hidden"
@@ -407,7 +407,7 @@ export const ProductForm = ({
                   setPendingImage(selectedImage);
                   setIsImageModalOpen(true);
                 }}
-                className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+                className="rounded-lg border border-slate-200 bg-six-ink/5 px-4 py-2 text-sm font-semibold text-six-ink transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
               >
                 Seleccionar
               </button>
@@ -605,7 +605,7 @@ export const ProductForm = ({
               <button
                 type="button"
                 onClick={() => setIsDeckModalOpen(true)}
-                className="rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+                className="rounded-lg border border-slate-200 bg-six-ink/5 px-4 py-2 text-sm font-semibold text-six-ink transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
               >
                 Vincular mazo
               </button>
@@ -654,7 +654,7 @@ export const ProductForm = ({
           {cancelHref && (
             <Link
               href={cancelHref}
-              className="inline-flex h-10 items-center justify-center rounded-lg border border-tournament-dark-accent bg-slate-100 px-4 font-medium text-slate-700 transition-colors hover:bg-slate-200 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200 dark:hover:bg-tournament-dark-muted-hover"
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-six-ink/5 px-4 font-medium text-six-ink transition-colors hover:bg-six-ink/10 dark:border-tournament-dark-border dark:bg-white/5 dark:hover:bg-white/10"
             >
               Cancelar
             </Link>
@@ -662,7 +662,7 @@ export const ProductForm = ({
           <button
             type="submit"
             disabled={readOnly}
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-purple-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-six-vio px-4 text-sm font-semibold text-white transition hover:bg-six-vio/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitLabel}
           </button>

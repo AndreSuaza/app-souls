@@ -49,7 +49,7 @@ export const AdminTournamentsTable = ({
   return (
     <div
       className={clsx(
-        "hidden md:block overflow-hidden rounded-xl border border-tournament-dark-accent dark:border-tournament-dark-accent bg-white dark:bg-tournament-dark-surface shadow-sm",
+        "hidden md:block overflow-hidden rounded-xl border border-slate-200 dark:border-tournament-dark-border bg-six-surface",
         classNames?.container
       )}
     >
@@ -58,7 +58,7 @@ export const AdminTournamentsTable = ({
           className={clsx(
             "text-left text-xs uppercase tracking-wide",
             classNames?.head ??
-              "bg-slate-50 text-slate-500 dark:bg-tournament-dark-header dark:text-slate-400 border-b border-tournament-dark-accent dark:border-tournament-dark-accent"
+              "bg-six-ink/5 text-six-mut border-b border-slate-200 dark:border-tournament-dark-border"
           )}
         >
           <tr>
@@ -73,7 +73,7 @@ export const AdminTournamentsTable = ({
         <tbody
           className={clsx(
             classNames?.body ??
-              "divide-y divide-slate-200 dark:divide-tournament-dark-accent"
+              "divide-y divide-slate-200 dark:divide-tournament-dark-border"
           )}
         >
           {tournaments.map((tournament) => {
@@ -98,8 +98,8 @@ export const AdminTournamentsTable = ({
                   "transition-colors",
                   classNames?.row ??
                     (isDisabled
-                      ? "bg-slate-50 text-slate-400 dark:bg-tournament-dark-muted-strong dark:text-slate-500"
-                      : "cursor-pointer hover:bg-slate-50 dark:hover:bg-tournament-dark-muted")
+                      ? "bg-six-ink/5 text-six-mut dark:bg-white/5"
+                      : "cursor-pointer hover:bg-six-ink/5 dark:hover:bg-white/10")
                 )}
               >
                 <td className={clsx("px-4 py-3", classNames?.cell)}>
@@ -107,7 +107,7 @@ export const AdminTournamentsTable = ({
                     className={clsx(
                       "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset",
                       classNames?.dateBadge ??
-                        "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-tournament-dark-muted dark:text-slate-200 dark:ring-tournament-dark-accent"
+                        "bg-six-ink/5 text-six-ink ring-slate-200 dark:bg-white/5 dark:ring-tournament-dark-border"
                     )}
                   >
                     {formatDate(tournament.date)}
@@ -116,7 +116,7 @@ export const AdminTournamentsTable = ({
                 <td
                   className={clsx(
                     "px-4 py-3 font-medium",
-                    classNames?.titleCell ?? "text-slate-900 dark:text-white"
+                    classNames?.titleCell ?? "text-six-ink"
                   )}
                 >
                   {tournament.title}

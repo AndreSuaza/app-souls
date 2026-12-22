@@ -1,13 +1,17 @@
 "use client";
 
 import type { ReactNode } from "react";
+import clsx from "clsx";
 import { IoSearchOutline } from "react-icons/io5";
+import { adminFieldClass } from "@/components/admin/ui/admin-styles";
 
 type Props = {
   query: string;
   totalCount: number;
   onChange: (value: string) => void;
   action?: ReactNode;
+  // Filtros que comparten la barra con el buscador.
+  children?: ReactNode;
 };
 
 export const AdminTournamentsSearch = ({
@@ -15,25 +19,26 @@ export const AdminTournamentsSearch = ({
   totalCount,
   onChange,
   action,
+  children,
 }: Props) => {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="relative w-full sm:max-w-sm">
-        <IoSearchOutline className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+    <>
+      <div className="relative min-w-[12rem] flex-1">
+        <IoSearchOutline className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-six-mut" />
         <input
           value={query}
           type="search"
+          aria-label="Buscar torneo por nombre"
           onChange={(event) => onChange(event.target.value)}
           placeholder="Buscar por nombre"
-          className="w-full rounded-lg border border-tournament-dark-accent dark:border-tournament-dark-border bg-white dark:bg-tournament-dark-surface py-2 pl-10 pr-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600/30"
+          className={clsx(adminFieldClass, "pl-8")}
         />
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          {totalCount} torneo{totalCount === 1 ? "" : "s"}
-        </p>
-        {action}
-      </div>
-    </div>
+      {children}
+      <p className="ml-auto whitespace-nowrap px-1 text-xs tabular-nums text-six-mut">
+        {totalCount} torneo{totalCount === 1 ? "" : "s"}
+      </p>
+      {action}
+    </>
   );
 };

@@ -351,19 +351,19 @@ export const AdminCardForm = ({
   };
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
             {isCreate ? "Crear carta" : "Editar carta"}
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Actualiza atributos, relaciones e imagen publica en R2.
+          <p className="text-sm text-six-mut">
+            Actualiza atributos, relaciones e imagen pública en R2.
           </p>
         </div>
         <Link
           href={cancelHref}
-          className="inline-flex w-fit items-center gap-2 rounded-lg border border-tournament-dark-accent px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-tournament-dark-border dark:text-slate-200 dark:hover:bg-tournament-dark-muted"
+          className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-six-mut transition hover:bg-six-ink/10 dark:border-tournament-dark-border dark:hover:bg-white/10"
         >
           <IoArrowBackOutline className="h-4 w-4" aria-hidden="true" />
           Volver
@@ -375,7 +375,7 @@ export const AdminCardForm = ({
         className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"
       >
         <div className="space-y-6">
-          <div className="grid gap-4 rounded-xl border border-tournament-dark-accent bg-white p-4 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface md:grid-cols-2">
+          <div className="grid gap-4 rounded-xl border border-slate-200 bg-six-surface p-4 dark:border-tournament-dark-border md:grid-cols-2">
             <TextInput
               label="Nombre"
               value={values.name}
@@ -479,7 +479,7 @@ export const AdminCardForm = ({
             )}
           </div>
 
-          <div className="grid gap-4 rounded-xl border border-tournament-dark-accent bg-white p-4 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface md:grid-cols-2">
+          <div className="grid gap-4 rounded-xl border border-slate-200 bg-six-surface p-4 dark:border-tournament-dark-border md:grid-cols-2">
             <CompactMultiSelect
               label="Tipos"
               value={values.typeIds}
@@ -517,18 +517,18 @@ export const AdminCardForm = ({
             />
           </div>
 
-          <label className="block rounded-xl border border-tournament-dark-accent bg-white p-4 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface">
-            <span className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+          <label className="block rounded-xl border border-slate-200 bg-six-surface p-4 dark:border-tournament-dark-border">
+            <span className="mb-2 block text-sm font-semibold text-six-ink">
               Efecto
             </span>
             <textarea
               value={values.effect}
               onChange={(event) => updateValue("effect", event.target.value)}
               rows={8}
-              className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-700 outline-none transition dark:bg-tournament-dark-muted dark:text-slate-200 ${
+              className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-700 outline-none focus-visible:outline-none transition dark:bg-tournament-dark-muted dark:text-slate-200 ${
                 ruleErrors.effect
                   ? "!border-red-500 focus:!border-red-500 focus:!ring-red-500/30"
-                  : "border-tournament-dark-accent focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 dark:border-tournament-dark-border"
+                  : "border-slate-200 focus:border-six-vio focus:ring-2 focus:ring-six-vio/30 dark:border-tournament-dark-border"
               }`}
             />
             {ruleErrors.effect && (
@@ -537,18 +537,18 @@ export const AdminCardForm = ({
           </label>
         </div>
 
-        <aside className="space-y-4 rounded-xl border border-tournament-dark-accent bg-white p-4 shadow-sm dark:border-tournament-dark-border dark:bg-tournament-dark-surface lg:sticky lg:top-6 lg:self-start">
+        <aside className="space-y-4 rounded-xl border border-slate-200 bg-six-surface p-4 dark:border-tournament-dark-border lg:sticky lg:top-6 lg:self-start">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold text-six-ink">
               Imagen
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-six-mut">
               Se subira como WebP a `cards/{values.code || "CODIGO"}-
               {values.idd || "000"}.webp`.
             </p>
           </div>
 
-          <div className="flex min-h-[360px] items-center justify-center rounded-lg border border-dashed border-tournament-dark-accent bg-slate-50 p-3 dark:border-tournament-dark-border dark:bg-tournament-dark-muted">
+          <div className="flex min-h-[360px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-six-ink/5 p-3 dark:border-tournament-dark-border dark:bg-white/5">
             {previewUrl ? (
               <Image
                 src={previewUrl}
@@ -559,26 +559,26 @@ export const AdminCardForm = ({
                 className="max-h-[420px] w-auto rounded-md object-contain"
               />
             ) : (
-              <span className="text-sm text-slate-400">Sin imagen</span>
+              <span className="text-sm text-six-mut">Sin imagen</span>
             )}
           </div>
 
           <label className="block">
-            <span className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+            <span className="mb-1 block text-sm font-semibold text-six-ink">
               Archivo de imagen {isCreate ? "*" : ""}
             </span>
             <input
               type="file"
               accept="image/*"
               onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              className="w-full rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-700 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200"
+              className="w-full rounded-lg border border-slate-200 bg-six-surface px-3 py-2 text-sm text-six-ink dark:border-tournament-dark-border dark:bg-white/5"
             />
           </label>
 
           <button
             type="submit"
             disabled={isSaving}
-            className="w-full rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-six-vio px-4 py-2 text-sm font-semibold text-white transition hover:bg-six-vio/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSaving
               ? "Guardando..."
@@ -593,7 +593,7 @@ export const AdminCardForm = ({
 };
 
 const fieldClass =
-  "w-full rounded-lg border border-tournament-dark-accent bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 dark:border-tournament-dark-border dark:bg-tournament-dark-muted dark:text-slate-200";
+  "w-full rounded-lg border border-slate-200 bg-six-surface px-3 py-2 text-sm text-six-ink outline-none focus-visible:outline-none transition focus:border-six-vio focus:ring-2 focus:ring-six-vio/30 dark:border-tournament-dark-border dark:bg-white/5";
 
 const TextInput = ({
   label,
@@ -615,12 +615,12 @@ const TextInput = ({
       className={`mb-1 block text-sm font-semibold ${
         error
           ? "text-red-600 dark:text-red-400"
-          : "text-slate-700 dark:text-slate-200"
+          : "text-six-ink"
       }`}
     >
       {label}
       {required && (
-        <span aria-hidden="true" className="ml-1 text-purple-500">
+        <span aria-hidden="true" className="ml-1 text-six-vio">
           *
         </span>
       )}
@@ -659,12 +659,12 @@ const Select = ({
       className={`mb-1 block text-sm font-semibold ${
         error
           ? "text-red-600 dark:text-red-400"
-          : "text-slate-700 dark:text-slate-200"
+          : "text-six-ink"
       }`}
     >
       {label}
       {required && (
-        <span aria-hidden="true" className="ml-1 text-purple-500">
+        <span aria-hidden="true" className="ml-1 text-six-vio">
           *
         </span>
       )}

@@ -42,7 +42,7 @@ export const RankingDesktopTable = ({
         <thead>
           <tr
             className={clsx(
-              "text-sm text-slate-500 border-b border-slate-200 dark:text-slate-400 dark:border-tournament-dark-border",
+              "text-sm text-six-mut border-b border-slate-200 dark:border-tournament-dark-border",
               classNames?.headerRow
             )}
           >
@@ -81,7 +81,7 @@ export const RankingDesktopTable = ({
               >
                 <td
                   className={clsx(
-                    "py-3 text-slate-700 dark:text-slate-200",
+                    "py-3 text-six-ink",
                     classNames?.cell
                   )}
                 >
@@ -90,7 +90,7 @@ export const RankingDesktopTable = ({
 
                 <td
                   className={clsx(
-                    "py-3 text-slate-700 dark:text-slate-200",
+                    "py-3 text-six-ink",
                     classNames?.cell
                   )}
                 >
@@ -106,7 +106,7 @@ export const RankingDesktopTable = ({
 
                 <td
                   className={clsx(
-                    "py-3 text-center font-bold text-slate-700 dark:text-slate-200",
+                    "py-3 text-center font-bold text-six-ink",
                     classNames?.cell
                   )}
                 >
@@ -115,7 +115,7 @@ export const RankingDesktopTable = ({
 
                 <td
                   className={clsx(
-                    "py-3 text-center text-slate-700 dark:text-slate-200",
+                    "py-3 text-center text-six-ink",
                     classNames?.cell
                   )}
                 >
@@ -124,7 +124,7 @@ export const RankingDesktopTable = ({
 
                 <td
                   className={clsx(
-                    "py-3 text-center text-slate-700 dark:text-slate-200",
+                    "py-3 text-center text-six-ink",
                     classNames?.cell
                   )}
                 >

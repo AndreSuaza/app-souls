@@ -49,12 +49,12 @@ export default function AdminEventsPage() {
   };
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
-          Administración de eventos
+        <h1 className="text-2xl font-semibold tracking-tight text-six-ink">
+          Eventos
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-six-mut">
           Gestiona el calendario público de eventos.
         </p>
       </header>
