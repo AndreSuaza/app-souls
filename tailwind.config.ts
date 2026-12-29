@@ -27,6 +27,19 @@ export default {
           from: { transform: "translateY(105%)" },
           to: { transform: "none" },
         },
+        "six-shuffle": {
+          "0%, 100%": { transform: "none" },
+          "20%": { transform: "translateX(-9%) rotate(-6deg)" },
+          "40%": { transform: "translateX(9%) rotate(6deg)" },
+          "60%": { transform: "translateX(-6%) rotate(-4deg)" },
+          "80%": { transform: "translateX(6%) rotate(4deg)" },
+        },
+        "six-hit": {
+          "0%, 100%": { transform: "none" },
+          "25%": { transform: "translateY(var(--six-hit, -14%)) scale(1.06)" },
+          "50%": { transform: "translateX(-4%) rotate(-3deg)" },
+          "75%": { transform: "translateX(4%) rotate(3deg)" },
+        },
         "six-up": {
           from: { opacity: "0", transform: "translateY(22px)" },
           to: { opacity: "1", transform: "none" },
@@ -69,6 +82,8 @@ export default {
       animation: {
         "six-rise": "six-rise .9s cubic-bezier(.2,.9,.2,1) both",
         "six-up": "six-up .5s cubic-bezier(.2,.9,.2,1) both",
+        "six-shuffle": "six-shuffle .8s ease-in-out .45s both",
+        "six-hit": "six-hit .6s ease-out both",
         "six-drop": "six-drop .2s ease-out both",
         "six-pop": "six-pop .6s cubic-bezier(.3,1.4,.5,1) both",
         "six-wipe": "six-wipe .7s cubic-bezier(.2,.9,.2,1) both",
